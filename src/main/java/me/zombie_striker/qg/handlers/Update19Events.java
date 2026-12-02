@@ -43,8 +43,19 @@ public class Update19Events implements Listener {
 				GunUtil.stopRapidFire(e.getPlayer());
 				return;
 			} else if (QualityArmory.isGun(e.getMainHandItem())) {
-				e.setCancelled(true);
+				// A gun is in the offhand while not aiming, which shouldn't happen.
+				// Let the player get it back instead of leaving it stuck there.
 				GunUtil.stopRapidFire(e.getPlayer());
+				if (QualityArmory.isGun(e.getOffHandItem())) {
+					// Swapping would just put the main hand gun in the offhand:
+					// move the offhand gun to a free inventory slot instead.
+					e.setCancelled(true);
+					int slot = e.getPlayer().getInventory().firstEmpty();
+					if (slot != -1) {
+						e.getPlayer().getInventory().setItem(slot, e.getMainHandItem());
+						e.getPlayer().getInventory().setItemInOffHand(null);
+					}
+				}
 				return;
 			}
 			Gun g = null;

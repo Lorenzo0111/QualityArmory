@@ -55,6 +55,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class QAListener implements Listener {
+
+	private static final int OFFHAND_SLOT = 40;
+	// raw slot of the offhand in the player's own inventory view (InventoryType.CRAFTING)
+	private static final int OFFHAND_RAW_SLOT = 45;
 	private final Set<UUID> ignoreClick = ConcurrentHashMap.newKeySet();
 	private final Set<UUID> ignoreDropReload = ConcurrentHashMap.newKeySet();
 
@@ -271,6 +275,18 @@ public class QAListener implements Listener {
 	}
 
 
+	@EventHandler(priority = EventPriority.LOWEST)
+	public void onInvDrag(final InventoryDragEvent e) {
+		if (e.isCancelled())
+			return;
+		if (!QualityArmory.isGun(e.getOldCursor()))
+			return;
+		// The offhand slot is only shown in the player's own inventory view
+		if (e.getView().getType() == InventoryType.CRAFTING && e.getRawSlots().contains(OFFHAND_RAW_SLOT)) {
+			e.setCancelled(true);
+		}
+	}
+
 	@SuppressWarnings("deprecation")
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void oninvClick(final InventoryClickEvent e) {
@@ -288,33 +304,51 @@ public class QAListener implements Listener {
 			return;
 		}
 
+		// Swap-to-offhand key (F by default) pressed while hovering a slot: the hovered item goes to
+		// the offhand. This works on any inventory (even chests), so it is checked before the
+		// PlayerInventory-only checks below.
+		try {
+			if (e.getClick() == ClickType.SWAP_OFFHAND) {
+				if (QualityArmory.isGun(e.getWhoClicked().getInventory().getItemInOffHand()) &&
+						QualityArmory.isIronSights(e.getWhoClicked().getInventory().getItemInMainHand())) {
+					e.setCancelled(true);
+					IronsightsHandler.unAim((Player) e.getWhoClicked());
+					return;
+				}
+				if (QualityArmory.isGun(e.getCurrentItem())) {
+					e.setCancelled(true);
+					return;
+				}
+			}
+		} catch (Error | Exception ignored) {
+			// ClickType.SWAP_OFFHAND does not exist on old versions
+		}
+
 		if(e.getClickedInventory() instanceof PlayerInventory) {
 			ItemStack cursor = e.getCursor();
-			final int OFFHAND_SLOT = 40;
 			// null check is done by isGun
-			// offhand slot check also works with hotkey inventory swap (F by default) - tested on 1.16.5
 			if(e.getSlot() == OFFHAND_SLOT && QualityArmory.isGun(cursor)) {
 				e.setCancelled(true);
 				// restore placed item because cancelling an event seems to wipe it.
 				// it will make cursor item look disappeared, but it'll be dropped when inventory is closed
 				e.getView().setCursor(cursor);
-			} else {
-				ItemStack item = e.getCurrentItem();
-
-				if (e.getSlot() == OFFHAND_SLOT && QualityArmory.isGun(item)) {
-					e.setCancelled(true);
-				}
+				return;
 			}
 
-			try {
-				if (e.getClick() == ClickType.SWAP_OFFHAND &&
-						QualityArmory.isGun(e.getWhoClicked().getInventory().getItemInOffHand()) &&
-				        QualityArmory.isIronSights(e.getWhoClicked().getInventory().getItemInMainHand())) {
-					e.setCancelled(true);
-                    IronsightsHandler.unAim((Player) e.getWhoClicked());
-					return;
-				}
-			} catch (Error | Exception ignored) {}
+			// Number key pressed while hovering the offhand slot: the hotbar item goes to the offhand.
+			if (e.getSlot() == OFFHAND_SLOT && e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0
+					&& QualityArmory.isGun(e.getWhoClicked().getInventory().getItem(e.getHotbarButton()))) {
+				e.setCancelled(true);
+				return;
+			}
+
+			// A gun in the offhand is only legit while aiming (the ironsights item is in the main hand).
+			// Otherwise it got there by mistake, so let the player take it out.
+			if (e.getSlot() == OFFHAND_SLOT && QualityArmory.isGun(e.getCurrentItem())
+					&& QualityArmory.isIronSights(e.getWhoClicked().getInventory().getItemInMainHand())) {
+				e.setCancelled(true);
+				return;
+			}
 		}
 
 		// player inv
@@ -323,19 +357,6 @@ public class QAListener implements Listener {
 			e.setCancelled(true);
 			return;
 		}
-		try {
-			if (e.getSlot() == 40 && e.getClickedInventory() == e.getWhoClicked().getInventory()
-					&& QualityArmory.isGun(e.getClickedInventory().getItem(40))) {
-				e.setCancelled(true);
-			}
-		} catch (Error | Exception r5) {
-			if (e.getSlot() == 40 && e.getInventory() == e.getWhoClicked().getInventory()
-					&& QualityArmory.isGun(e.getInventory().getItem(40))) {
-				e.setCancelled(true);
-			}
-
-		}
-
 		if (QualityArmory.isAmmo(e.getCurrentItem())) {
 			Ammo current = QualityArmory.getAmmo(e.getCurrentItem());
 			if (e.getCursor() == null) {
