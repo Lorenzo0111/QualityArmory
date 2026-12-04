@@ -1,3 +1,6 @@
+2.2.2
+  - Fix guns getting stuck in the offhand
+
 2.2.1
   - Remove broken ProtocolLib arm swing listener
   - Add option for bullets to pass through NPCs
