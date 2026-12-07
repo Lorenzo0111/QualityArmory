@@ -19,12 +19,17 @@ import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.*;
 import me.zombie_striker.qg.hooks.CoreProtectHook;
 import me.zombie_striker.qg.hooks.protection.ProtectionHandler;
-import me.zombie_striker.qg.utils.FoliaRunnable;
 import me.zombie_striker.qg.utils.BlockRegenData;
+import me.zombie_striker.qg.utils.FoliaRunnable;
+import net.citizensnpcs.api.CitizensAPI;
+import net.citizensnpcs.api.npc.NPC;
 import org.bukkit.*;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
-import org.bukkit.entity.*;
+import org.bukkit.entity.Damageable;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
@@ -78,7 +83,13 @@ public class GunUtil {
 	 * and the "bulletsPassThroughNPCs" option is enabled.
 	 */
 	public static boolean shouldBulletPassThrough(Entity e) {
-		return QAMain.bulletsPassThroughNPCs && e.hasMetadata("NPC");
+		if (!QAMain.bulletsPassThroughNPCs || !e.hasMetadata("NPC")) return false;
+		if (Bukkit.getPluginManager().isPluginEnabled("Citizens")) {
+			NPC npc = CitizensAPI.getNPCRegistry().getNPC(e);
+			if (npc != null) return npc.isProtected();
+		}
+
+		return !(e instanceof LivingEntity) || e.isInvulnerable(); // non-Citizens NPCs
 	}
 
 	public static double getTargetedSolidMaxDistance(Vector v, Location start, double maxDistance) {
