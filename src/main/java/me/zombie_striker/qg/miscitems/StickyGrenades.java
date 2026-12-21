@@ -81,7 +81,7 @@ public class StickyGrenades extends Grenade {
 			if (QAMain.enableExplosionDamage) {
 				QAThrowableExplodeEvent event = new QAThrowableExplodeEvent(StickyGrenades.this, h.getHolder().getLocation());
 				Bukkit.getPluginManager().callEvent(event);
-				if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1);
+				if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1, Bukkit.getPlayer(h.getOwner()));
 				QAMain.DEBUG("Using default explosions");
 			}
 			try {

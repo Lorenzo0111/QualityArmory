@@ -35,7 +35,7 @@ public class EntityGunUtil {
 	public static void shoot(Gun g, LivingEntity shooter, Vector direction, double swayMultiplier) {
 		if (direction.lengthSquared() == 0)
 			return;
-		if (!QualityArmory.allowGunsInRegion(shooter.getLocation()))
+		if (!QualityArmory.allowGunsInRegion(shooter.getLocation(), shooter, null))
 			return;
 
 		// Players get the sway of the gun applied twice (see AimManager#getSway), so this is the
@@ -101,7 +101,7 @@ public class EntityGunUtil {
 			}
 		}
 
-		if (hitTarget != null && QualityArmory.allowGunsInRegion(hitTarget.getLocation())) {
+		if (hitTarget != null && QualityArmory.allowGunsInRegion(hitTarget.getLocation(), shooter, hitTarget)) {
 			boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
 			boolean bulletProtection = false;
 			if (hitTarget instanceof Player) {

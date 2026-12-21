@@ -6,6 +6,7 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.hooks.protection.ProtectionHandler;
 import me.zombie_striker.qg.utils.FoliaRunnable;
+import org.bukkit.Bukkit;
 import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -144,7 +145,7 @@ public class SmokeGrenades extends Grenade {
 							QAMain.DEBUG("Blinding to "+target.getName());
 							FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 								try {
-									if (ProtectionHandler.canPvp(target.getLocation())) {
+									if (ProtectionHandler.canPvp(target.getLocation(), Bukkit.getPlayer(h.getOwner()), target)) {
 										target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 20 * 10, 2));
 									}
 								}catch (Error error){
