@@ -70,7 +70,7 @@ public class ProtectionHandler {
     }
 
     /**
-     * "hooks.&lt;plugin&gt;" is either a boolean, or a section with the hook's settings
+     * "hooks.<plugin>" is either a boolean, or a section with the hook's settings
      * (enabled unless it sets "Enabled: false").
      */
     private static boolean isHookEnabled(String plugin) {
