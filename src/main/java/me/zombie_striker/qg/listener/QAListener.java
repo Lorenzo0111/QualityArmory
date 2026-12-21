@@ -935,7 +935,8 @@ public class QAListener implements Listener {
 				try {
 					if ((e.getAction() == Action.RIGHT_CLICK_AIR
 							|| e.getAction() == Action.RIGHT_CLICK_BLOCK) == (QAMain.SWAP_TO_LMB_SHOOT)) {
-						e.setCancelled(true);
+						if (!isHandInteractable(e))
+							e.setCancelled(true);
 						Gun g = IronsightsHandler.getGunUsed(e.getPlayer());
 						QAMain.DEBUG("Swapping " + g.getName() + " from offhand to main hand to reload!");
 						if (GunUtil.rapidfireshooters.containsKey(e.getPlayer().getUniqueId()))
@@ -964,11 +965,28 @@ public class QAListener implements Listener {
 					if (((ArmoryBaseObject) qaItem).onLMB(e.getPlayer(), usedItem))
 						e.setCancelled(true);
 				} else {
+					// Let the player use doors, trapdoors, buttons and levers instead of firing/reloading
+					if (qaItem instanceof Gun && isHandInteractable(e)) {
+						QAMain.DEBUG("Skipping RMB because block is interactable: " + e.getClickedBlock().getType().name());
+						return;
+					}
 					if (((ArmoryBaseObject) qaItem).onRMB(e.getPlayer(), usedItem))
 						e.setCancelled(true);
 				}
 			}
 		}
+	}
+
+	/**
+	 * Whether the event is a non-sneaking right-click on a block the player can operate by hand
+	 * (doors, trapdoors, buttons, levers). Iron doors and trapdoors are excluded since they
+	 * cannot be opened by hand.
+	 */
+	private static boolean isHandInteractable(PlayerInteractEvent e) {
+		if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null || e.getPlayer().isSneaking())
+			return false;
+		Material type = e.getClickedBlock().getType();
+		return QAMain.interactableBlocks.contains(type) && !type.name().startsWith("IRON_");
 	}
 
 	@EventHandler
