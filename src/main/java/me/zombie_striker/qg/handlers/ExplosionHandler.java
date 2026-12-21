@@ -6,6 +6,7 @@ import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 
 
 public class ExplosionHandler {
@@ -18,9 +19,13 @@ public class ExplosionHandler {
 	// Material.COMMAND_REPEATING);
 
 	public static boolean handleExplosion(Location origin, int radius, int power) {
+		return handleExplosion(origin, radius, power, null);
+	}
+
+	public static boolean handleExplosion(Location origin, int radius, int power, @Nullable Entity source) {
 		GunDamageHandler.begin();
 		try{
-			if(!ProtectionHandler.canExplode(origin)) {
+			if(!ProtectionHandler.canExplode(origin, source)) {
 				origin.getWorld().createExplosion(origin, 0);
 				return false;
 			}

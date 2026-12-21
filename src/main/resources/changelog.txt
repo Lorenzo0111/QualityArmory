@@ -2,6 +2,7 @@
   - Fix guns getting stuck in the offhand
   - Fix guns firing when right-clicking doors, trapdoors, buttons and levers
   - 26.4.x support
+  - Added GriefPrevention trust and protection options (hooks.GriefPrevention can now be a section)
 
 2.2.1
   - Remove broken ProtocolLib arm swing listener

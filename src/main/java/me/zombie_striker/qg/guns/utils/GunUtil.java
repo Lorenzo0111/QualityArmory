@@ -207,7 +207,7 @@ public class GunUtil {
 
 
 			if (hitTarget != null) {
-				if (QualityArmory.allowGunsInRegion(hitTarget.getLocation())) {
+				if (QualityArmory.allowGunsInRegion(hitTarget.getLocation(), p, hitTarget)) {
 
 					boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
 					if (headshot) {
@@ -318,7 +318,8 @@ public class GunUtil {
 						}
 
 
-						if (hitTarget.getPassenger() instanceof Damageable) {
+						if (hitTarget.getPassenger() instanceof Damageable
+								&& QualityArmory.allowGunsInRegion(hitTarget.getPassenger().getLocation(), p, hitTarget.getPassenger())) {
 							QAMain.DEBUG("Found a passenger (" + hitTarget.getPassenger().getName() + "). Damaging it.");
 
 							QAWeaponDamageEntityEvent passengerShoot = new QAWeaponDamageEntityEvent(p, g, hitTarget.getPassenger(), false,
@@ -367,7 +368,7 @@ public class GunUtil {
 
 							final Block block = start.getBlock();
 							final Material type = block.getType();
-							if ((QAMain.destructableBlocks.contains(type) || g.getBreakableMaterials().contains(type)) && ProtectionHandler.canBreak(start)) {
+							if ((QAMain.destructableBlocks.contains(type) || g.getBreakableMaterials().contains(type)) && ProtectionHandler.canBreak(start, p)) {
 								blocksThatWillBreak.add(block);
 							}
 						}

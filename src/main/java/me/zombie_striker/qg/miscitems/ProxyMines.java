@@ -96,7 +96,7 @@ public class ProxyMines extends Grenade {
 				if (QAMain.enableExplosionDamage) {
 					QAThrowableExplodeEvent event = new QAThrowableExplodeEvent(ProxyMines.this, h.getHolder().getLocation());
 					Bukkit.getPluginManager().callEvent(event);
-					if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), Math.toIntExact(Math.round(radius/2)), 1);
+					if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), Math.toIntExact(Math.round(radius/2)), 1, Bukkit.getPlayer(h.getOwner()));
 					QAMain.DEBUG("Using default explosions");
 				}
 				try {
