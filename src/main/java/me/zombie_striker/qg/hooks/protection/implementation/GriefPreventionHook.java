@@ -1,41 +1,108 @@
 package me.zombie_striker.qg.hooks.protection.implementation;
 
-import com.bekvon.bukkit.residence.Residence;
-import com.bekvon.bukkit.residence.containers.Flags;
-import com.bekvon.bukkit.residence.protection.ClaimedResidence;
-import com.bekvon.bukkit.residence.protection.ResidenceManager;
 import me.ryanhamshire.GriefPrevention.Claim;
+import me.ryanhamshire.GriefPrevention.ClaimPermission;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
+import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.hooks.protection.ProtectionHook;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.maxgamer.quickshop.integration.griefprevention.GriefPreventionIntegration;
-
-import java.util.Objects;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 public class GriefPreventionHook implements ProtectionHook {
+    private static final String CONFIG_PATH = "hooks.GriefPreventionSettings.";
+
     private final GriefPrevention plugin;
+
+    /**
+     * Trust a player needs in a claim to use weapons there without restrictions.
+     * {@code null} means nobody bypasses the claim protection.
+     */
+    private final @Nullable ClaimPermission bypassTrust;
+    private final boolean protectPlayers;
+    private final boolean protectEntities;
+    private final boolean protectBlocks;
+    private final boolean protectExplosions;
 
     public GriefPreventionHook() {
         this.plugin = GriefPrevention.instance;
+
+        QAMain main = QAMain.getInstance();
+        this.bypassTrust = parseTrust(String.valueOf(main.a(CONFIG_PATH + "BypassTrust", "None")));
+        this.protectPlayers = (boolean) main.a(CONFIG_PATH + "ProtectPlayers", true);
+        this.protectEntities = (boolean) main.a(CONFIG_PATH + "ProtectEntities", true);
+        this.protectBlocks = (boolean) main.a(CONFIG_PATH + "ProtectBlocks", true);
+        this.protectExplosions = (boolean) main.a(CONFIG_PATH + "ProtectExplosions", true);
     }
 
     @Override
     public boolean canPvp(Location location) {
-        Claim claim = plugin.dataStore.getClaimAt(location, true, null);
-        return claim == null;
+        return canPvp(location, null, null);
     }
 
     @Override
     public boolean canExplode(Location location) {
-        Claim claim = plugin.dataStore.getClaimAt(location, true, null);
-        return claim == null;
+        return canExplode(location, null);
     }
 
     @Override
     public boolean canBreak(Location location) {
-        Claim claim = plugin.dataStore.getClaimAt(location, true, null);
-        return claim == null;
+        return canBreak(location, null);
     }
 
+    @Override
+    public boolean canPvp(Location location, @Nullable Entity source, @Nullable Entity target) {
+        boolean protectedTarget;
+        if (target == null) protectedTarget = protectPlayers || protectEntities;
+        else if (target instanceof Player) protectedTarget = protectPlayers;
+        else protectedTarget = protectEntities;
+
+        return !protectedTarget || isAllowed(location, source);
+    }
+
+    @Override
+    public boolean canExplode(Location location, @Nullable Entity source) {
+        return !protectExplosions || isAllowed(location, source);
+    }
+
+    @Override
+    public boolean canBreak(Location location, @Nullable Entity source) {
+        return !protectBlocks || isAllowed(location, source);
+    }
+
+    /**
+     * @return true if the location is outside any claim, or the source is a player with enough trust in that claim
+     */
+    private boolean isAllowed(Location location, @Nullable Entity source) {
+        Claim claim = plugin.dataStore.getClaimAt(location, true, null);
+        if (claim == null) return true;
+        if (bypassTrust == null || !(source instanceof Player)) return false;
+
+        return claim.checkPermission((Player) source, bypassTrust, null) == null;
+    }
+
+    private static @Nullable ClaimPermission parseTrust(String value) {
+        switch (value.trim().toLowerCase()) {
+            case "none":
+                return null;
+            case "access":
+                return ClaimPermission.Access;
+            case "container":
+            case "inventory":
+                return ClaimPermission.Inventory;
+            case "build":
+                return ClaimPermission.Build;
+            case "manage":
+            case "manager":
+                return ClaimPermission.Manage;
+            case "owner":
+            case "edit":
+                return ClaimPermission.Edit;
+            default:
+                QAMain.getInstance().getLogger().warning("Unknown " + CONFIG_PATH + "BypassTrust value '" + value
+                        + "', expected one of None, Access, Container, Build, Manage, Owner. Using None.");
+                return null;
+        }
+    }
 }

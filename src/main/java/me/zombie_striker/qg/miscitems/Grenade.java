@@ -86,7 +86,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
         holder.setHolder(grenade);
         thrower.getWorld().playSound(thrower.getLocation(), Sound.ENTITY_ARROW_SHOOT, 1, 1.5f);
 
-        if (!ProtectionHandler.canExplode(grenade.getLocation())) {
+        if (!ProtectionHandler.canExplode(grenade.getLocation(), thrower)) {
             return false;
         }
 
@@ -155,7 +155,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 		if (QAMain.enableExplosionDamage) {
 			QAThrowableExplodeEvent event = new QAThrowableExplodeEvent(Grenade.this, h.getHolder().getLocation());
 			Bukkit.getPluginManager().callEvent(event);
-			if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1);
+			if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1, Bukkit.getPlayer(h.getOwner()));
 			QAMain.DEBUG("Using default explosions");
 		}
 		try {

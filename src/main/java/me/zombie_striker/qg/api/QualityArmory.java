@@ -16,6 +16,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -157,8 +158,17 @@ public class QualityArmory {
 	}
 
 	public static boolean allowGunsInRegion(Location loc) {
+		return allowGunsInRegion(loc, null, null);
+	}
+
+	/**
+	 * @param loc    the location to check
+	 * @param source the entity using the gun, if known
+	 * @param target the entity that would be hit, if known
+	 */
+	public static boolean allowGunsInRegion(Location loc, @Nullable Entity source, @Nullable Entity target) {
 		try {
-			return ProtectionHandler.canPvp(loc);
+			return ProtectionHandler.canPvp(loc, source, target);
 		} catch (Error e) {
 		}
 		return true;

@@ -4,6 +4,8 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.hooks.protection.implementation.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
@@ -31,15 +33,27 @@ public class ProtectionHandler {
     }
 
     public static boolean canPvp(Location target) {
-        return compatibilities.stream().allMatch(compatibility -> compatibility.canPvp(target));
+        return canPvp(target, null, null);
+    }
+
+    public static boolean canPvp(Location location, @Nullable Entity source, @Nullable Entity target) {
+        return compatibilities.stream().allMatch(compatibility -> compatibility.canPvp(location, source, target));
     }
 
     public static boolean canExplode(Location target) {
-        return compatibilities.stream().allMatch(compatibility -> compatibility.canExplode(target));
+        return canExplode(target, null);
+    }
+
+    public static boolean canExplode(Location target, @Nullable Entity source) {
+        return compatibilities.stream().allMatch(compatibility -> compatibility.canExplode(target, source));
     }
 
     public static boolean canBreak(Location target) {
-        return compatibilities.stream().allMatch(compatibility -> compatibility.canBreak(target));
+        return canBreak(target, null);
+    }
+
+    public static boolean canBreak(Location target, @Nullable Entity source) {
+        return compatibilities.stream().allMatch(compatibility -> compatibility.canBreak(target, source));
     }
 
     public static void hook(String plugin, CompatibilityConstructor constructor) throws InvocationTargetException, InstantiationException, IllegalAccessException {
