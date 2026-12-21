@@ -964,6 +964,13 @@ public class QAListener implements Listener {
 					if (((ArmoryBaseObject) qaItem).onLMB(e.getPlayer(), usedItem))
 						e.setCancelled(true);
 				} else {
+					// Let the player use doors, trapdoors, buttons and levers instead of firing/reloading
+					if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null
+							&& !e.getPlayer().isSneaking()
+							&& QAMain.interactableBlocks.contains(e.getClickedBlock().getType())) {
+						QAMain.DEBUG("Skipping RMB because block is interactable: " + e.getClickedBlock().getType().name());
+						return;
+					}
 					if (((ArmoryBaseObject) qaItem).onRMB(e.getPlayer(), usedItem))
 						e.setCancelled(true);
 				}
