@@ -318,7 +318,8 @@ public class GunUtil {
 						}
 
 
-						if (hitTarget.getPassenger() instanceof Damageable) {
+						if (hitTarget.getPassenger() instanceof Damageable
+								&& QualityArmory.allowGunsInRegion(hitTarget.getPassenger().getLocation(), p, hitTarget.getPassenger())) {
 							QAMain.DEBUG("Found a passenger (" + hitTarget.getPassenger().getName() + "). Damaging it.");
 
 							QAWeaponDamageEntityEvent passengerShoot = new QAWeaponDamageEntityEvent(p, g, hitTarget.getPassenger(), false,

@@ -33,6 +33,10 @@ public class ProtectionHandler {
         }
     }
 
+    public static void reload() {
+        compatibilities.forEach(ProtectionHook::reload);
+    }
+
     public static boolean canPvp(Location target) {
         return canPvp(target, null, null);
     }

@@ -711,6 +711,7 @@ public class QAMain extends JavaPlugin {
     public void reloadVals() {
         reloadConfig();
         DEBUG = (boolean) a("ENABLE-DEBUG", false);
+        ProtectionHandler.reload();
 
         new BoltactionCharger();
         new BreakactionCharger();

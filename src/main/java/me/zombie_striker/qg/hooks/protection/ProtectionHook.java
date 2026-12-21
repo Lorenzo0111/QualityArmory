@@ -14,6 +14,12 @@ public interface ProtectionHook {
      * @param source   the entity that fired or threw the weapon, if known
      * @param target   the entity that would be hit, if known
      */
+    /**
+     * Called after the config is reloaded, for hooks that keep settings.
+     */
+    default void reload() {
+    }
+
     default boolean canPvp(Location location, @Nullable Entity source, @Nullable Entity target) {
         return canPvp(location);
     }

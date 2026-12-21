@@ -21,15 +21,19 @@ public class GriefPreventionHook implements ProtectionHook {
      * Trust a player needs in a claim to use weapons there without restrictions.
      * {@code null} means nobody bypasses the claim protection.
      */
-    private final @Nullable ClaimPermission bypassTrust;
-    private final boolean protectPlayers;
-    private final boolean protectEntities;
-    private final boolean protectBlocks;
-    private final boolean protectExplosions;
+    private volatile @Nullable ClaimPermission bypassTrust;
+    private volatile boolean protectPlayers;
+    private volatile boolean protectEntities;
+    private volatile boolean protectBlocks;
+    private volatile boolean protectExplosions;
 
     public GriefPreventionHook() {
         this.plugin = GriefPrevention.instance;
+        reload();
+    }
 
+    @Override
+    public void reload() {
         // "hooks.GriefPrevention: true" (legacy) keeps the defaults; a section overrides them.
         ConfigurationSection section = QAMain.getInstance().getConfig().getConfigurationSection(CONFIG_PATH);
         if (section == null) section = new MemoryConfiguration();
@@ -59,7 +63,9 @@ public class GriefPreventionHook implements ProtectionHook {
     @Override
     public boolean canPvp(Location location, @Nullable Entity source, @Nullable Entity target) {
         boolean protectedTarget;
-        if (target == null) protectedTarget = protectPlayers || protectEntities;
+        // Without a target (e.g. checking whether a shot can be fired at all), only refuse when every
+        // target type is protected; the hit itself is checked again with the real target.
+        if (target == null) protectedTarget = protectPlayers && protectEntities;
         else if (target instanceof Player) protectedTarget = protectPlayers;
         else protectedTarget = protectEntities;
 
