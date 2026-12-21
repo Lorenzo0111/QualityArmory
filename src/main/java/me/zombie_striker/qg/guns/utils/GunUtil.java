@@ -17,12 +17,11 @@ import me.zombie_striker.qg.boundingbox.AbstractBoundingBox;
 import me.zombie_striker.qg.boundingbox.BoundingBoxManager;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.*;
+import me.zombie_striker.qg.hooks.CitizensHook;
 import me.zombie_striker.qg.hooks.CoreProtectHook;
 import me.zombie_striker.qg.hooks.protection.ProtectionHandler;
 import me.zombie_striker.qg.utils.BlockRegenData;
 import me.zombie_striker.qg.utils.FoliaRunnable;
-import net.citizensnpcs.api.CitizensAPI;
-import net.citizensnpcs.api.npc.NPC;
 import org.bukkit.*;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
@@ -32,6 +31,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.MetadataValue;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
@@ -79,17 +79,47 @@ public class GunUtil {
 	}
 
 	/**
+	 * Metadata key non-Citizens NPC plugins can set to false so QualityArmory bullets damage the NPC.
+	 */
+	public static final String PROTECTED_METADATA = "QA_Protected";
+
+	/**
 	 * Whether bullets should ignore this entity because it is an NPC (e.g. Citizens),
 	 * and the "bulletsPassThroughNPCs" option is enabled.
 	 */
 	public static boolean shouldBulletPassThrough(Entity e) {
 		if (!QAMain.bulletsPassThroughNPCs || !e.hasMetadata("NPC")) return false;
-		if (Bukkit.getPluginManager().isPluginEnabled("Citizens")) {
-			NPC npc = CitizensAPI.getNPCRegistry().getNPC(e);
-			if (npc != null) return npc.isProtected();
-		}
+		Boolean citizensProtected = CitizensHook.isProtected(e);
+		if (citizensProtected != null) return citizensProtected;
 
-		return !(e instanceof LivingEntity) || e.isInvulnerable(); // non-Citizens NPCs
+		// Non-Citizens NPCs stay protected unless a plugin sets the metadata to false
+		List<MetadataValue> values = e.getMetadata(PROTECTED_METADATA);
+		for (MetadataValue value : values) {
+			if (!value.asBoolean()) return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Checks if a bullet that hit this entity should keep going, so a damageable NPC
+	 * does not shield the entities behind it.
+	 */
+	public static boolean bulletContinuesThrough(Entity e) {
+		return QAMain.bulletsPassThroughNPCs && e.hasMetadata("NPC");
+	}
+
+	static final class BulletHit {
+		final Entity entity;
+		final AbstractBoundingBox box;
+		final Location location;
+		final double distance;
+
+		BulletHit(Entity entity, AbstractBoundingBox box, Location location, double distance) {
+			this.entity = entity;
+			this.box = box;
+			this.location = location;
+			this.distance = distance;
+		}
 	}
 
 	public static double getTargetedSolidMaxDistance(Vector v, Location start, double maxDistance) {
@@ -132,10 +162,7 @@ public class GunUtil {
 			normalizedDirection = normalizedDirection.normalize();
 			Vector step = normalizedDirection.clone().multiply(QAMain.bulletStep);
 
-			Entity hitTarget = null;
-			AbstractBoundingBox hitBox = null;
-
-			Location bulletHitLoc = null;
+			List<BulletHit> hits = new ArrayList<>();
 
 			double maxDistance = getTargetedSolidMaxDistance(step, start, range);
 			double maxEntityDistance = maxDistance;
@@ -202,11 +229,7 @@ public class GunUtil {
 						for (double testDistance = startDistance; testDistance < entityDistance + (checkDistanceMax); testDistance += step.length()) {
 							bulletLocationTest.add(step);
 							if (box.intersects(p, bulletLocationTest, e)) {
-								bulletHitLoc = bulletLocationTest;
-								maxEntityDistance = entityDistance;
-								maxEntityDistanceSquared = entityDistanceSquared;
-								hitTarget = e;
-								hitBox = box;
+								hits.add(new BulletHit(e, box, bulletLocationTest, entityDistance));
 								//headShot = box.allowsHeadshots() ? box.intersectsHead(bulletLocationTest, e) : false;
 								break;
 							}
@@ -217,8 +240,16 @@ public class GunUtil {
 			time2 = System.currentTimeMillis();
 
 
-			if (hitTarget != null) {
-				if (QualityArmory.allowGunsInRegion(hitTarget.getLocation(), p, hitTarget)) {
+			hits.sort(Comparator.comparingDouble(hit -> hit.distance));
+			// A passenger can be damaged through its vehicle and also be in the hit list
+			Set<Entity> damagedEntities = new HashSet<>();
+			for (BulletHit hit : hits) {
+				Entity hitTarget = hit.entity;
+				AbstractBoundingBox hitBox = hit.box;
+				Location bulletHitLoc = hit.location;
+				maxEntityDistance = hit.distance;
+
+				if (damagedEntities.add(hitTarget) && QualityArmory.allowGunsInRegion(hitTarget.getLocation(), p, hitTarget)) {
 
 					boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
 					if (headshot) {
@@ -330,7 +361,8 @@ public class GunUtil {
 
 
 						if (hitTarget.getPassenger() instanceof Damageable
-								&& QualityArmory.allowGunsInRegion(hitTarget.getPassenger().getLocation(), p, hitTarget.getPassenger())) {
+								&& QualityArmory.allowGunsInRegion(hitTarget.getPassenger().getLocation(), p, hitTarget.getPassenger())
+								&& damagedEntities.add(hitTarget.getPassenger())) {
 							QAMain.DEBUG("Found a passenger (" + hitTarget.getPassenger().getName() + "). Damaging it.");
 
 							QAWeaponDamageEntityEvent passengerShoot = new QAWeaponDamageEntityEvent(p, g, hitTarget.getPassenger(), false,
@@ -352,7 +384,11 @@ public class GunUtil {
 					}
 
 				}
-			} else {
+
+				if (!bulletContinuesThrough(hitTarget)) break;
+				maxEntityDistance = maxDistance;
+			}
+			if (hits.isEmpty()) {
 				QAMain.DEBUG("No entities hit.");
 			}
 			time3 = System.currentTimeMillis();
