@@ -4,6 +4,7 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.hooks.protection.implementation.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,11 +58,24 @@ public class ProtectionHandler {
     }
 
     public static void hook(String plugin, CompatibilityConstructor constructor) throws InvocationTargetException, InstantiationException, IllegalAccessException {
-        if (Bukkit.getPluginManager().isPluginEnabled(plugin) && (boolean) QAMain.getInstance().a("hooks." + plugin, !plugin.equalsIgnoreCase("WorldGuard"))) {
+        if (Bukkit.getPluginManager().isPluginEnabled(plugin) && isHookEnabled(plugin)) {
             compatibilities.add(constructor.create());
 
             QAMain.getInstance().getLogger().info("Hooked with " + plugin + "!");
         }
+    }
+
+    /**
+     * "hooks.&lt;plugin&gt;" is either a boolean, or a section with the hook's settings
+     * (enabled unless it sets "Enabled: false").
+     */
+    private static boolean isHookEnabled(String plugin) {
+        Object value = QAMain.getInstance().a("hooks." + plugin, !plugin.equalsIgnoreCase("WorldGuard"));
+        if (value instanceof ConfigurationSection)
+            return ((ConfigurationSection) value).getBoolean("Enabled", true);
+        if (value instanceof Boolean)
+            return (Boolean) value;
+        return Boolean.parseBoolean(String.valueOf(value));
     }
 
     @FunctionalInterface

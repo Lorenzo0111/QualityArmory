@@ -6,12 +6,14 @@ import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.hooks.protection.ProtectionHook;
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 public class GriefPreventionHook implements ProtectionHook {
-    private static final String CONFIG_PATH = "hooks.GriefPreventionSettings.";
+    private static final String CONFIG_PATH = "hooks.GriefPrevention";
 
     private final GriefPrevention plugin;
 
@@ -28,12 +30,15 @@ public class GriefPreventionHook implements ProtectionHook {
     public GriefPreventionHook() {
         this.plugin = GriefPrevention.instance;
 
-        QAMain main = QAMain.getInstance();
-        this.bypassTrust = parseTrust(String.valueOf(main.a(CONFIG_PATH + "BypassTrust", "None")));
-        this.protectPlayers = (boolean) main.a(CONFIG_PATH + "ProtectPlayers", true);
-        this.protectEntities = (boolean) main.a(CONFIG_PATH + "ProtectEntities", true);
-        this.protectBlocks = (boolean) main.a(CONFIG_PATH + "ProtectBlocks", true);
-        this.protectExplosions = (boolean) main.a(CONFIG_PATH + "ProtectExplosions", true);
+        // "hooks.GriefPrevention: true" (legacy) keeps the defaults; a section overrides them.
+        ConfigurationSection section = QAMain.getInstance().getConfig().getConfigurationSection(CONFIG_PATH);
+        if (section == null) section = new MemoryConfiguration();
+
+        this.bypassTrust = parseTrust(section.getString("BypassTrust", "None"));
+        this.protectPlayers = section.getBoolean("ProtectPlayers", true);
+        this.protectEntities = section.getBoolean("ProtectEntities", true);
+        this.protectBlocks = section.getBoolean("ProtectBlocks", true);
+        this.protectExplosions = section.getBoolean("ProtectExplosions", true);
     }
 
     @Override
@@ -100,7 +105,7 @@ public class GriefPreventionHook implements ProtectionHook {
             case "edit":
                 return ClaimPermission.Edit;
             default:
-                QAMain.getInstance().getLogger().warning("Unknown " + CONFIG_PATH + "BypassTrust value '" + value
+                QAMain.getInstance().getLogger().warning("Unknown " + CONFIG_PATH + ".BypassTrust value '" + value
                         + "', expected one of None, Access, Container, Build, Manage, Owner. Using None.");
                 return null;
         }
