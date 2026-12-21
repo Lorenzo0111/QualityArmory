@@ -1,5 +1,6 @@
 2.2.2
   - Fix guns getting stuck in the offhand
+  - 26.4.x support
 
 2.2.1
   - Remove broken ProtocolLib arm swing listener
