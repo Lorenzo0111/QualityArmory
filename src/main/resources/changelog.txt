@@ -1,5 +1,6 @@
 2.2.2
   - Fix guns getting stuck in the offhand
+  - Fix guns firing when right-clicking doors, trapdoors, buttons and levers
 
 2.2.1
   - Remove broken ProtocolLib arm swing listener
