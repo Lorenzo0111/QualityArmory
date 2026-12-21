@@ -7,4 +7,5 @@
 *.iml
 dependency-reduced-pom.xml
 server/
-run/.DS_Store
+run/
+.DS_Store
