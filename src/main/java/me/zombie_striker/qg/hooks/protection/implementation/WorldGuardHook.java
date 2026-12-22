@@ -10,8 +10,6 @@ import org.codemc.worldguardwrapper.flag.WrappedState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-
 public class WorldGuardHook implements ProtectionHook {
     private final WorldGuardWrapper worldGuard;
     private final IWrappedFlag<WrappedState> pvp;
@@ -20,9 +18,9 @@ public class WorldGuardHook implements ProtectionHook {
 
     public WorldGuardHook() {
         worldGuard = WorldGuardWrapper.getInstance();
-        pvp = worldGuard.getFlag("PVP", WrappedState.class).orElse(createFlag("PVP"));
-        explosion = worldGuard.getFlag("OTHER-EXPLOSION", WrappedState.class).orElse(createFlag("OTHER-EXPLOSION"));
-        blockBreak = worldGuard.getFlag("BLOCK-BREAK", WrappedState.class).orElse(createFlag("BLOCK-BREAK"));
+        pvp = worldGuard.getFlag("PVP", WrappedState.class).orElse(null);
+        explosion = worldGuard.getFlag("OTHER-EXPLOSION", WrappedState.class).orElse(null);
+        blockBreak = worldGuard.getFlag("BLOCK-BREAK", WrappedState.class).orElse(null);
     }
 
     @Override
@@ -60,33 +58,11 @@ public class WorldGuardHook implements ProtectionHook {
      * region priority, parent inheritance, region groups and {@code __global__} all apply.
      * No value set means allowed.
      */
-    private boolean isAllowed(IWrappedFlag<WrappedState> flag, Location location, @Nullable Entity source) {
+    private boolean isAllowed(@Nullable IWrappedFlag<WrappedState> flag, Location location, @Nullable Entity source) {
         if (location == null || location.getWorld() == null) return true;
-        if (flag instanceof FallbackFlag) return true; // flag missing from WorldGuard: nothing can set it
+        if (flag == null) return true; // flag missing from WorldGuard: nothing can set it
 
         Player player = source instanceof Player ? (Player) source : null;
         return worldGuard.queryFlag(player, location, flag).orElse(WrappedState.ALLOW) != WrappedState.DENY;
-    }
-
-    private IWrappedFlag<WrappedState> createFlag(String name) {
-        return new FallbackFlag(name);
-    }
-
-    private static final class FallbackFlag implements IWrappedFlag<WrappedState> {
-        private final String name;
-
-        private FallbackFlag(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String getName() {
-            return name;
-        }
-
-        @Override
-        public Optional<WrappedState> getDefaultValue() {
-            return Optional.of(WrappedState.ALLOW);
-        }
     }
 }
