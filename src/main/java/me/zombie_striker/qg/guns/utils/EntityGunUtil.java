@@ -93,7 +93,7 @@ public class EntityGunUtil {
 			for (double distance = startDistance; distance < entityDistance + checkDistanceMax; distance += step.length()) {
 				test.add(step);
 				if (box.intersects(shooter, test, e)) {
-					hits.add(new GunUtil.BulletHit(e, box, test, entityDistance));
+					hits.add(new GunUtil.BulletHit(e, box, test, test.distance(start)));
 					break;
 				}
 			}
@@ -102,7 +102,8 @@ public class EntityGunUtil {
 		hits.sort(Comparator.comparingDouble(hit -> hit.distance));
 		for (GunUtil.BulletHit hit : hits) {
 			Entity hitTarget = hit.entity;
-			hitDistance = hit.distance;
+			// The hit point can be slightly past the block that stops the bullet
+			hitDistance = Math.min(hit.distance, maxDistance);
 			if (QualityArmory.allowGunsInRegion(hitTarget.getLocation(), shooter, hitTarget))
 				damageTarget(g, shooter, normalizedDirection, hitTarget, hit.box, hit.location);
 

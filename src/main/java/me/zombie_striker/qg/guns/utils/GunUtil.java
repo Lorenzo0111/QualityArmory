@@ -112,6 +112,7 @@ public class GunUtil {
 		final Entity entity;
 		final AbstractBoundingBox box;
 		final Location location;
+		/** Distance from the start of the shot to the point where the bullet hit the entity. */
 		final double distance;
 
 		BulletHit(Entity entity, AbstractBoundingBox box, Location location, double distance) {
@@ -229,7 +230,7 @@ public class GunUtil {
 						for (double testDistance = startDistance; testDistance < entityDistance + (checkDistanceMax); testDistance += step.length()) {
 							bulletLocationTest.add(step);
 							if (box.intersects(p, bulletLocationTest, e)) {
-								hits.add(new BulletHit(e, box, bulletLocationTest, entityDistance));
+								hits.add(new BulletHit(e, box, bulletLocationTest, bulletLocationTest.distance(start)));
 								//headShot = box.allowsHeadshots() ? box.intersectsHead(bulletLocationTest, e) : false;
 								break;
 							}
@@ -247,7 +248,8 @@ public class GunUtil {
 				Entity hitTarget = hit.entity;
 				AbstractBoundingBox hitBox = hit.box;
 				Location bulletHitLoc = hit.location;
-				maxEntityDistance = hit.distance;
+				// The hit point can be slightly past the block that stops the bullet
+				maxEntityDistance = Math.min(hit.distance, maxDistance);
 
 				if (damagedEntities.add(hitTarget) && QualityArmory.allowGunsInRegion(hitTarget.getLocation(), p, hitTarget)) {
 
@@ -361,6 +363,7 @@ public class GunUtil {
 
 
 						if (hitTarget.getPassenger() instanceof Damageable
+								&& !shouldBulletPassThrough(hitTarget.getPassenger())
 								&& QualityArmory.allowGunsInRegion(hitTarget.getPassenger().getLocation(), p, hitTarget.getPassenger())
 								&& damagedEntities.add(hitTarget.getPassenger())) {
 							QAMain.DEBUG("Found a passenger (" + hitTarget.getPassenger().getName() + "). Damaging it.");
