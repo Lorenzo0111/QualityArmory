@@ -643,15 +643,18 @@ public class QAListener implements Listener {
 			}
 			
 			if (grenadeStack != null) {
-                grenade.throwGrenade(e.getEntity(), null);
+				if (!grenade.throwGrenade(e.getEntity(), null)) {
+					// Explosions are not allowed here: drop the disarmed grenade like any other item
+					e.getDrops().add(grenadeStack);
+				} else {
+					if (grenadeStack.getAmount() > 1) {
+						ItemStack remaining = grenadeStack.clone();
+						remaining.setAmount(grenadeStack.getAmount() - 1);
+						e.getDrops().add(remaining);
+					}
 
-				if (grenadeStack.getAmount() > 1) {
-					ItemStack remaining = grenadeStack.clone();
-					remaining.setAmount(grenadeStack.getAmount() - 1);
-					e.getDrops().add(remaining);
+					DEBUG("Forced throw of armed grenade on player death");
 				}
-				
-				DEBUG("Forced throw of armed grenade on player death");
 			}
 		}
 		
