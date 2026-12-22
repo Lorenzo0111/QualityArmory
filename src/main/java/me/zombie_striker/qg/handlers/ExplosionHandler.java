@@ -40,13 +40,21 @@ public class ExplosionHandler {
 		return true;
 	}
 	
+	/**
+	 * Whether an explosion may hurt or push a target: explosions have to be allowed both where it
+	 * goes off and where the target is, so it cannot reach into a protected region from outside.
+	 */
+	public static boolean canAffect(Location origin, Entity target, @Nullable Entity source) {
+		return ProtectionHandler.canExplode(origin, source) && ProtectionHandler.canExplode(target.getLocation(), source);
+	}
+
 	public static void handleAOEExplosion(Entity shooter, Location loc, double damage, double radius) {
 		handleAOEExplosion(shooter, loc, damage, radius, 0);
 	}
 
 	public static void handleAOEExplosion(Entity shooter, Location loc, double damage, double radius, double knockback) {
 		for(Entity e : loc.getWorld().getNearbyEntities(loc, radius, radius, radius)) {
-			if(e instanceof Damageable) {
+			if(e instanceof Damageable && canAffect(loc, e, shooter)) {
 				Damageable d = (Damageable) e;
 				double distance = e.getLocation().distance(loc);
 				GunDamageHandler.damage(d, damage/distance, shooter, false);

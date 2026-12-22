@@ -3,6 +3,10 @@
   - Fix guns firing when right-clicking doors, trapdoors, buttons and levers
   - 26.4.x support
   - Added GriefPrevention trust and protection options (hooks.GriefPrevention can now be a section)
+  - Fixed WorldGuard flags ignoring region priority, parent regions, region groups and __global__
+  - Fixed grenades being lost when thrown where explosions are not allowed
+  - bulletsPassThroughNPCs no longer ignores unprotected NPCs
+  - Fixed bullets not always hitting the first entity in their path
 
 2.2.1
   - Remove broken ProtocolLib arm swing listener
