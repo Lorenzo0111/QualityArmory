@@ -72,7 +72,7 @@ public class HomingRocketProjectile implements RealtimeCalculationProjectile {
 						if (QAMain.getConfiguration().features.enableExplosionDamage) {
 							QAProjectileExplodeEvent event = new QAProjectileExplodeEvent(HomingRocketProjectile.this, RPGLOCATION);
 							Bukkit.getPluginManager().callEvent(event);
-							if (!event.isCancelled()) ExplosionHandler.handleExplosion(RPGLOCATION, 4, 2);
+							if (!event.isCancelled()) ExplosionHandler.handleExplosion(RPGLOCATION, 4, 2, player);
 						}
 						if (Compat.PARTICLES) {
 							player.getWorld().playSound(RPGLOCATION, WeaponSounds.WARHEAD_EXPLODE.getName(), 10, 0.9f);

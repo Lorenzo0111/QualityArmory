@@ -17,6 +17,9 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -35,7 +38,7 @@ public class EntityGunUtil {
 	public static void shoot(Gun g, LivingEntity shooter, Vector direction, double swayMultiplier) {
 		if (direction.lengthSquared() == 0)
 			return;
-		if (!QualityArmory.allowGunsInRegion(shooter.getLocation()))
+		if (!QualityArmory.allowGunsInRegion(shooter.getLocation(), shooter, null))
 			return;
 
 		// Players get the sway of the gun applied twice (see AimManager#getSway), so this is the
@@ -65,9 +68,7 @@ public class EntityGunUtil {
 
 		double maxDistance = GunUtil.getTargetedSolidMaxDistance(step, start, g.getMaxDistance());
 
-		Entity hitTarget = null;
-		AbstractBoundingBox hitBox = null;
-		Location bulletHitLoc = null;
+		List<GunUtil.BulletHit> hits = new ArrayList<>();
 		double hitDistance = maxDistance;
 
 		Location center = start.clone().add(normalizedDirection.clone().multiply(maxDistance / 2));
@@ -80,7 +81,7 @@ public class EntityGunUtil {
 				continue;
 
 			double entityDistance = e.getLocation().distance(start);
-			if (entityDistance >= hitDistance)
+			if (entityDistance >= maxDistance)
 				continue;
 
 			AbstractBoundingBox box = BoundingBoxManager.getBoundingBox(e);
@@ -92,28 +93,22 @@ public class EntityGunUtil {
 			for (double distance = startDistance; distance < entityDistance + checkDistanceMax; distance += step.length()) {
 				test.add(step);
 				if (box.intersects(shooter, test, e)) {
-					hitTarget = e;
-					hitBox = box;
-					bulletHitLoc = test;
-					hitDistance = entityDistance;
+					hits.add(new GunUtil.BulletHit(e, box, test, test.distance(start)));
 					break;
 				}
 			}
 		}
 
-		if (hitTarget != null && QualityArmory.allowGunsInRegion(hitTarget.getLocation())) {
-			boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
-			boolean bulletProtection = false;
-			if (hitTarget instanceof Player) {
-				bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);
-				if (headshot && BulletProtectionUtil.negatesHeadshot((Player) hitTarget))
-					headshot = false;
-			}
+		hits.sort(Comparator.comparingDouble(hit -> hit.distance));
+		for (GunUtil.BulletHit hit : hits) {
+			Entity hitTarget = hit.entity;
+			// The hit point can be slightly past the block that stops the bullet
+			hitDistance = Math.min(hit.distance, maxDistance);
+			if (QualityArmory.allowGunsInRegion(hitTarget.getLocation(), shooter, hitTarget))
+				damageTarget(g, shooter, normalizedDirection, hitTarget, hit.box, hit.location);
 
-			double damage = g.getDamage() * (bulletProtection ? 0.1 : 1) * (headshot ? g.getHeadshotMultiplier() : 1);
-			if (hitTarget instanceof LivingEntity)
-				((LivingEntity) hitTarget).setNoDamageTicks(0);
-			GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true);
+			if (!GunUtil.bulletContinuesThrough(hitTarget)) break;
+			hitDistance = maxDistance;
 		}
 
 		if (QAMain.getConfiguration().features.enableBulletTrails) {
@@ -126,5 +121,21 @@ public class EntityGunUtil {
 				ParticleHandlers.spawnGunParticles(g, trail);
 			}
 		}
+	}
+
+	private static void damageTarget(Gun g, LivingEntity shooter, Vector normalizedDirection, Entity hitTarget,
+			AbstractBoundingBox hitBox, Location bulletHitLoc) {
+		boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
+		boolean bulletProtection = false;
+		if (hitTarget instanceof Player) {
+			bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);
+			if (headshot && BulletProtectionUtil.negatesHeadshot((Player) hitTarget))
+				headshot = false;
+		}
+
+		double damage = g.getDamage() * (bulletProtection ? 0.1 : 1) * (headshot ? g.getHeadshotMultiplier() : 1);
+		if (hitTarget instanceof LivingEntity)
+			((LivingEntity) hitTarget).setNoDamageTicks(0);
+		GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true);
 	}
 }

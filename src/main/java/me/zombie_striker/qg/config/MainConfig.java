@@ -19,6 +19,7 @@ import java.util.Map;
  */
 public class MainConfig extends BaseConfiguration {
     private static final String DEFAULT_RESOURCEPACK_PATH = "resourcepack.default-pack";
+    private static final String GRIEF_PREVENTION_PATH = "compat.hooks.griefprevention";
 
     public Debug debug = new Debug();
     public General general = new General();
@@ -77,10 +78,31 @@ public class MainConfig extends BaseConfiguration {
             public boolean towny = true;
             @Config(oldPath = "hooks.Residence")
             public boolean residence = true;
-            @Config(value = "griefprevention", oldPath = "hooks.GriefPrevention")
-            public boolean griefPrevention = true;
             @Config(oldPath = "hooks.Kingdoms")
             public boolean kingdoms = true;
+
+            public GriefPrevention griefPrevention = new GriefPrevention();
+
+            @Section("griefprevention")
+            public static class GriefPrevention {
+                @Config
+                public boolean enabled = true;
+
+                @Comment({"Trust a player needs in a claim to use weapons there without restrictions:",
+                        "none, access, container, build, manage or owner. With none, nobody bypasses the protection"})
+                @Config
+                public String bypassTrust = "none";
+
+                @Comment("What is protected inside claims")
+                @Config
+                public boolean protectPlayers = true;
+                @Config
+                public boolean protectEntities = true;
+                @Config
+                public boolean protectBlocks = true;
+                @Config
+                public boolean protectExplosions = true;
+            }
         }
 
         /**
@@ -96,7 +118,7 @@ public class MainConfig extends BaseConfiguration {
                 case "residence":
                     return hooks.residence;
                 case "griefprevention":
-                    return hooks.griefPrevention;
+                    return hooks.griefPrevention.enabled;
                 case "kingdoms":
                     return hooks.kingdoms;
                 default:
@@ -667,11 +689,28 @@ public class MainConfig extends BaseConfiguration {
 
         // The default resourcepack moved into the resourcepack section
         migration(4, config -> move("DefaultResourcepack", DEFAULT_RESOURCEPACK_PATH));
+
+        // The GriefPrevention hook became a section. It was a boolean, or a section since 2.2.2
+        migration(5, config -> {
+            for (String path : new String[]{"hooks.GriefPrevention", GRIEF_PREVENTION_PATH}) {
+                if (config.isBoolean(path)) {
+                    boolean enabled = config.getBoolean(path);
+                    config.set(path, null);
+                    config.set(GRIEF_PREVENTION_PATH + ".enabled", enabled);
+                }
+            }
+            move("hooks.GriefPrevention.Enabled", GRIEF_PREVENTION_PATH + ".enabled");
+            move("hooks.GriefPrevention.BypassTrust", GRIEF_PREVENTION_PATH + ".bypass-trust");
+            move("hooks.GriefPrevention.ProtectPlayers", GRIEF_PREVENTION_PATH + ".protect-players");
+            move("hooks.GriefPrevention.ProtectEntities", GRIEF_PREVENTION_PATH + ".protect-entities");
+            move("hooks.GriefPrevention.ProtectBlocks", GRIEF_PREVENTION_PATH + ".protect-blocks");
+            move("hooks.GriefPrevention.ProtectExplosions", GRIEF_PREVENTION_PATH + ".protect-explosions");
+        });
     }
 
     @Override
     public int getVersion() {
-        return 4;
+        return 5;
     }
 
     @Override

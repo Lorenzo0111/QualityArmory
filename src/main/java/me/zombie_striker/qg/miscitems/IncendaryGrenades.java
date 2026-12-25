@@ -8,6 +8,7 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.hooks.protection.ProtectionHandler;
 import me.zombie_striker.qg.utils.FoliaRunnable;
+import org.bukkit.Bukkit;
 import org.bukkit.Effect;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
@@ -95,7 +96,7 @@ public class IncendaryGrenades extends Grenade {
 					QAMain.DEBUG("Firedamage to "+target.getName());
 					FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 						try {
-							if (ProtectionHandler.canPvp(target.getLocation())) {
+							if (ProtectionHandler.canPvp(target.getLocation(), Bukkit.getPlayer(h.getOwner()), target)) {
 								target.setFireTicks(20);
 							}
 						} catch (LinkageError error) {

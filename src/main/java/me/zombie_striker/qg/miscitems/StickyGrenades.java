@@ -82,7 +82,7 @@ public class StickyGrenades extends Grenade {
 			if (QAMain.getConfiguration().features.enableExplosionDamage) {
 				QAThrowableExplodeEvent event = new QAThrowableExplodeEvent(StickyGrenades.this, h.getHolder().getLocation());
 				Bukkit.getPluginManager().callEvent(event);
-				if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1);
+				if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1, Bukkit.getPlayer(h.getOwner()));
 				QAMain.DEBUG("Using default explosions");
 			}
 			if (Compat.PARTICLES) {
@@ -100,6 +100,7 @@ public class StickyGrenades extends Grenade {
 				if (e instanceof LivingEntity) {
 					final LivingEntity target = (LivingEntity) e;
 					FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
+						if (!ExplosionHandler.canAffect(holderLoc, target, thro)) return;
 						double dam = (dmageLevel / target.getLocation().distance(holderLoc));
 						QAMain.DEBUG("Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
 						GunDamageHandler.damage(target, dam, thro, false);

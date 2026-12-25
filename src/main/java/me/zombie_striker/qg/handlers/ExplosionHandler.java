@@ -6,6 +6,7 @@ import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 
 
 public class ExplosionHandler {
@@ -18,9 +19,13 @@ public class ExplosionHandler {
 	// Material.COMMAND_REPEATING);
 
 	public static boolean handleExplosion(Location origin, int radius, int power) {
+		return handleExplosion(origin, radius, power, null);
+	}
+
+	public static boolean handleExplosion(Location origin, int radius, int power, @Nullable Entity source) {
 		GunDamageHandler.begin();
 		try{
-			if(!ProtectionHandler.canExplode(origin)) {
+			if(!ProtectionHandler.canExplode(origin, source)) {
 				origin.getWorld().createExplosion(origin, 0);
 				return false;
 			}
@@ -35,13 +40,21 @@ public class ExplosionHandler {
 		return true;
 	}
 	
+	/**
+	 * Whether an explosion may hurt or push a target: explosions have to be allowed both where it
+	 * goes off and where the target is, so it cannot reach into a protected region from outside.
+	 */
+	public static boolean canAffect(Location origin, Entity target, @Nullable Entity source) {
+		return ProtectionHandler.canExplode(origin, source) && ProtectionHandler.canExplode(target.getLocation(), source);
+	}
+
 	public static void handleAOEExplosion(Entity shooter, Location loc, double damage, double radius) {
 		handleAOEExplosion(shooter, loc, damage, radius, 0);
 	}
 
 	public static void handleAOEExplosion(Entity shooter, Location loc, double damage, double radius, double knockback) {
 		for(Entity e : loc.getWorld().getNearbyEntities(loc, radius, radius, radius)) {
-			if(e instanceof Damageable) {
+			if(e instanceof Damageable && canAffect(loc, e, shooter)) {
 				Damageable d = (Damageable) e;
 				double distance = e.getLocation().distance(loc);
 				GunDamageHandler.damage(d, damage/distance, shooter, false);

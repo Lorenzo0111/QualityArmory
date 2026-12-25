@@ -49,7 +49,7 @@ public class RocketProjectile implements RealtimeCalculationProjectile {
 						if (QAMain.getConfiguration().features.enableExplosionDamage) {
 							QAProjectileExplodeEvent event = new QAProjectileExplodeEvent(RocketProjectile.this, explode);
 							Bukkit.getPluginManager().callEvent(event);
-							if (!event.isCancelled()) explodeDamage = ExplosionHandler.handleExplosion(explode, 4, 2);
+							if (!event.isCancelled()) explodeDamage = ExplosionHandler.handleExplosion(explode, 4, 2, player);
 						}
 						if (Compat.PARTICLES) {
 							//player.getWorld().playSound(s, WeaponSounds.WARHEAD_EXPLODE.getSoundName(), 10, 0.9f);

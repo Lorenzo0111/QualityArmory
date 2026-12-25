@@ -8,7 +8,6 @@ import me.zombie_striker.qg.handlers.GunDamageHandler;
 import me.zombie_striker.qg.items.ItemState;
 import me.zombie_striker.qg.utils.Compat;
 import me.zombie_striker.qg.utils.ErrorReporter;
-import org.bukkit.inventory.Inventory;
 
 import com.cryptomorin.xseries.reflection.XReflection;
 import me.zombie_striker.customitemmanager.CustomBaseObject;
@@ -54,6 +53,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class QAListener implements Listener {
+	private static final int OFFHAND_SLOT = 40;
+	private static final int OFFHAND_RAW_SLOT = 45;
 	private final Set<UUID> ignoreClick = ConcurrentHashMap.newKeySet();
 	private final Set<UUID> ignoreDropReload = ConcurrentHashMap.newKeySet();
 
@@ -261,6 +262,18 @@ public class QAListener implements Listener {
 	}
 
 
+	@EventHandler(priority = EventPriority.LOWEST)
+	public void onInvDrag(final InventoryDragEvent e) {
+		if (e.isCancelled())
+			return;
+		if (!QualityArmory.isGun(e.getOldCursor()))
+			return;
+
+		if (e.getView().getType() == InventoryType.CRAFTING && e.getRawSlots().contains(OFFHAND_RAW_SLOT)) {
+			e.setCancelled(true);
+		}
+	}
+
 	@SuppressWarnings("deprecation")
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void oninvClick(final InventoryClickEvent e) {
@@ -278,29 +291,39 @@ public class QAListener implements Listener {
 			return;
 		}
 
+		// By name, since ClickType.SWAP_OFFHAND does not exist before 1.16
+		if (e.getClick().name().equals("SWAP_OFFHAND")) {
+			if (QualityArmory.isGun(e.getWhoClicked().getInventory().getItemInOffHand()) &&
+					QualityArmory.isIronSights(e.getWhoClicked().getInventory().getItemInMainHand())) {
+				e.setCancelled(true);
+				IronsightsHandler.unAim((Player) e.getWhoClicked());
+				return;
+			}
+			if (QualityArmory.isGun(e.getCurrentItem())) {
+				e.setCancelled(true);
+				return;
+			}
+		}
+
 		if(e.getClickedInventory() instanceof PlayerInventory) {
 			ItemStack cursor = e.getCursor();
-			final int OFFHAND_SLOT = 40;
-			// null check is done by isGun
-			// offhand slot check also works with hotkey inventory swap (F by default) - tested on 1.16.5
 			if(e.getSlot() == OFFHAND_SLOT && QualityArmory.isGun(cursor)) {
 				e.setCancelled(true);
 				// restore placed item because cancelling an event seems to wipe it.
 				// it will make cursor item look disappeared, but it'll be dropped when inventory is closed
 				e.getView().setCursor(cursor);
-			} else {
-				ItemStack item = e.getCurrentItem();
-
-				if (e.getSlot() == OFFHAND_SLOT && QualityArmory.isGun(item)) {
-					e.setCancelled(true);
-				}
+				return;
 			}
 
-			if (Compat.OFFHAND && e.getClick() == ClickType.SWAP_OFFHAND &&
-					QualityArmory.isGun(e.getWhoClicked().getInventory().getItemInOffHand()) &&
-					QualityArmory.isIronSights(e.getWhoClicked().getInventory().getItemInMainHand())) {
+			if (e.getSlot() == OFFHAND_SLOT && e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0
+					&& QualityArmory.isGun(e.getWhoClicked().getInventory().getItem(e.getHotbarButton()))) {
 				e.setCancelled(true);
-				IronsightsHandler.unAim((Player) e.getWhoClicked());
+				return;
+			}
+
+			if (Compat.OFFHAND && e.getSlot() == OFFHAND_SLOT && QualityArmory.isGun(e.getCurrentItem())
+					&& QualityArmory.isIronSights(e.getWhoClicked().getInventory().getItemInMainHand())) {
+				e.setCancelled(true);
 				return;
 			}
 		}
@@ -311,12 +334,6 @@ public class QAListener implements Listener {
 			e.setCancelled(true);
 			return;
 		}
-		// Slot 40 is the off hand
-		Inventory clicked = CLICKED_INVENTORY ? e.getClickedInventory() : e.getInventory();
-		if (e.getSlot() == 40 && clicked == e.getWhoClicked().getInventory() && QualityArmory.isGun(clicked.getItem(40))) {
-			e.setCancelled(true);
-		}
-
 		if (QualityArmory.isAmmo(e.getCurrentItem())) {
 			Ammo current = QualityArmory.getAmmo(e.getCurrentItem());
 			if (e.getCursor() == null) {
@@ -609,15 +626,18 @@ public class QAListener implements Listener {
 			}
 
 			if (grenadeStack != null) {
-				grenade.throwGrenade(e.getEntity(), null);
+				if (!grenade.throwGrenade(e.getEntity(), null)) {
+					// Explosions are not allowed here: drop the disarmed grenade like any other item
+					e.getDrops().add(grenadeStack);
+				} else {
+					if (grenadeStack.getAmount() > 1) {
+						ItemStack remaining = grenadeStack.clone();
+						remaining.setAmount(grenadeStack.getAmount() - 1);
+						e.getDrops().add(remaining);
+					}
 
-				if (grenadeStack.getAmount() > 1) {
-					ItemStack remaining = grenadeStack.clone();
-					remaining.setAmount(grenadeStack.getAmount() - 1);
-					e.getDrops().add(remaining);
+					DEBUG("Forced throw of armed grenade on player death");
 				}
-
-				DEBUG("Forced throw of armed grenade on player death");
 			}
 		}
 
@@ -761,9 +781,6 @@ public class QAListener implements Listener {
 	}
 
 	@SuppressWarnings({"deprecation"})
-	/** {@code InventoryClickEvent#getClickedInventory} is missing on some 1.8 builds. */
-	private static final boolean CLICKED_INVENTORY = Compat.hasMethod("org.bukkit.event.inventory.InventoryClickEvent", "getClickedInventory");
-
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void onClick(final PlayerInteractEvent e) {
 		// Prevent shooting/interaction immediately after unload/reload
@@ -890,7 +907,8 @@ public class QAListener implements Listener {
 				{
 					if ((e.getAction() == Action.RIGHT_CLICK_AIR
 							|| e.getAction() == Action.RIGHT_CLICK_BLOCK) == (!QAMain.getConfiguration().features.swapReloadAndShootingControls)) {
-						e.setCancelled(true);
+						if (!isHandInteractable(e))
+							e.setCancelled(true);
 						Gun g = IronsightsHandler.getGunUsed(e.getPlayer());
 						QAMain.DEBUG("Swapping " + g.getName() + " from offhand to main hand to reload!");
 						if (QAMain.getPlayerState().getRapidFireTasks().containsKey(e.getPlayer().getUniqueId()))
@@ -916,11 +934,28 @@ public class QAListener implements Listener {
 					if (qaItem.onLMB(e.getPlayer(), usedItem))
 						e.setCancelled(true);
 				} else {
+					// Let the player use doors, trapdoors, buttons and levers instead of firing/reloading
+					if (qaItem instanceof Gun && isHandInteractable(e)) {
+						QAMain.DEBUG("Skipping RMB because block is interactable: " + e.getClickedBlock().getType().name());
+						return;
+					}
 					if (qaItem.onRMB(e.getPlayer(), usedItem))
 						e.setCancelled(true);
 				}
 			}
 		}
+	}
+
+	/**
+	 * Whether the event is a non-sneaking right-click on a block the player can operate by hand
+	 * (doors, trapdoors, buttons, levers). Iron doors and trapdoors are excluded since they
+	 * cannot be opened by hand.
+	 */
+	private static boolean isHandInteractable(PlayerInteractEvent e) {
+		if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null || e.getPlayer().isSneaking())
+			return false;
+		Material type = e.getClickedBlock().getType();
+		return QAMain.getBlockRules().isInteractable(type) && !type.name().startsWith("IRON_");
 	}
 
 	@EventHandler

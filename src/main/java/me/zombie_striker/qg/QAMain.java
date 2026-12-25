@@ -450,6 +450,7 @@ public class QAMain extends JavaPlugin {
     public void reloadVals() {
         ErrorReporter.reset();
         this.mainConfig.load();
+        ProtectionHandler.reload();
 
         new BoltactionCharger();
         new BreakactionCharger();

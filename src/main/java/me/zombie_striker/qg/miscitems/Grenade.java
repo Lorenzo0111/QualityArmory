@@ -58,16 +58,30 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 	public boolean onRMB(Player thrower, ItemStack usedItem) {
 		if(QAMain.getConfiguration().features.enableAutoArmGrenades) onPull(thrower,usedItem);
 		if (ThrowableItemRegistry.containsKey(thrower) && ThrowableItemRegistry.get(thrower).getGrenade().equals(this)) {
-			return this.throwGrenade(thrower, thrower.getLocation().getDirection().normalize().multiply(getThrowSpeed()));
+			if (!this.throwGrenade(thrower, thrower.getLocation().getDirection().normalize().multiply(getThrowSpeed())))
+				thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().general.noPermission);
 		} else {
 			thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().grenade.pullPin);
 		}
 		return true;
 	}
 
+    /**
+     * Throws the grenade the player has pulled the pin of.
+     *
+     * @return false if explosions are not allowed here. The grenade is disarmed and the player keeps it.
+     */
     @SuppressWarnings("deprecation")
     public boolean throwGrenade(Player thrower, @Nullable Vector velocity) {
         ThrowableHolder holder = ThrowableItemRegistry.get(thrower);
+        Location origin = holder.getHolder().getLocation().add(0, 1.5, 0);
+        if (!ProtectionHandler.canExplode(origin, thrower)) {
+            ThrowableItemRegistry.remove(thrower);
+            BukkitTask timer = holder.getTask();
+            if (timer != null) timer.cancel();
+            return false;
+        }
+
         ItemStack grenadeStack = thrower.getItemInHand();
         ItemStack temp = grenadeStack.clone();
         temp.setAmount(1);
@@ -79,17 +93,12 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
             }
             thrower.setItemInHand(grenadeStack);
         }
-        Item grenade = holder.getHolder().getWorld().dropItem(holder.getHolder().getLocation().add(0, 1.5, 0),
-                temp);
+        Item grenade = origin.getWorld().dropItem(origin, temp);
         grenade.setPickupDelay(Integer.MAX_VALUE);
         if (velocity != null)
             grenade.setVelocity(velocity);
         holder.setHolder(grenade);
         thrower.getWorld().playSound(thrower.getLocation(), Sound.ENTITY_ARROW_SHOOT, 1, 1.5f);
-
-        if (!ProtectionHandler.canExplode(grenade.getLocation())) {
-            return false;
-        }
 
         ThrowableItemRegistry.put(grenade, holder);
         GRENADES.add(grenade);
@@ -156,7 +165,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 		if (QAMain.getConfiguration().features.enableExplosionDamage) {
 			QAThrowableExplodeEvent event = new QAThrowableExplodeEvent(Grenade.this, h.getHolder().getLocation());
 			Bukkit.getPluginManager().callEvent(event);
-			if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1);
+			if (!event.isCancelled()) ExplosionHandler.handleExplosion(h.getHolder().getLocation(), 3, 1, Bukkit.getPlayer(h.getOwner()));
 			QAMain.DEBUG("Using default explosions");
 		}
 		if (Compat.PARTICLES) {
@@ -174,6 +183,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 			if (e instanceof LivingEntity) {
 				final LivingEntity target = (LivingEntity) e;
 				FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
+					if (!ExplosionHandler.canAffect(holderLoc, target, thro)) return;
 					double dam = (dmageLevel / target.getLocation().distance(holderLoc));
 					QAMain.DEBUG("Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
 					GunDamageHandler.damage(target, dam, thro, false);

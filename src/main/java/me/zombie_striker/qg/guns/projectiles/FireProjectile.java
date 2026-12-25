@@ -58,7 +58,7 @@ public class FireProjectile implements RealtimeCalculationProjectile {
 							if (e instanceof LivingEntity) {
 								((LivingEntity) e).setNoDamageTicks(0);
 								try {
-									if (ProtectionHandler.canPvp(e.getLocation())) {
+									if (ProtectionHandler.canPvp(e.getLocation(), player, e)) {
 										e.setFireTicks(20*3);
 									}
 								} catch (LinkageError error) {

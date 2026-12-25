@@ -44,8 +44,15 @@ public class Update19Events implements Listener {
 				GunUtil.stopRapidFire(e.getPlayer());
 				return;
 			} else if (QualityArmory.isGun(e.getMainHandItem())) {
-				e.setCancelled(true);
 				GunUtil.stopRapidFire(e.getPlayer());
+				if (QualityArmory.isGun(e.getOffHandItem())) {
+					e.setCancelled(true);
+					int slot = e.getPlayer().getInventory().firstEmpty();
+					if (slot != -1) {
+						e.getPlayer().getInventory().setItem(slot, e.getMainHandItem());
+						e.getPlayer().getInventory().setItemInOffHand(null);
+					}
+				}
 				return;
 			}
 			Gun g = null;

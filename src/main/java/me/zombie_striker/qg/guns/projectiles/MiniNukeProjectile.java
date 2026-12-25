@@ -53,7 +53,7 @@ public MiniNukeProjectile() {
 					if (QAMain.getConfiguration().features.enableExplosionDamage) {
 						QAProjectileExplodeEvent event = new QAProjectileExplodeEvent(MiniNukeProjectile.this, s);
 						Bukkit.getPluginManager().callEvent(event);
-						if (!event.isCancelled()) ExplosionHandler.handleExplosion(s, Math.toIntExact(Math.round(g.getExplosionRadius())), 2);
+						if (!event.isCancelled()) ExplosionHandler.handleExplosion(s, Math.toIntExact(Math.round(g.getExplosionRadius())), 2, player);
 					}
 					if (Compat.WORLD_SOUND_BY_NAME) {
 						player.getWorld().playSound(s, WeaponSounds.WARHEAD_EXPLODE.getSoundName(), 10, 0.9f);
