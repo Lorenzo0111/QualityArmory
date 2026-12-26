@@ -20,6 +20,8 @@ public class ArmoryYML {
 	FileConfiguration fileConfig;
 	File file;
 	public boolean saveNow = false;
+	/** Whether someone changed the file since QualityArmory last saved it. */
+	private final boolean editedByUser;
 
 	public ArmoryYML(File file) {
 		this.file = file;
@@ -32,6 +34,7 @@ public class ArmoryYML {
 				ErrorReporter.report("creating " + file.getName(), e);
 			}
 		fileConfig = CommentYamlConfiguration.loadConfiguration(file);
+		editedByUser = isEditedByUser();
 	}
 
 	public Object get(String path) {
@@ -45,17 +48,18 @@ public class ArmoryYML {
 		return fileConfig.contains(ItemKeys.translate(path));
 	}
 
+	private boolean isEditedByUser() {
+		long savedByQA = contains("last-modified-by-qa") ? getLong("last-modified-by-qa")
+				: fileConfig.getBoolean("allow-user-modifications") ? 0 : System.currentTimeMillis();
+		return file.lastModified() - savedByQA > 5000;
+	}
+
 	public ArmoryYML set(String name, Object v) {
 		return set(false, name,v);
 	}
 	public ArmoryYML set(boolean force, String name, Object v) {
 		name = ItemKeys.translate(name);
-		long lastmodifiedFile = file.lastModified();
-		long lastmodifiedInternal = contains("last-modified-by-qa") ? getLong("last-modified-by-qa") :  (  contains("allow-user-modifications") && fileConfig.getBoolean("allow-user-modifications") ? 0 : System.currentTimeMillis());
-
-		if(!force && lastmodifiedFile-lastmodifiedInternal > 5000) {
-			return this; //The file has been changed sometime after QA made any changes.
-		}
+		if (!force && editedByUser) return this;
 		if (!contains(name) || !get(name).equals(v)) {
 			fileConfig.set(name, v);
 			saveNow = true;
@@ -80,7 +84,11 @@ public class ArmoryYML {
 
 	public void save() {
 		try {
-			putTimeStamp();
+			// A new timestamp would make the next update overwrite the changes of the user
+			if (editedByUser)
+				fileConfig.set("last-modified-by-qa", 0L);
+			else
+				putTimeStamp();
 			fileConfig.save(file);
 			saveNow = false;
 		} catch (IOException e) {

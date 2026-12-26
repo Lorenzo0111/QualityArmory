@@ -42,6 +42,7 @@ public class MessagesConfig extends BaseConfiguration {
     public FireModes fireModes = new FireModes();
     public Armor armor = new Armor();
     public Rarities rarities = new Rarities();
+    public Editor editor = new Editor();
 
     private boolean dirty = false;
 
@@ -128,6 +129,8 @@ public class MessagesConfig extends BaseConfiguration {
         public String reload = "&6/QA reload: &7Reloads all values in QA.";
         @Config
         public String gunsmith = "&6/QA gunsmith: &7Changes the attachments of the gun in your hand";
+        @Config
+        public String editor = "&6/QA editor: &7Creates and changes guns, ammo and armor in a menu";
         @Config
         public String createNewAmmo = "&6/QA createNewAmmo <name>: &7Creates a new ammo type using the item in your hand as a template";
     }
@@ -328,6 +331,99 @@ public class MessagesConfig extends BaseConfiguration {
         public String bulletSpeed = "Bullet speed";
         @Config
         public String penetration = "Penetration";
+    }
+
+    @Section
+    @Comment("The menus of /qa editor")
+    public static class Editor {
+        @Config
+        public String title = "&8Item editor";
+        @Config
+        public String guns = "&cGuns";
+        @Config
+        public String ammo = "&6Ammo";
+        @Config
+        public String armor = "&bArmor";
+        @Config
+        public String clickToEdit = "&eLeft click to edit";
+        @Config
+        public String clickToCopy = "&eRight click to create a copy";
+        @Comment("Placeholders: %item%")
+        @Config
+        public String askName = "&7Write the name of the copy of &f%item%&7, such as &fmy_gun";
+        @Comment("Placeholders: %setting%")
+        @Config
+        public String askValue = "&7Write the new value of &f%setting%";
+        @Config
+        public String chatCancel = "&8Write cancel to go back";
+        @Config
+        public String invalidName = "&cThat name is taken, or has something else than letters, numbers and _";
+        @Config
+        public String invalidValue = "&cThat value isn't valid here.";
+        @Config
+        public String notEditable = "&cThis item doesn't come from a file of QualityArmory.";
+        @Config
+        public String notSaved = "&cThe file could not be saved. The console has the details.";
+        @Comment("Placeholders: %item%")
+        @Config
+        public String saved = "&a\u2714 &f%item% &7saved";
+        @Config
+        public String on = "&aYes";
+        @Config
+        public String off = "&cNo";
+        @Config
+        public String defaultValue = "&8default";
+        @Config
+        public String before = "&8Before: &7";
+        @Comment("Placeholders: %step%, %big%")
+        @Config
+        public String hintNumber = "&8[Click] +%step%  [RMB] -%step%  [Shift] %big%  [Q] write it";
+        @Config
+        public String hintToggle = "&8[Click] to change";
+        @Config
+        public String hintChoice = "&8[Click] next  [RMB] previous  [Q] write it";
+        @Config
+        public String hintText = "&8[Click] to write it in the chat";
+        @Comment("Placeholders: %separator%")
+        @Config
+        public String hintList = "&8[Click] to write it, with %separator% between values  [RMB] removes the last";
+        @Config
+        public String hintReset = "&8[Ctrl]+[Q] uses the default";
+        @Config
+        public String back = "&cBack";
+        @Config
+        public String backLore = "&7Changes that aren't saved are lost";
+        @Config
+        public String undo = "&eUndo";
+        @Config
+        public String save = "&aSave";
+        @Config
+        public String saveLore = "&7Updates the item for everyone";
+        @Config
+        public String testGun = "&eTest gun";
+        @Config
+        public String testGunDescription = "&7Only this gun has your changes, as you make them";
+        @Config
+        public String testGunGiven = "&7Shoot with it, then use &f/qa editor &7to continue.";
+        @Config
+        public String testGunLore = "&d\u270e Test gun";
+        @Config
+        public String range = "&eTest range";
+        @Config
+        public String rangeLore = "&7Places targets where you look, or removes them";
+        @Config
+        public String rangePlaced = "&7Targets placed. They show the damage and never die.";
+        @Config
+        public String rangeRemoved = "&7Targets removed.";
+        @Comment("Placeholders: %distance%")
+        @Config
+        public String target = "&7%distance% m";
+        @Comment("Placeholders: %damage%, %dps%, %total%")
+        @Config
+        public String targetHit = "&f%damage% &8| &6%dps% DPS";
+        @Comment("Placeholders: %damage%, %dps%, %total%")
+        @Config
+        public String targetHeadshot = "&c\u2620 %damage% &8| &6%dps% DPS";
     }
 
     @Section

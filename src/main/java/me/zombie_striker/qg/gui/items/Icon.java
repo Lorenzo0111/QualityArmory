@@ -1,5 +1,6 @@
 package me.zombie_striker.qg.gui.items;
 
+import com.cryptomorin.xseries.XEnchantment;
 import com.cryptomorin.xseries.XMaterial;
 import me.zombie_striker.qg.utils.LocalUtils;
 import org.bukkit.inventory.ItemFlag;
@@ -17,6 +18,7 @@ public final class Icon {
     private final ItemStack item;
     private final List<String> lore = new ArrayList<>();
     private String name;
+    private boolean glow;
 
     private Icon(ItemStack item) {
         this.item = item;
@@ -57,12 +59,24 @@ public final class Icon {
         return this;
     }
 
+    /**
+     * Makes the item shine like an enchanted one.
+     */
+    public Icon glow(boolean glow) {
+        this.glow = glow;
+        return this;
+    }
+
     public ItemStack build() {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
         if (name != null) meta.setDisplayName(LocalUtils.colorize(name));
         meta.setLore(LocalUtils.colorize(lore));
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        if (glow) {
+            meta.addEnchant(XEnchantment.UNBREAKING.get(), 1, true);
+            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        }
         item.setItemMeta(meta);
         return item;
     }

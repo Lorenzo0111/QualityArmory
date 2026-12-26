@@ -434,11 +434,14 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         if (known != null) return known;
 
         Gun gun = new Gun(getName(), getItemData());
-        gun.copyFrom(this);
-        gun.setDisplayname(getDisplayName());
         gun.baseType = this;
         gun.loadout = loadout;
         gun.parts = Collections.unmodifiableList(loadout.resolve(this));
+        Gun source = this;
+        for (GunPart part : gun.parts)
+            source = part.replaceType(source);
+        gun.copyFrom(source);
+        gun.setDisplayname(source.getDisplayName());
         // Shared, so the fire delay can't be skipped by swapping between copies of a gun
         gun.lastshot = lastshot;
         gun.lastRMB = lastRMB;
