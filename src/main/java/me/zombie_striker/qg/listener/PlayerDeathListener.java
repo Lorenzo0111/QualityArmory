@@ -113,7 +113,7 @@ public class PlayerDeathListener implements Listener {
 		}
 		QAMain.getPlayerState().getBleedoutMultiplier().remove(e.getEntity().getUniqueId());
 		GunUtil.stopRapidFire(e.getEntity());
-		QAMain.getPlayerState().getRecoilCounter().remove(e.getEntity().getUniqueId());
+		QAMain.getPlayerState().resetShooter(e.getEntity().getUniqueId());
 		QAMain.getPlayerState().getBloodLevel().put(e.getEntity().getUniqueId(), QAMain.getConfiguration().combat.bleeding.initialBloodLevel);
 
 		if (e.getEntity().getKiller() instanceof Player) {

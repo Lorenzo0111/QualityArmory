@@ -135,6 +135,18 @@ attachments:
   click-to-attach: '&eClick to attach'
   stats-title: '&6&lStats'
   nothing-to-attach: '&7No attachments for this gun in your inventory'
+fire-modes:
+  semi: '&eSemi'
+  burst: '&6Burst'
+  auto: '&cAuto'
+  safe: '&aSafe'
+  lore: 'Mode'
+  safety-on: '&aThe safety is on'
+  switch-mode: '&eClick to switch &8or [Sneak]+[F]'
+  jammed: '&c&lJAMMED &7Click to clear'
+  clearing-jam: '&7Clearing...'
+  jam-cleared: '&aReady'
+  overheated: '&c&lOVERHEATED'
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE

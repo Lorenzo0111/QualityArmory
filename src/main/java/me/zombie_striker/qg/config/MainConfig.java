@@ -204,6 +204,13 @@ public class MainConfig extends BaseConfiguration {
         public boolean enableRecoil = true;
 
         public Recoil recoil = new Recoil();
+        public FireModes fireModes = new FireModes();
+        public Jamming jamming = new Jamming();
+
+        @Comment("Reload time of guns that still have bullets, compared to empty ones. 1 to disable")
+        @Range(min = 0)
+        @Config
+        public double tacticalReloadMultiplier = 0.8;
 
         @Comment("Seconds a player has to wait after switching weapons before shooting")
         @Range(min = 0)
@@ -307,7 +314,43 @@ public class MainConfig extends BaseConfiguration {
         }
 
         @Section
+        @Comment("Switching between automatic, burst, single fire and safety")
+        public static class FireModes {
+            @Config
+            public boolean enabled = true;
+
+            @Comment("Switch by pressing the swap hands key (F) while sneaking (1.9+). The gunsmith menu also has a button")
+            @Config
+            public boolean switchWithSneakSwap = true;
+
+            @Comment("Adds a safety, which blocks the trigger, to every gun without its own fire-modes")
+            @Config
+            public boolean safety = false;
+        }
+
+        @Section
+        @Comment("Guns can jam after a shot, which takes a moment to clear by clicking or reloading")
+        public static class Jamming {
+            @Config
+            public boolean enabled = false;
+
+            @Comment("Chance per shot for any gun, where 0.01 is 1%")
+            @Range(min = 0, max = 1)
+            @Config
+            public double chance = 0.001;
+
+            @Comment("Chance added when the gun is about to break. It grows from half of the durability. Requires durability")
+            @Range(min = 0, max = 1)
+            @Config
+            public double wornChance = 0.05;
+        }
+
+        @Section
         public static class Recoil {
+            @Comment("Automatic guns also move to the sides while shooting, always in the same way so players can learn it")
+            @Config
+            public boolean patterns = true;
+
             @Comment("Applies recoil relative to where the player moved, which is smoother")
             @Config(oldPath = "useMoveForRecoil")
             public boolean usePlayerMove = true;
