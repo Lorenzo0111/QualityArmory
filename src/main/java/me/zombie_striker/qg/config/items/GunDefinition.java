@@ -97,6 +97,9 @@ public class GunDefinition extends ItemDefinition {
     @Config
     public List<String> attachmentSlots;
 
+    /** How the bullets fly, over the ballistics of the ammo. */
+    public BallisticsDefinition ballistics = new BallisticsDefinition();
+
     public Sway sway = new Sway();
     public Particles particles = new Particles();
     public CustomProjectiles customProjectiles = new CustomProjectiles();

@@ -5,6 +5,7 @@ import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.customitemmanager.CustomItemManager;
 import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.QAMain;
+import me.zombie_striker.qg.guns.ballistics.Ballistics;
 import me.zombie_striker.qg.handlers.MultiVersionLookup;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -13,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 public class Ammo extends CustomBaseObject {
 
@@ -22,6 +24,7 @@ public class Ammo extends CustomBaseObject {
 
 
 	private double piercingDamage = 1;
+	private UnaryOperator<Ballistics> ballistics = UnaryOperator.identity();
 
 	public static final String NO_SKIN_STRING = "Dont Use Skin";
 	private String skullowner = null;
@@ -79,6 +82,20 @@ public class Ammo extends CustomBaseObject {
 	}
 	public String getSkullOwner() {
 		return skullowner;
+	}
+
+	/**
+	 * @return The ballistics of a gun that uses this ammo.
+	 */
+	public Ballistics applyBallistics(Ballistics base) {
+		return ballistics.apply(base);
+	}
+
+	/**
+	 * @param ballistics changes the ballistics of the guns that use this ammo.
+	 */
+	public void setBallistics(UnaryOperator<Ballistics> ballistics) {
+		this.ballistics = ballistics;
 	}
 
 	public double getPiercingDamage() {

@@ -178,6 +178,11 @@ public class MainConfig extends BaseConfiguration {
 
         public Repair repair = new Repair();
         public Detection detection = new Detection();
+        @Comment({"Gives every gun bullets with travel time, drop, damage falloff, wall penetration and ricochets, tuned for its weapon type.",
+                "When disabled bullets hit instantly, unless the gun or its ammo has a ballistics section"})
+        @Config
+        public boolean realisticBallistics = false;
+
         public BlockBullets blockBullets = new BlockBullets();
         public Sway sway = new Sway();
 
