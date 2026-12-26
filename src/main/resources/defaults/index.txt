@@ -20,3 +20,14 @@ armor/default_juggernautvest.yml
 armor/default_combatpants.yml
 armor/default_platedleggings.yml
 misc/default_armorplate.yml
+attachments/default_skin_gold.yml
+attachments/default_skin_carbon.yml
+attachments/default_skin_crimson.yml
+attachments/default_skin_arctic.yml
+attachments/default_skin_woodland.yml
+attachments/default_skin_desert.yml
+attachments/default_skin_toxic.yml
+attachments/default_skin_royal.yml
+attachments/default_skin_neon.yml
+attachments/default_skin_blossom.yml
+attachments/default_killcounter.yml

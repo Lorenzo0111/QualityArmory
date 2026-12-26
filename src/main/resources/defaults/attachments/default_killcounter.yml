@@ -1,0 +1,21 @@
+version: 1
+name: killcounter
+display-name: "Kill Counter"
+lore:
+  - "&7&oIt never forgets"
+material: CROSSBOW
+id: 115
+
+slot: counter
+type: kill-counter
+rarity: epic
+options:
+  # Only count players, not mobs
+  players-only: false
+
+price: 6000
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,4
+  - REDSTONE,0,16
+  - CLOCK,0,1

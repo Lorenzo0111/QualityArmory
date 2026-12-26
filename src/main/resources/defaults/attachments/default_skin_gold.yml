@@ -1,0 +1,25 @@
+version: 1
+name: goldskin
+display-name: "Gold"
+lore:
+  - "&7&oSubtlety is overrated"
+material: CROSSBOW
+id: 105
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: gold
+# common, uncommon, rare, epic, legendary or mythic
+rarity: legendary
+options:
+  # Color of the bullet trail
+  trail: "#ffd700"
+  # Color of the burst when an enemy dies
+  kill-effect: "#ffd700"
+
+price: 12000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - GOLD_INGOT,0,32

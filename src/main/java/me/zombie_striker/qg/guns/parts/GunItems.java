@@ -39,6 +39,8 @@ public final class GunItems {
         ItemMeta meta = item.getItemMeta();
         List<String> lore = gun.getCustomLore();
         lore.addAll(Gun.getGunLore(gun, null, Gun.getAmount(item)));
+        for (GunPart part : gun.getParts())
+            part.describeItem(item, lore);
         if (QAMain.getConfiguration().weapons.durability && durability >= 0)
             Gun.setDurabilityDamage(gun, lore, durability);
         keepForeignLines(meta, lore);

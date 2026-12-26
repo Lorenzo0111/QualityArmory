@@ -13,6 +13,9 @@
   - Added hit zones: bullets deal less damage to the arms, legs and feet of players (combat.hit-zones)
   - Fixed the protection of armor files not being applied to items that were given, bought or crafted
   - Fixed damage changes in QAWeaponDamageEntityEvent being ignored
+  - Added skins: items that change the look, name, bullet trail and kill effect of any gun. The look needs 1.21.4+ and the new resourcepack
+  - Added kill counters, and names for guns with renamed name tags
+  - Added rarity tiers for attachments and skins (rarity in their files)
   - Dead mobs no longer stop bullets while they fall
   - Fixed attachments that replace a gun losing the range, reload time, sounds and other values of their base gun
   - Fixed errors when shooting guns with muzzle smoke on 1.21.9+

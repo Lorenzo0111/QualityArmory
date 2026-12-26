@@ -1,0 +1,23 @@
+version: 1
+name: royalskin
+display-name: "Royal Blue"
+lore:
+  - "&7&oBy appointment to nobody"
+material: CROSSBOW
+id: 112
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: royal
+# common, uncommon, rare, epic, legendary or mythic
+rarity: rare
+options:
+  # Color of the bullet trail
+  trail: "#3f6bff"
+
+price: 4000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - LAPIS_LAZULI,0,32

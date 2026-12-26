@@ -4,6 +4,8 @@ import me.zombie_striker.qg.attachments.types.LaserAttachment;
 import me.zombie_striker.qg.attachments.types.ScopeAttachment;
 import me.zombie_striker.qg.attachments.types.StatAttachment;
 import me.zombie_striker.qg.attachments.types.SuppressorAttachment;
+import me.zombie_striker.qg.cosmetics.KillCounter;
+import me.zombie_striker.qg.cosmetics.Skin;
 import me.zombie_striker.qg.registration.RegistrationManager;
 
 import java.util.Locale;
@@ -30,5 +32,7 @@ public final class AttachmentTypes {
         add("scope", ScopeAttachment::new);
         add("suppressor", SuppressorAttachment::new);
         add("laser", LaserAttachment::new);
+        add("skin", Skin::new);
+        add("kill-counter", KillCounter::new);
     }
 }

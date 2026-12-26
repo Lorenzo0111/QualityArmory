@@ -21,6 +21,7 @@
 - **Ballistics** - Bullet speed, drop, damage falloff, wall penetration and ricochets
 - **Fire Modes** - Automatic, burst, single fire and safety, with recoil patterns, overheating and jams
 - **Attachments** - Sights, barrels, grips, magazines and lasers that change the stats and the model of any gun
+- **Skins** - Skins with their own trails and kill effects, kill counters, name tags and rarity tiers
 - **Body Armor** - Vests and leg armor with armor classes, hit zones and plates that break
 - **Resource Pack Support** - Custom 3D models and textures via resource packs
 - **Multi-Version Support** - Works across different Minecraft versions with ViaVersion
@@ -130,6 +131,7 @@ The documentation is available on our [website](https://wiki.lorenzo0111.me/qual
 - `qualityarmory.craft` - Access crafting
 - `qualityarmory.usegun` - Use weapons
 - `qualityarmory.attachments` - Customize guns
+- `qualityarmory.nametag.color` - Use colors in the names of guns
 
 ---
 

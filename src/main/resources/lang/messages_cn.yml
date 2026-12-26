@@ -135,6 +135,14 @@ attachments:
   click-to-attach: '&e点击安装'
   stats-title: '&6&l属性'
   nothing-to-attach: '&7背包中没有适合这把枪的配件'
+  slot-skin: '皮肤'
+  slot-counter: '击杀计数器'
+  kills: '&6☠ &7击杀: &f%kills%'
+  named: '&a✔ &7你的枪现在叫做 &f%name%'
+  name-removed: '&7枪械已恢复原名。'
+  name-tag: '&7命名牌: &8无'
+  name-tag-lore: '&8在铁砧中重命名命名牌，然后用它点击你的枪'
+  click-to-name: '&e点击使用你的命名牌'
 fire-modes:
   semi: '&e单发'
   burst: '&6点射'
@@ -154,6 +162,14 @@ armor:
   plates-broken: '&c你的防弹插板碎了！'
   plates-replaced: '&a✔ &7已为 &f%armor% &7更换插板'
   nothing-to-repair: '&7你的防弹插板完好无损。'
+rarities:
+  lore: '&7稀有度: '
+  common: '&f普通'
+  uncommon: '&a罕见'
+  rare: '&9稀有'
+  epic: '&5史诗'
+  legendary: '&6传说'
+  mythic: '&d神话'
 materials:
   IRON_INGOT: 铁锭
   GUNPOWDER: 火药
