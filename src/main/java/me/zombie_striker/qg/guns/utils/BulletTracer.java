@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -96,6 +98,19 @@ final class BulletTracer {
 		}
 		hits.sort(Comparator.comparingDouble(hit -> hit.distance));
 		return hits;
+	}
+
+	/**
+	 * Finds the other players a bullet passes close to.
+	 */
+	void forEachPlayerNear(Vector direction, double distance, double radius, Consumer<Player> action) {
+		for (Entity entity : nearby) {
+			if (!(entity instanceof Player) || !start.getWorld().equals(entity.getWorld())) continue;
+			Vector toPlayer = ((Player) entity).getEyeLocation().toVector().subtract(start.toVector());
+			double along = toPlayer.dot(direction);
+			if (along >= 0 && along <= distance && toPlayer.lengthSquared() - along * along <= radius * radius)
+				action.accept((Player) entity);
+		}
 	}
 
 	/**

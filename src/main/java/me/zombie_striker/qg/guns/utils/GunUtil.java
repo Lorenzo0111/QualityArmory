@@ -20,6 +20,7 @@ import me.zombie_striker.qg.utils.FoliaRunnable;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -137,6 +138,12 @@ public class GunUtil {
 					(Math.random() * 2 * sway) - sway, (Math.random() * 2 * sway) - sway)).normalize());
 		}
 
+		if (!g.getBallistics().isPlain()) {
+			for (Vector direction : directions)
+				new Bullet(g, p, start, direction, damage, range, bulletStep).fire();
+			return;
+		}
+
 		BulletTracer tracer = new BulletTracer(p, start, e -> canHit(p, e));
 		// With several bullets the first ones can open the way for the others, so don't stop at the current blocks
 		if (shots > 1)
@@ -163,7 +170,7 @@ public class GunUtil {
 				bulletDistance = maxDistance;
 			}
 
-			BulletEffects.play(g, p, start, direction, bulletStep, bulletDistance);
+			BulletEffects.play(g, p, start, direction, bulletStep, bulletDistance, true);
 		}
 	}
 
@@ -171,8 +178,11 @@ public class GunUtil {
 	 * Whether the bullets of a player can hit the entity, or go through it as if it was not there.
 	 */
 	@SuppressWarnings("deprecation")
-	private static boolean canHit(Player shooter, Entity e) {
+	static boolean canHit(Player shooter, Entity e) {
 		if (e == shooter.getVehicle() || e == shooter.getPassenger())
+			return false;
+		// Dead mobs stay for a second while they fall
+		if (e instanceof LivingEntity && e.isDead())
 			return false;
 		if (QAMain.getConfiguration().weapons.impenetrableEntities.contains(e.getType()) || shouldBulletPassThrough(e))
 			return false;

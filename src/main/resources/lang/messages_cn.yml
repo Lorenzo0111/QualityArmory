@@ -112,6 +112,8 @@ stats:
   weight: '重量'
   knockback: '击退'
   explosion-radius: '爆炸半径'
+  bullet-speed: '弹速'
+  penetration: '穿透'
 attachments:
   slot-sight: '瞄具'
   slot-barrel: '枪管'

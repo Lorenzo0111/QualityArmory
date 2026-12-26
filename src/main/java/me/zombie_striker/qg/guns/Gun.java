@@ -10,6 +10,7 @@ import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.api.QAWeaponPrepareShootEvent;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.attachments.AttachmentSlot;
+import me.zombie_striker.qg.guns.ballistics.Ballistics;
 import me.zombie_striker.qg.guns.chargers.ChargingHandler;
 import me.zombie_striker.qg.guns.parts.GunLoadout;
 import me.zombie_striker.qg.guns.parts.GunPart;
@@ -107,6 +108,8 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
     private String reloadingSound = WeaponSounds.RELOAD_MAG_OUT.getSoundName();
     private String chargingSound = WeaponSounds.RELOAD_BOLT.getSoundName();
+
+    private Ballistics ballistics = Ballistics.INSTANT;
 
     /** Null to use the slots of the weapon type. */
     private Set<AttachmentSlot> attachmentSlots;
@@ -493,6 +496,17 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
     }
 
     /**
+     * @return How the bullets fly. Not used by guns with custom projectiles.
+     */
+    public Ballistics getBallistics() {
+        return ballistics;
+    }
+
+    public void setBallistics(Ballistics ballistics) {
+        this.ballistics = ballistics;
+    }
+
+    /**
      * Copies everything but the name, model and state of another gun.
      */
     public void copyFrom(Gun g) {
@@ -554,6 +568,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         this.chargingSound = g.chargingSound;
         this.killedByMessage = g.killedByMessage;
         this.attachmentSlots = g.attachmentSlots;
+        this.ballistics = g.ballistics;
         this.setEnableCrafting(g.isEnableCrafting());
         this.setMaxItemStack(g.getMaxItemStack());
     }

@@ -18,6 +18,7 @@
 
 - **Custom Guns** - Create unlimited custom weapons with unique stats, sounds, and behaviors
 - **Ammunition System** - Realistic ammo management with different ammo types
+- **Ballistics** - Bullet speed, drop, damage falloff, wall penetration and ricochets
 - **Armor & Protection** - Custom armor sets with bullet protection mechanics
 - **Attachments** - Sights, barrels, grips, magazines and lasers that change the stats and the model of any gun
 - **Resource Pack Support** - Custom 3D models and textures via resource packs
