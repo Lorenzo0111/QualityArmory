@@ -135,6 +135,18 @@ attachments:
   click-to-attach: '&e点击安装'
   stats-title: '&6&l属性'
   nothing-to-attach: '&7背包中没有适合这把枪的配件'
+fire-modes:
+  semi: '&e单发'
+  burst: '&6点射'
+  auto: '&c全自动'
+  safe: '&a保险'
+  lore: '模式'
+  safety-on: '&a保险已打开'
+  switch-mode: '&e点击切换 &8或 [潜行]+[F]'
+  jammed: '&c&l卡壳 &7点击排除'
+  clearing-jam: '&7正在排除...'
+  jam-cleared: '&a就绪'
+  overheated: '&c&l过热'
 materials:
   IRON_INGOT: 铁锭
   GUNPOWDER: 火药

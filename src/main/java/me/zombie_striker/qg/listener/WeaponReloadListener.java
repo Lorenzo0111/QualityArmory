@@ -3,6 +3,7 @@ package me.zombie_striker.qg.listener;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.guns.utils.GunUtil;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.utils.Compat;
@@ -128,6 +129,7 @@ public class WeaponReloadListener implements Listener {
 	}
 
 	public static void reload(Player player, Gun g) {
+		if (GunHandling.clearJam(player, g)) return;
 		if (g.playerHasAmmo(player)) {
 			g.reload(player);
 		}

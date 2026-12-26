@@ -17,6 +17,7 @@ import me.zombie_striker.qg.config.GunYML;
 import me.zombie_striker.qg.config.GunYMLCreator;
 import me.zombie_striker.qg.config.GunYMLLoader;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.guns.parts.GunLoadout;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
@@ -483,6 +484,11 @@ public class QualityArmory {
 							: ammoamount <= 0 ? QAMain.getMessages().weapon.outOfAmmo : QAMain.getMessages().weapon.ammoCount);
 				if (message.contains("%total%"))
 					message = message.replace("%total%", "" + ammoamount);
+
+				message = message.replace("%mode%", g.getFireMode().getDisplayName());
+				String heat = GunHandling.getHeatBar(p, g);
+				if (!heat.isEmpty())
+					message += " " + heat;
 
 				if (QAMain.getConfiguration().features.unknownTranslationKeyFixer) {
 					message = ChatColor.stripColor(message);

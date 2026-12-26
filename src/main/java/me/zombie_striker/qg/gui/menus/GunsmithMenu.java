@@ -11,6 +11,8 @@ import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.config.MessagesConfig;
 import me.zombie_striker.qg.gui.items.Icon;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.FireMode;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.guns.parts.Stat;
 import me.zombie_striker.qg.guns.parts.StatModifier;
 import org.bukkit.ChatColor;
@@ -38,7 +40,7 @@ public final class GunsmithMenu {
             "#########",
             "#a#b#c#i#",
             "###G#####",
-            "#d#e#f###",
+            "#d#e#f#m#",
             "#########",
             "ooooooooo"
     };
@@ -124,6 +126,8 @@ public final class GunsmithMenu {
         gui.addElement(button('G', item.clone(), null));
         gui.addElement(button('i', statsIcon(gun), null));
 
+        gui.addElement(fireModeButton(gun));
+
         Map<Integer, Attachment> owned = findOwned();
         int index = 0;
         for (AttachmentSlot slot : AttachmentSlot.values()) {
@@ -136,6 +140,24 @@ public final class GunsmithMenu {
             gui.addElement(button(SLOT_KEYS.charAt(index++), Icon.of(XMaterial.GRAY_STAINED_GLASS_PANE).name("&r").build(), null));
 
         fillOwned(owned);
+    }
+
+    private StaticGuiElement fireModeButton(Gun gun) {
+        List<FireMode> modes = gun.getFireModes();
+        if (!QAMain.getConfiguration().weapons.fireModes.enabled || modes.size() < 2)
+            return button('m', Icon.of(XMaterial.GRAY_STAINED_GLASS_PANE).name("&r").build(), null);
+        Icon icon = Icon.of(XMaterial.LEVER).name("&7" + QAMain.getMessages().fireModes.lore + ": " + gun.getFireMode().getDisplayName());
+        for (FireMode mode : modes)
+            icon.lore((mode == gun.getFireMode() ? "&f\u25b8 " : "&8  ") + mode.getDisplayName());
+        return button('m', icon.lore("", QAMain.getMessages().fireModes.switchMode).build(), () -> {
+            ItemStack item = getItem();
+            if (item != null) {
+                ItemStack changed = item.clone();
+                if (GunHandling.setFireMode(player, changed, modes.get((modes.indexOf(gun.getFireMode()) + 1) % modes.size())))
+                    player.getInventory().setItem(inventorySlot, changed);
+            }
+            refresh();
+        });
     }
 
     private StaticGuiElement slotButton(char key, Gun gun, AttachmentSlot slot, Map<Integer, Attachment> owned) {

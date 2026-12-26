@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.guns.utils.GunUtil;
 
 public class DelayedBurstFireCharger implements ChargingHandler {
@@ -46,7 +47,7 @@ public class DelayedBurstFireCharger implements ChargingHandler {
 					return;
 				}
 				int amount = Gun.getAmount(player);
-				if (shotCurrently >= g.getBulletsPerShot() || slotUsed != player.getInventory().getHeldItemSlot()
+				if (shotCurrently >= g.getBulletsPerShot() || !GunHandling.canFire(player, g) || slotUsed != player.getInventory().getHeldItemSlot()
 						|| amount <= 0) {
 					if (QAMain.getPlayerState().getDelayedBurstFireTasks().containsKey(player.getUniqueId()))
 						QAMain.getPlayerState().getDelayedBurstFireTasks().remove(player.getUniqueId()).cancel();

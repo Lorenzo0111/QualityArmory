@@ -1,5 +1,6 @@
 package me.zombie_striker.qg.state;
 
+import me.zombie_striker.qg.guns.handling.ShooterState;
 import me.zombie_striker.qg.guns.utils.GunRefillerRunnable;
 import org.bukkit.Location;
 import org.bukkit.scheduler.BukkitTask;
@@ -22,7 +23,7 @@ public final class PlayerStateManager {
     private final Map<UUID, BukkitTask> rapidFireTasks = new ConcurrentHashMap<>();
     private final Map<UUID, BukkitTask> burstFireTasks = new ConcurrentHashMap<>();
     private final Map<UUID, BukkitTask> delayedBurstFireTasks = new ConcurrentHashMap<>();
-    private final Map<UUID, Double> recoilCounter = new ConcurrentHashMap<>();
+    private final Map<UUID, ShooterState> shooters = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> slotBeforeIronsights = new ConcurrentHashMap<>();
     private final Set<UUID> scoping = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Double> bleedoutMultiplier = new ConcurrentHashMap<>();
@@ -61,10 +62,14 @@ public final class PlayerStateManager {
     }
 
     /**
-     * @return Recoil accumulated by guns with high recoil, applied when the burst ends.
+     * @return The recoil, heat and jams of the guns of a player.
      */
-    public Map<UUID, Double> getRecoilCounter() {
-        return recoilCounter;
+    public ShooterState getShooter(UUID player) {
+        return shooters.computeIfAbsent(player, id -> new ShooterState());
+    }
+
+    public void resetShooter(UUID player) {
+        shooters.remove(player);
     }
 
     /**
@@ -110,7 +115,7 @@ public final class PlayerStateManager {
     public void onQuit(UUID player) {
         lastWeaponSwitch.remove(player);
         lastMoveLocation.remove(player);
-        recoilCounter.remove(player);
+        shooters.remove(player);
         slotBeforeIronsights.remove(player);
         ignoredClicks.remove(player);
         ignoredDropReloads.remove(player);
@@ -138,7 +143,7 @@ public final class PlayerStateManager {
         }
         lastWeaponSwitch.clear();
         lastMoveLocation.clear();
-        recoilCounter.clear();
+        shooters.clear();
         slotBeforeIronsights.clear();
         ignoredClicks.clear();
         ignoredDropReloads.clear();

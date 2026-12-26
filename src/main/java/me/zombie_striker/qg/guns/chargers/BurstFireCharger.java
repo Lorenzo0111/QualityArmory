@@ -6,6 +6,7 @@ import me.zombie_striker.qg.utils.Compat;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.guns.utils.GunUtil;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import org.bukkit.entity.Player;
@@ -41,7 +42,7 @@ public class BurstFireCharger implements ChargingHandler {
                 }
 
                 int amount = Gun.getAmount(player);
-                if (shotCurrently >= g.getBulletsPerShot() || slotUsed != player.getInventory().getHeldItemSlot()
+                if (shotCurrently >= g.getBurstSize() || !GunHandling.canFire(player, g) || slotUsed != player.getInventory().getHeldItemSlot()
                         || amount <= 0) {
                     if (QAMain.getPlayerState().getBurstFireTasks().containsKey(player.getUniqueId()))
                         QAMain.getPlayerState().getBurstFireTasks().remove(player.getUniqueId()).cancel();
