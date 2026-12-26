@@ -25,7 +25,7 @@ public class BallisticsDefinition {
     /** From 0 to 1. */
     @Config
     public Double ricochetChance;
-    /** Whether the bullet can be seen flying. */
+    /** Whether a bullet with a speed leaves a trail. Trails also have to be enabled in the config. */
     @Config
     public Boolean tracer;
 
