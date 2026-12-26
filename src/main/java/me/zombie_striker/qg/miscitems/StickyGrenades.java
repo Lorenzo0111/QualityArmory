@@ -114,8 +114,7 @@ public class StickyGrenades extends Grenade {
 
 	@Override
 	public boolean onPull(Player thrower, ItemStack usedItem) {
-		if(!QAMain.getConfiguration().features.enableAutoArmGrenades)
-		if (ThrowableItemRegistry.containsKey(thrower)) {
+		if (!QAMain.getConfiguration().features.enableAutoArmGrenades && ThrowableItemRegistry.containsKey(thrower)) {
 			thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().grenade.alreadyPulled);
 			thrower.playSound(thrower.getLocation(), Sound.ENTITY_ARROW_SHOOT, 1, 1);
 			return true;
