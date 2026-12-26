@@ -39,6 +39,7 @@ public class MessagesConfig extends BaseConfiguration {
 
     public Stats stats = new Stats();
     public Attachments attachments = new Attachments();
+    public FireModes fireModes = new FireModes();
 
     private boolean dirty = false;
 
@@ -325,6 +326,33 @@ public class MessagesConfig extends BaseConfiguration {
         public String bulletSpeed = "Bullet speed";
         @Config
         public String penetration = "Penetration";
+    }
+
+    @Section
+    @Comment("Fire modes, heat and jams")
+    public static class FireModes {
+        @Config
+        public String semi = "&eSemi";
+        @Config
+        public String burst = "&6Burst";
+        @Config
+        public String auto = "&cAuto";
+        @Config
+        public String safe = "&aSafe";
+        @Config
+        public String lore = "Mode";
+        @Config
+        public String safetyOn = "&aThe safety is on";
+        @Config
+        public String switchMode = "&eClick to switch &8or [Sneak]+[F]";
+        @Config
+        public String jammed = "&c&lJAMMED &7Click to clear";
+        @Config
+        public String clearingJam = "&7Clearing...";
+        @Config
+        public String jamCleared = "&aReady";
+        @Config
+        public String overheated = "&c&lOVERHEATED";
     }
 
     @Section

@@ -100,6 +100,31 @@ public class GunDefinition extends ItemDefinition {
     /** How the bullets fly, over the ballistics of the ammo. */
     public BallisticsDefinition ballistics = new BallisticsDefinition();
 
+    /** The modes players can switch between: semi, burst, auto and safe. Null uses what the gun implies. */
+    @Config
+    public List<String> fireModes;
+    /** How many shots a burst has. Null uses the bullets per shot. */
+    @Config
+    public Integer burstSize;
+    /** A preset (vertical, rifle, smg or heavy) or a "horizontal, vertical" line per shot. */
+    @Config
+    public List<String> recoilPattern;
+    /** How much more often than others this gun jams. */
+    @Config
+    public Double jamMultiplier;
+
+    public Overheat overheating = new Overheat();
+
+    @Section
+    public static class Overheat {
+        /** Shots in a row that overheat the gun. Null or 0 to never overheat. */
+        @Config
+        public Integer shots;
+        /** Seconds to cool completely. */
+        @Config
+        public double cooldown = 5;
+    }
+
     public Sway sway = new Sway();
     public Particles particles = new Particles();
     public CustomProjectiles customProjectiles = new CustomProjectiles();

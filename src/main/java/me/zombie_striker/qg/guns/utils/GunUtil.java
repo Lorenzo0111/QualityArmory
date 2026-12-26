@@ -14,6 +14,8 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
+import me.zombie_striker.qg.guns.handling.Recoil;
 import me.zombie_striker.qg.handlers.*;
 import me.zombie_striker.qg.hooks.CitizensHook;
 import me.zombie_striker.qg.utils.FoliaRunnable;
@@ -286,7 +288,8 @@ public class GunUtil {
 						return;
 					}
 
-					if ((g.getChargingHandler() != null && g.getChargingHandler().isCharging(player)) || GunRefillerRunnable.isReloading(player)) {
+					if ((g.getChargingHandler() != null && g.getChargingHandler().isCharging(player)) || GunRefillerRunnable.isReloading(player)
+							|| !GunHandling.canFire(player, g)) {
 						QAMain.DEBUG("Cancelling rapid fire shoot due to charging or reloading.");
 						QAMain.getPlayerState().getRapidFireTasks().remove(player.getUniqueId());
 						cancel();
@@ -446,6 +449,7 @@ public class GunUtil {
 
 	public static void playShoot(final Gun g, final Player player) {
 		g.damageDurability(player);
+		GunHandling.onShot(player, g);
 		new FoliaRunnable() {
 			@SuppressWarnings("deprecation")
 			@Override
@@ -508,6 +512,9 @@ public class GunUtil {
 
 			if (g.getReloadingingHandler() != null) {
 				seconds = g.getReloadingingHandler().reload(player, g, subtractAmount);
+			} else if (initialAmount > 0) {
+				// A round is already in the chamber, so the bolt doesn't have to be pulled
+				seconds *= QAMain.getConfiguration().weapons.tacticalReloadMultiplier;
 			}
 			QAMain.toggleNightvision(player, g, false);
 			//Gun.updateAmmo(g, im, initialAmount);
@@ -526,74 +533,7 @@ public class GunUtil {
 	}
 
 	public static void addRecoil(final Player player, final Gun g) {
-		if (g.getRecoil() == 0)
-			return;
-		if (g.getFireRate() >= 4) {
-			if (QAMain.getPlayerState().getRecoilCounter().containsKey(player.getUniqueId())) {
-				QAMain.getPlayerState().getRecoilCounter().put(player.getUniqueId(),
-						QAMain.getPlayerState().getRecoilCounter().get(player.getUniqueId()) + g.getRecoil());
-			} else {
-				QAMain.getPlayerState().getRecoilCounter().put(player.getUniqueId(), g.getRecoil());
-				new FoliaRunnable() {
-					@Override
-					public void run() {
-						if (QAMain.getIntegrations().hasProtocolLib() && QAMain.isVersionHigherThan(1, 13) && !QAMain.getIntegrations().hasViaVersion()) {
-							addRecoilWithProtocolLib(player, g, true);
-						} else
-							addRecoilWithTeleport(player, g, true);
-					}
-				}.runTaskLater(QAMain.getInstance(), player, 3);
-			}
-		} else {
-			if (QAMain.getIntegrations().hasProtocolLib() && QAMain.isVersionHigherThan(1, 13)) {
-				addRecoilWithProtocolLib(player, g, false);
-			} else
-				addRecoilWithTeleport(player, g, false);
-		}
-	}
-
-	private static void addRecoilWithProtocolLib(Player player, Gun g, boolean useHighRecoil) {
-		Vector newDir = player.getLocation().getDirection();
-		newDir.normalize()
-				.setY(newDir.getY()
-						+ ((useHighRecoil ? QAMain.getPlayerState().getRecoilCounter().get(player.getUniqueId()) : g.getRecoil()) / 30))
-				.multiply(20);
-		if (useHighRecoil)
-			QAMain.getPlayerState().getRecoilCounter().remove(player.getUniqueId());
-		ProtocolLibHandler.sendYawChange(player, newDir);
-	}
-
-	private static void addRecoilWithTeleport(Player player, Gun g, boolean useHighRecoil) {
-		Location tempCur = QAMain.getConfiguration().weapons.recoil.usePlayerMove ? (QAMain.getPlayerState().getLastMoveLocation().get(player.getUniqueId())) : null;
-		final Location current;
-		if (tempCur == null) {
-			current = player.getLocation();
-		} else {
-			current = tempCur;
-		}
-		Vector movementOffset = player.getVelocity().multiply(0.2);
-		if (movementOffset.getY() > -0.1 && movementOffset.getY() < 0)
-			movementOffset.setY(0);
-		current.add(movementOffset);
-		current.setPitch((float) (current.getPitch()
-				- (useHighRecoil ? QAMain.getPlayerState().getRecoilCounter().get(player.getUniqueId()) : g.getRecoil())));
-		if (useHighRecoil)
-			QAMain.getPlayerState().getRecoilCounter().remove(player.getUniqueId());
-		final Vector temp = player.getVelocity();
-		// On Folia the teleport completes later, so the recoil state is only updated once it succeeded.
-		FoliaRunnable.teleport(player, current).thenAccept(success -> {
-			if (!success)
-				return;
-			if (!FoliaRunnable.isFolia()) {
-				player.setVelocity(temp);
-				QAMain.getPlayerState().getLastMoveLocation().put(player.getUniqueId(), current);
-				return;
-			}
-			FoliaRunnable.runEntityTask(QAMain.getInstance(), player, () -> {
-				player.setVelocity(temp);
-				QAMain.getPlayerState().getLastMoveLocation().put(player.getUniqueId(), current);
-			});
-		});
+		Recoil.apply(player, g);
 	}
 
 	public static boolean isBreakable(Block b, Location l) {

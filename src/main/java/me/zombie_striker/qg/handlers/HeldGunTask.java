@@ -3,6 +3,7 @@ package me.zombie_striker.qg.handlers;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.guns.parts.GunPart;
 import me.zombie_striker.qg.utils.FoliaRunnable;
 import org.bukkit.Bukkit;
@@ -37,6 +38,7 @@ public class HeldGunTask extends FoliaRunnable {
         if (held == null || held.getType() == Material.AIR) return;
         Gun gun = QualityArmory.getGunInHand(player);
         if (gun == null) return;
+        GunHandling.onHeld(player, gun);
         for (GunPart part : gun.getParts())
             if (part.ticksWhileHeld())
                 part.onHeld(player, gun);

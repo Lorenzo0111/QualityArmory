@@ -241,7 +241,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "pkp", "PKP", 2, stringsMetalRif, WeaponType.RIFLE,
 						WeaponSounds.GUN_BIG, true, "762", 3, 100, 12000)
-				.setFullyAutomatic(3).setBulletsPerShot(1).setRecoil(2).setMaterial(Material.CROSSBOW).done();
+				.setFullyAutomatic(3).setBulletsPerShot(1).setRecoil(2).setMaterial(Material.CROSSBOW).setOverheating(70, 6).done();
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "mp5k", "MP5K", 3, stringsMetalRif, WeaponType.SMG,
 						WeaponSounds.GUN_SMALL_AUTO, false, "9mm", 2, 32, 2500)
@@ -431,7 +431,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						WeaponType.LAZER, WeaponSounds.LAZERSHOOT, false, "fusion_cell", 4, 20, 2000)
 				.setAutomatic(true).setParticle(1, 0, 0, Material.REDSTONE_BLOCK).setDistance(150).setSwayMultiplier(3).setSway(0.2)
 				.setRecoil(0).setMaterial(Material.CROSSBOW)
-				.setKilledByMessage("%player% was pew-pew'd by %killer% using a %name%").done();
+				.setKilledByMessage("%player% was pew-pew'd by %killer% using a %name%").setOverheating(16, 4).done();
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "fatman", "Fatman", 33, stringsFatman, WeaponType.RPG,
 						WeaponSounds.WARHEAD_LAUNCH, false, "mininuke", 500, 1, 6000)
@@ -447,7 +447,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						2000).setMaterial(Material.CROSSBOW)
 				.setAutomatic(true).setParticle(0.5, 0.9, 0.9, Material.LAPIS_BLOCK).setDistance(150).setSwayMultiplier(3)
 				.setSway(0.2).setRecoil(0)
-				.setKilledByMessage("%player% was pew-pew'd by %killer% using an %name%").done();
+				.setKilledByMessage("%player% was pew-pew'd by %killer% using an %name%").setOverheating(16, 4).done();
 
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "musket", "\"Brown Bess\" Musket", 36, stringsMetalRif,
@@ -568,7 +568,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						WeaponType.BIG_GUN, WeaponSounds.GUN_BIG, true, "556", 2, 200, 15000)
 				.setFullyAutomatic(5).setBulletsPerShot(1).setChargingHandler(ChargingManager.REQUIREAIM).setMaterial(Material.CROSSBOW)
 				.setSway(0.5).setSwayMultiplier(2.4).setUseOffhand(false).setParticle(0.9, 0.9, 0.9, Material.STONE)
-				.setKilledByMessage("%player% was BRRRRRRRR'd by %killer% using a big %name%").done();
+				.setKilledByMessage("%player% was BRRRRRRRR'd by %killer% using a big %name%").setOverheating(100, 6).done();
 		GunYMLCreator// TODO: MINIGUN RECOIL
 				.createNewDefaultGun(dataFolder, "mk19", "Mk-19", 57, stringsMetalRif, WeaponType.BIG_GUN,
 						WeaponSounds.WARHEAD_LAUNCH, true, "40mm", 50, 50, 20000)
@@ -576,7 +576,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				.setCustomProjectileVelocity(4).setCustomProjectileExplosionRadius(5)
 				.setUseOffhand(false).setChargingHandler(ChargingManager.REQUIREAIM).setSway(0.5).setSwayMultiplier(2.4).setMaterial(Material.CROSSBOW)
 				.setParticle(0.001, 0.001, 0.001, Material.COAL_BLOCK).setRecoil(7)
-				.setKilledByMessage("%player% was blown up by %killer% using a %name%").done();
+				.setKilledByMessage("%player% was blown up by %killer% using a %name%").setOverheating(15, 8).done();
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "asval", "AS-Val", 58, stringsMetalRif, WeaponType.RIFLE,
 						WeaponSounds.SILENCEDSHOT, true, "762", 3, 30, 7000).setMaterial(Material.CROSSBOW)

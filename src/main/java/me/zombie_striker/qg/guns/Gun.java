@@ -12,6 +12,7 @@ import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.guns.ballistics.Ballistics;
 import me.zombie_striker.qg.guns.chargers.ChargingHandler;
+import me.zombie_striker.qg.guns.handling.*;
 import me.zombie_striker.qg.guns.parts.GunLoadout;
 import me.zombie_striker.qg.guns.parts.GunPart;
 import me.zombie_striker.qg.guns.parts.StatModifier;
@@ -110,6 +111,16 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
     private String chargingSound = WeaponSounds.RELOAD_BOLT.getSoundName();
 
     private Ballistics ballistics = Ballistics.INSTANT;
+    private RecoilPattern recoilPattern = RecoilPattern.VERTICAL;
+    /** Null if the gun can't overheat. */
+    private Overheating overheating;
+    private double jamMultiplier = 1;
+    /** Null to use the modes the gun type implies. */
+    private List<FireMode> fireModes;
+    /** Null while the item uses the mode of its type. */
+    private FireMode fireMode;
+    /** How many shots a burst has, or 0 to use the bullets per shot. */
+    private int burstSize = 0;
 
     /** Null to use the slots of the weapon type. */
     private Set<AttachmentSlot> attachmentSlots;
@@ -506,6 +517,77 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         this.ballistics = ballistics;
     }
 
+    public RecoilPattern getRecoilPattern() {
+        return recoilPattern;
+    }
+
+    public void setRecoilPattern(RecoilPattern recoilPattern) {
+        this.recoilPattern = recoilPattern;
+    }
+
+    /**
+     * @return How the gun gets hot, or null if it doesn't.
+     */
+    public Overheating getOverheating() {
+        return overheating;
+    }
+
+    public void setOverheating(Overheating overheating) {
+        this.overheating = overheating;
+    }
+
+    /**
+     * @return How much more often than others this gun jams, when jamming is enabled.
+     */
+    public double getJamMultiplier() {
+        return jamMultiplier;
+    }
+
+    public void setJamMultiplier(double jamMultiplier) {
+        this.jamMultiplier = jamMultiplier;
+    }
+
+    /**
+     * @return The modes players can switch between.
+     */
+    public List<FireMode> getFireModes() {
+        if (baseType != this) return baseType.getFireModes();
+        if (fireModes != null) return fireModes;
+        List<FireMode> modes = new ArrayList<>();
+        modes.add(FireMode.of(this));
+        if (!modes.contains(FireMode.SEMI))
+            modes.add(FireMode.SEMI);
+        if (QAMain.getConfiguration().weapons.fireModes.safety)
+            modes.add(FireMode.SAFE);
+        return modes;
+    }
+
+    public void setFireModes(List<FireMode> fireModes) {
+        this.fireModes = fireModes;
+    }
+
+    public FireMode getFireMode() {
+        return fireMode != null ? fireMode : FireMode.of(this);
+    }
+
+    /**
+     * Only marks the gun. {@link FireMode#apply} also changes how it fires.
+     */
+    public void setFireMode(FireMode fireMode) {
+        this.fireMode = fireMode;
+    }
+
+    /**
+     * @return How many shots a burst has.
+     */
+    public int getBurstSize() {
+        return burstSize > 0 ? burstSize : Math.max(getBulletsPerShot(), 1);
+    }
+
+    public void setBurstSize(int burstSize) {
+        this.burstSize = burstSize;
+    }
+
     /**
      * Copies everything but the name, model and state of another gun.
      */
@@ -569,6 +651,12 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         this.killedByMessage = g.killedByMessage;
         this.attachmentSlots = g.attachmentSlots;
         this.ballistics = g.ballistics;
+        this.recoilPattern = g.recoilPattern;
+        this.overheating = g.overheating;
+        this.jamMultiplier = g.jamMultiplier;
+        this.fireModes = g.fireModes;
+        this.fireMode = g.fireMode;
+        this.burstSize = g.burstSize;
         this.setEnableCrafting(g.isEnableCrafting());
         this.setMaxItemStack(g.getMaxItemStack());
     }
@@ -1094,6 +1182,8 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
                 QAMain.DEBUG("Reloading message 1!");
                 return true;
             }
+            if (!GunHandling.tryFire(player, this))
+                return true;
             if (!isAutomatic() && QAMain.getPlayerState().getRapidFireTasks().containsKey(player.getPlayer().getUniqueId())) {
                 QAMain.getPlayerState().getRapidFireTasks().remove(player.getPlayer().getUniqueId()).cancel();
                 if (QAMain.getConfiguration().weapons.autoReloadWhenOutOfAmmo) {
@@ -1180,6 +1270,8 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
         } else {
             QAMain.DEBUG("Non-Fire mode activated");
+            if (GunHandling.clearJam(player, this))
+                return true;
 
 
             if (QAMain.getConfiguration().weapons.ironsights.rightClick

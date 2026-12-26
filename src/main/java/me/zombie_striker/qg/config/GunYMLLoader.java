@@ -13,6 +13,7 @@ import me.zombie_striker.qg.crafting.Crafting;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.ballistics.Ballistics;
 import me.zombie_striker.qg.guns.chargers.ChargingManager;
+import me.zombie_striker.qg.guns.handling.*;
 import me.zombie_striker.qg.guns.reloaders.ReloadingManager;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Level;
 
@@ -279,6 +281,28 @@ public class GunYMLLoader {
 		return true;
 	}
 
+	private static void applyHandling(Gun g, GunDefinition def) {
+		Consumer<String> warn = error -> QAMain.getInstance().getLogger().warning(error + " in " + def.getFile().getName());
+		if (def.fireModes != null)
+			g.setFireModes(FireMode.parse(def.fireModes, mode -> warn.accept("Unknown fire mode " + mode)));
+		if (def.burstSize != null)
+			g.setBurstSize(def.burstSize);
+		if (def.jamMultiplier != null)
+			g.setJamMultiplier(def.jamMultiplier);
+		if (def.overheating.shots != null && def.overheating.shots > 0)
+			g.setOverheating(new Overheating(def.overheating.shots, def.overheating.cooldown));
+
+		if (QAMain.getConfiguration().weapons.recoil.patterns && g.isAutomatic())
+			g.setRecoilPattern(RecoilPattern.preset(g.getWeaponType()));
+		if (def.recoilPattern != null && !def.recoilPattern.isEmpty()) {
+			try {
+				g.setRecoilPattern(RecoilPattern.parse(def.recoilPattern));
+			} catch (IllegalArgumentException e) {
+				warn.accept("Invalid recoil-pattern: " + e.getMessage());
+			}
+		}
+	}
+
 	@SuppressWarnings("unchecked")
 	private static void applyGunSettings(Gun g, GunDefinition def) {
 		Ammo baseAmmo = g.getAmmoType();
@@ -429,6 +453,8 @@ public class GunYMLLoader {
 			g.setParticles(particle, particles.bulletParticleR != null ? particles.bulletParticleR : 1.0,
 					particles.bulletParticleG, particles.bulletParticleB, particleMaterial, particles.bulletParticleData);
 		}
+		// Last, as it depends on how the gun fires
+		applyHandling(g, def);
 	}
 
 	@SuppressWarnings("unchecked")

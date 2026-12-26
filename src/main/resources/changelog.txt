@@ -4,6 +4,10 @@
     - Attachments are files with a slot in the attachments folder. Addons can register slots (AttachmentSlot), types (AttachmentTypes) and any other gun part (GunLoadout)
   - Added real ballistics: bullet speed, drop, damage falloff, wall penetration and ricochets
     - Set them with a ballistics section in gun and ammo files, or for every gun with weapons.realistic-ballistics. Bullets hit instantly by default
+  - Added fire modes: press [Sneak]+[F] or use the gunsmith menu to switch between automatic, burst, single fire and safety
+  - Added recoil patterns: automatic guns also move to the sides, always in the same way (weapons.recoil.patterns)
+  - Added overheating (overheating section in gun files, used by the heaviest default guns) and optional jams (weapons.jamming)
+  - Reloading a gun that still has bullets is faster (weapons.tactical-reload-multiplier)
   - Dead mobs no longer stop bullets while they fall
   - Fixed attachments that replace a gun losing the range, reload time, sounds and other values of their base gun
   - Fixed errors when shooting guns with muzzle smoke on 1.21.9+
