@@ -4,6 +4,7 @@ import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.armor.ArmorObject;
+import me.zombie_striker.qg.attachments.Attachment;
 import me.zombie_striker.qg.guns.Gun;
 
 import java.util.*;
@@ -18,6 +19,7 @@ public final class ItemRegistry {
     private final HashMap<MaterialStorage, Ammo> ammo = new LinkedHashMap<>();
     private final HashMap<MaterialStorage, CustomBaseObject> misc = new LinkedHashMap<>();
     private final HashMap<MaterialStorage, ArmorObject> armor = new LinkedHashMap<>();
+    private final Map<String, Attachment> attachments = new LinkedHashMap<>();
     private final ArrayList<MaterialStorage> expansionPacks = new ArrayList<>();
     private final Map<String, String> craftingNames = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -35,6 +37,18 @@ public final class ItemRegistry {
 
     public HashMap<MaterialStorage, ArmorObject> getArmor() {
         return armor;
+    }
+
+    /**
+     * @return The attachments that are mounted on guns, by name. They are also misc items.
+     */
+    public Map<String, Attachment> getAttachments() {
+        return attachments;
+    }
+
+    public void addAttachment(Attachment attachment) {
+        attachments.put(attachment.getName(), attachment);
+        misc.put(attachment.getItemData(), attachment);
     }
 
     /**
@@ -66,6 +80,7 @@ public final class ItemRegistry {
         guns.clear();
         ammo.clear();
         misc.clear();
+        attachments.clear();
         armor.clear();
         craftingNames.clear();
     }

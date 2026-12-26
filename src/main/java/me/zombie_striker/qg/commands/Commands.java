@@ -25,6 +25,7 @@ public final class Commands {
                 .registerPlayer(new OverrideCommand())
                 .registerPlayer(new CraftCommand())
                 .registerPlayer(new ShopCommand())
-                .suggestInOrder("give", "drop", "getResourcepack", "sendResourcepack", "version", "dumpItem", "shop", "craft", "reload");
+                .registerPlayer(new GunsmithCommand())
+                .suggestInOrder("give", "drop", "getResourcepack", "sendResourcepack", "version", "dumpItem", "shop", "craft", "gunsmith", "reload");
     }
 }

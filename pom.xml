@@ -326,6 +326,10 @@
                     <include>*</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${basedir}/src/main/resources/defaults</directory>
+                <targetPath>defaults</targetPath>
+            </resource>
         </resources>
 
         <plugins>

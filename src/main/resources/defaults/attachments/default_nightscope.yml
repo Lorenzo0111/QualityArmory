@@ -1,0 +1,31 @@
+version: 1
+name: nightscope
+display-name: "&aNight Vision Scope"
+lore:
+  - "&7The dark is on your side"
+material: CROSSBOW
+id: 92
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: sight
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: scope
+fits:
+  weapon-types: [RIFLE, SMG, SNIPER, BIG_GUN]
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  zoom: "=4"
+  sway: "-25%"
+  hip-sway: "+15%"
+
+options:
+  night-vision: true
+
+price: 3000
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,10
+  - GLASS,0,4
+  - GLOWSTONE_DUST,0,16
+  - DIAMOND,0,1

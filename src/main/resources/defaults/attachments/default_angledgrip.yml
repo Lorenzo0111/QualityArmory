@@ -1,0 +1,23 @@
+version: 1
+name: angledgrip
+display-name: "&fAngled Grip"
+lore:
+  - "&7Made for moving quickly"
+material: CROSSBOW
+id: 97
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: underbarrel
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  reload-time: "-15%"
+  hip-sway: "-20%"
+
+price: 700
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,4
+  - LEATHER,0,3

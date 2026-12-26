@@ -6,8 +6,9 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.ammo.AmmoType;
 import me.zombie_striker.qg.armor.Helmet;
-import me.zombie_striker.qg.attachments.AttachmentBase;
+import me.zombie_striker.qg.attachments.*;
 import me.zombie_striker.qg.config.items.*;
+import me.zombie_striker.qg.config.items.GunAttachmentDefinition;
 import me.zombie_striker.qg.crafting.Crafting;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.chargers.ChargingManager;
@@ -204,6 +205,7 @@ public class GunYMLLoader {
 		g.setDisplayname(LocalUtils.colorize(def.displayNameOr(ChatColor.GOLD.toString())));
 		g.setCustomLore(colorizedLore(def));
 		g.setIngredients(Crafting.parseItemIngredients(def.craftingRequirements));
+		g.setWeaponType(type);
 		QAMain.getItemRegistry().getGuns().put(ms, g);
 		applyGunSettings(g, def);
 	}
@@ -215,6 +217,10 @@ public class GunYMLLoader {
 		for (File f : itemFiles(folder)) {
 			AttachmentDefinition def = load(main, f, AttachmentDefinition::new, "Attachment");
 			if (def == null || def.invalid) continue;
+			if (def.contains("slot")) {
+				if (loadGunAttachment(main, f)) items++;
+				continue;
+			}
 			if (QAMain.getConfiguration().features.verboseItemLogging)
 				main.getLogger().info("-Loading Attachment: " + def.name);
 
@@ -241,10 +247,43 @@ public class GunYMLLoader {
 		logLoaded(main, items, "Attachment types.");
 	}
 
+	/**
+	 * Loads an attachment that is mounted on a slot of a gun.
+	 */
+	private static boolean loadGunAttachment(QAMain main, File file) {
+		GunAttachmentDefinition def = load(main, file, GunAttachmentDefinition::new, "Attachment");
+		if (def == null) return false;
+
+		AttachmentSlot slot = AttachmentSlot.get(def.slot);
+		if (slot == null) {
+			main.getLogger().warning("Unknown attachment slot " + def.slot + " in " + file.getName());
+			return false;
+		}
+		AttachmentFactory factory = AttachmentTypes.get(def.type);
+		if (factory == null) {
+			main.getLogger().warning("Unknown attachment type " + def.type + " in " + file.getName());
+			return false;
+		}
+
+		MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant);
+		Attachment attachment = factory.create(new AttachmentSettings(def, slot, ms, LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString())),
+				colorizedLore(def), error -> main.getLogger().warning("Attachment " + file.getName() + ": " + error)));
+		attachment.setIngredientsRaw(Crafting.parseIngredients(def.craftingRequirements));
+		attachment.setPrice(def.price != null ? def.price : 500);
+		attachment.setEnableShop(def.allowInShop && attachment.getPrice() > 0);
+		if (def.maxItemStack != null)
+			attachment.setMaxItemStack(def.maxItemStack);
+		QAMain.getItemRegistry().addAttachment(attachment);
+		return true;
+	}
+
 	@SuppressWarnings("unchecked")
 	private static void applyGunSettings(Gun g, GunDefinition def) {
 		if (def.ammoType != null)
 			g.setAmmo(AmmoType.getAmmo(def.ammoType));
+		if (def.attachmentSlots != null)
+			g.setAttachmentSlots(AttachmentSlot.parse(def.attachmentSlots,
+					slot -> QAMain.getInstance().getLogger().warning("Unknown attachment slot " + slot + " in " + def.getFile().getName())));
 		if (def.sway.defaultValue != null)
 			g.setSway(def.sway.defaultValue);
 		if (def.sway.defaultMultiplier != null)
