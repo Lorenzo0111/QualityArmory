@@ -8,6 +8,11 @@
   - Added recoil patterns: automatic guns also move to the sides, always in the same way (weapons.recoil.patterns)
   - Added overheating (overheating section in gun files, used by the heaviest default guns) and optional jams (weapons.jamming)
   - Reloading a gun that still has bullets is faster (weapons.tactical-reload-multiplier)
+  - Added body armor: vests and leg armor with armor classes and plates that break, repaired with armor plates
+    - Armor files can have a slot, armor-class, plates, covers, speed, color and model. Ammo files can have armor-piercing
+  - Added hit zones: bullets deal less damage to the arms, legs and feet of players (combat.hit-zones)
+  - Fixed the protection of armor files not being applied to items that were given, bought or crafted
+  - Fixed damage changes in QAWeaponDamageEntityEvent being ignored
   - Dead mobs no longer stop bullets while they fall
   - Fixed attachments that replace a gun losing the range, reload time, sounds and other values of their base gun
   - Fixed errors when shooting guns with muzzle smoke on 1.21.9+

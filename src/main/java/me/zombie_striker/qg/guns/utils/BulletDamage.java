@@ -5,7 +5,9 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QAHeadShotEvent;
 import me.zombie_striker.qg.api.QAWeaponDamageEntityEvent;
 import me.zombie_striker.qg.api.QualityArmory;
+import me.zombie_striker.qg.armor.ArmorProtection;
 import me.zombie_striker.qg.armor.BulletProtectionUtil;
+import me.zombie_striker.qg.armor.HitZone;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.BulletWoundHandler;
 import me.zombie_striker.qg.handlers.GunDamageHandler;
@@ -52,25 +54,31 @@ final class BulletDamage {
 		}
 
 		boolean negateHeadshot = false;
-		boolean bulletProtection = false;
+		HitZone zone = null;
+		ArmorProtection armor = null;
 
 		if (hitTarget instanceof Player) {
-			bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);
+			zone = HitZone.of((Player) hitTarget, bulletHitLoc, headshot);
+			armor = ArmorProtection.find((Player) hitTarget, zone, bulletHitLoc, normalizedDirection, g.getAmmoType());
 			if (headshot) {
 				negateHeadshot = BulletProtectionUtil.negatesHeadshot((Player) hitTarget);
 			}
 		}
 
-		double damageMAX = damage * (bulletProtection ? 0.1 : 1)
+		boolean bulletProtection = armor != null && armor.isProtected();
+		double damageMAX = damage * (zone == null ? 1 : zone.getDamageMultiplier())
 				* ((headshot && !negateHeadshot) ? (
 				QAMain.getConfiguration().weapons.headshot.instantKill && !QAMain.getConfiguration().weapons.headshot.blacklist.contains(hitTarget.getType())
 						? 50 * g.getHeadshotMultiplier() : g.getHeadshotMultiplier())
 				: 1);
 
 		QAWeaponDamageEntityEvent shootevent = new QAWeaponDamageEntityEvent(p, g, hitTarget, headshot,
-				damage, bulletProtection);
+				damage, bulletProtection, zone);
 		Bukkit.getPluginManager().callEvent(shootevent);
 		if (!shootevent.isCancelled()) {
+			// Listeners can change the damage
+			if (damage > 0)
+				damageMAX *= shootevent.getDamage() / damage;
 			if (headshot) {
 				QAHeadShotEvent headshotevent = new QAHeadShotEvent(hitTarget, p, g);
 				Bukkit.getPluginManager().callEvent(headshotevent);
@@ -78,12 +86,12 @@ final class BulletDamage {
 			}
 			if (hitTarget instanceof Player) {
 				Player player = (Player) hitTarget;
-				damageMAX = applyArmor(player, damageMAX);
+				damageMAX = applyArmor(player, armor.absorb(damageMAX));
 
 				if (!bulletProtection) {
 					BulletWoundHandler.bulletHit((Player) hitTarget,
 							g.getAmmoType() == null ? 1 : g.getAmmoType().getPiercingDamage());
-				} else {
+				} else if (QAMain.getConfiguration().combat.bleeding.enabled) {
 					hitTarget.sendMessage(QAMain.getMessages().bleeding.protectedByKevlar);
 				}
 			}

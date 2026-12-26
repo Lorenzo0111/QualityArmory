@@ -40,6 +40,7 @@ public class MessagesConfig extends BaseConfiguration {
     public Stats stats = new Stats();
     public Attachments attachments = new Attachments();
     public FireModes fireModes = new FireModes();
+    public Armor armor = new Armor();
 
     private boolean dirty = false;
 
@@ -326,6 +327,23 @@ public class MessagesConfig extends BaseConfiguration {
         public String bulletSpeed = "Bullet speed";
         @Config
         public String penetration = "Penetration";
+    }
+
+    @Section
+    public static class Armor {
+        @Config
+        public String armorClass = "&7Armor class: &f";
+        @Config
+        public String plates = "&7Plates: ";
+        @Config
+        public String equip = "&8[RMB] to wear";
+        @Config
+        public String platesBroken = "&cYour armor plates broke!";
+        @Comment("Placeholders: %armor%")
+        @Config
+        public String platesReplaced = "&a\u2714 &7New plates in &f%armor%";
+        @Config
+        public String nothingToRepair = "&7Your armor plates are fine.";
     }
 
     @Section

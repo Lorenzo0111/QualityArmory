@@ -1,0 +1,29 @@
+version: 1
+name: juggernautvest
+display-name: "&6Juggernaut Vest"
+lore:
+  - "&7Covers the arms too, if you can carry it"
+material: LEATHER_CHESTPLATE
+id: 3
+
+# head, chest, legs or feet
+slot: chest
+# From 1 to 6. Every class stops 15% of the bullet damage, minus the armor-piercing of the ammo
+armor-class: 6
+# Damage the plates absorb before they break. 0 to never break
+plates: 220
+covers: [CHEST, ARMS]
+# Vanilla armor points, against anything that isn't a bullet
+protection: 7
+# Change in movement speed while worn
+speed: -0.14
+color: "#2e3033"
+# Shown on players by the resourcepack on 1.21.2+
+model: qualityarmory:juggernautvest
+
+price: 9000
+allow-in-shop: true
+crafting-requirements:
+  - LEATHER,0,8
+  - IRON_BLOCK,0,6
+  - DIAMOND,0,2

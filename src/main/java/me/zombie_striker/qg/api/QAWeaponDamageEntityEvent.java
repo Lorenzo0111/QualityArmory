@@ -6,6 +6,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
+import me.zombie_striker.qg.armor.HitZone;
 import me.zombie_striker.qg.guns.Gun;
 
 public class QAWeaponDamageEntityEvent extends Event implements Cancellable {
@@ -17,6 +18,12 @@ public class QAWeaponDamageEntityEvent extends Event implements Cancellable {
 	private double damage;
 	private boolean hasProtection = false;
 	private boolean cancel = false;
+	private HitZone hitZone;
+
+	public QAWeaponDamageEntityEvent(Player p, Gun g, Entity damaged, boolean wasHeadshot, double damage, boolean hasProtection, HitZone hitZone) {
+		this(p, g, damaged, wasHeadshot, damage, hasProtection);
+		this.hitZone = hitZone;
+	}
 
 	public QAWeaponDamageEntityEvent(Player p, Gun g, Entity damaged, boolean wasHeadshot, double damage, boolean hasProtection) {
 		this.player = p;
@@ -27,6 +34,13 @@ public class QAWeaponDamageEntityEvent extends Event implements Cancellable {
 		this.hasProtection = hasProtection;
 	}
 	
+	/**
+	 * @return The part of the player that was hit, or null if it isn't a player.
+	 */
+	public HitZone getHitZone() {
+		return hitZone;
+	}
+
 	public double getDamage() {
 		return damage;
 	}

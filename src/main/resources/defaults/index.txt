@@ -14,3 +14,9 @@ attachments/default_drummag.yml
 attachments/default_fastmag.yml
 attachments/default_redlaser.yml
 attachments/default_greenlaser.yml
+armor/default_kevlarvest.yml
+armor/default_tacticalvest.yml
+armor/default_juggernautvest.yml
+armor/default_combatpants.yml
+armor/default_platedleggings.yml
+misc/default_armorplate.yml
