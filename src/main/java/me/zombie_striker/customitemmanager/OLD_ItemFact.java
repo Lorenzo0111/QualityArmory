@@ -7,6 +7,8 @@ import me.zombie_striker.qg.utils.Compat;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.armor.ArmorObject;
+import me.zombie_striker.qg.armor.ArmorPlates;
+import me.zombie_striker.qg.utils.LocalUtils;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.IronsightsHandler;
 import org.bukkit.ChatColor;
@@ -21,7 +23,21 @@ import java.util.List;
 public class OLD_ItemFact {
 
 	public static List<String> getArmorLore(ArmorObject a) {
+		return getArmorLore(a, a.getPlates());
+	}
+
+	/**
+	 * @param plates how much damage the plates can still absorb.
+	 */
+	public static List<String> getArmorLore(ArmorObject a, int plates) {
 		List<String> lore = new ArrayList<>();
+		if (a.getArmorClass() > 0) {
+			lore.add(LocalUtils.colorize(QAMain.getMessages().armor.armorClass + a.getArmorClass()));
+			if (a.getPlates() > 0)
+				lore.add(LocalUtils.colorize(ArmorPlates.describe(a, plates)));
+			lore.add(QAMain.getMessages().armor.equip);
+			return lore;
+		}
 		lore.add(QAMain.getMessages().lore.controls.equipHelmet);
 		return lore;
 	}

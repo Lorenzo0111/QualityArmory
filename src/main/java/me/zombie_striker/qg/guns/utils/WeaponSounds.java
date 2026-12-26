@@ -34,6 +34,9 @@ public enum WeaponSounds {
 	BULLET_WHIZZ("bulletwhizz"),
 	BULLET_RICOCHET("bulletricochet"),
 	OVERHEAT("overheat"),
+	ARMOR_HIT("armorhit"),
+	ARMOR_BREAK("armorbreak"),
+	ARMOR_REPAIR("armorrepair"),
 
 	DEFAULT("hurt");
 

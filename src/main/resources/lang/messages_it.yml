@@ -148,6 +148,13 @@ fire-modes:
   clearing-jam: '&7Sblocco...'
   jam-cleared: '&aPronta'
   overheated: '&c&lSURRISCALDATA'
+armor:
+  armor-class: '&7Classe di protezione: &f'
+  plates: '&7Piastre: '
+  equip: '&8[RMB] per indossare'
+  plates-broken: '&cLe piastre della tua armatura si sono rotte!'
+  plates-replaced: '&a✔ &7Piastre nuove in &f%armor%'
+  nothing-to-repair: '&7Le tue piastre sono a posto.'
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE

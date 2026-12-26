@@ -18,6 +18,7 @@ public final class ItemState {
     private static final String BAG_AMMO = "qa_bag_ammo";
     private static final String BAG_TYPE = "qa_bag_type";
     private static final String VARIANT = "qa_variant";
+    private static final String PLATES = "qa_plates";
 
     private ItemState() {
     }
@@ -93,6 +94,19 @@ public final class ItemState {
             NBTHook.setInt(item, VARIANT, variant);
         else
             NBTHook.remove(item, VARIANT);
+    }
+
+    /**
+     * @return How much damage the plates of an armor can still absorb, or null if they are new.
+     */
+    public static Integer getPlates(ItemStack item) {
+        if (!hasMeta(item)) return null;
+        return NBTHook.getIntOrNull(item, PLATES);
+    }
+
+    public static void setPlates(ItemStack item, int plates) {
+        if (!hasMeta(item)) return;
+        NBTHook.setInt(item, PLATES, plates);
     }
 
     private static boolean hasMeta(ItemStack item) {

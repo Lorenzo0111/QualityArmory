@@ -20,8 +20,8 @@
 - **Ammunition System** - Realistic ammo management with different ammo types
 - **Ballistics** - Bullet speed, drop, damage falloff, wall penetration and ricochets
 - **Fire Modes** - Automatic, burst, single fire and safety, with recoil patterns, overheating and jams
-- **Armor & Protection** - Custom armor sets with bullet protection mechanics
 - **Attachments** - Sights, barrels, grips, magazines and lasers that change the stats and the model of any gun
+- **Body Armor** - Vests and leg armor with armor classes, hit zones and plates that break
 - **Resource Pack Support** - Custom 3D models and textures via resource packs
 - **Multi-Version Support** - Works across different Minecraft versions with ViaVersion
 

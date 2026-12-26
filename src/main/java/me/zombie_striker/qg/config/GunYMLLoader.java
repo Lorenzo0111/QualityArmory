@@ -5,7 +5,7 @@ import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.ammo.AmmoType;
-import me.zombie_striker.qg.armor.Helmet;
+import me.zombie_striker.qg.armor.*;
 import me.zombie_striker.qg.attachments.*;
 import me.zombie_striker.qg.config.items.*;
 import me.zombie_striker.qg.config.items.GunAttachmentDefinition;
@@ -20,6 +20,7 @@ import me.zombie_striker.qg.guns.utils.WeaponType;
 import me.zombie_striker.qg.miscitems.*;
 import me.zombie_striker.qg.utils.LocalUtils;
 import org.bukkit.ChatColor;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -96,6 +97,7 @@ public class GunYMLLoader {
 			ammo.setEnableShop(def.allowInShop && price > 0);
 			ammo.setCustomLore(lore);
 			ammo.setBallistics(def.ballistics::over);
+			ammo.setArmorPiercing(def.armorPiercing);
 			QAMain.getItemRegistry().getAmmo().put(ms, ammo);
 			items++;
 
@@ -107,6 +109,34 @@ public class GunYMLLoader {
 				ammo.setCraftingReturn(def.craftingReturnAmount);
 		}
 		logLoaded(main, items, "Ammo types.");
+	}
+
+	private static ArmorObject createArmor(ArmorDefinition def, MaterialStorage ms, String displayName, ItemStack[] ingredients, int price) {
+		Consumer<String> warn = error -> QAMain.getInstance().getLogger().warning(error + " in " + def.getFile().getName());
+		ArmorSlot slot = ArmorSlot.byName(def.slot);
+		if (slot == null) {
+			warn.accept("Unknown armor slot " + def.slot);
+			return null;
+		}
+		ArmorObject armor = new ArmorObject(def.name, displayName, colorizedLore(def), ingredients, ms, price);
+		armor.setSlot(slot);
+		if (def.covers != null)
+			armor.setZones(HitZone.parse(def.covers, zone -> warn.accept("Unknown hit zone " + zone)));
+		armor.setArmorClass(Math.max(1, def.armorClass));
+		armor.setPlates(def.plates);
+		armor.setProtection(def.protection);
+		armor.setNegateHeadshots(def.stopsHeadshots);
+		armor.setSpeed(def.speed);
+		armor.setModel(def.model);
+		armor.setEnableShop(def.allowInShop && price > 0);
+		if (def.color != null) {
+			try {
+				armor.setColor(Color.fromRGB(Integer.parseInt(def.color.replace("#", ""), 16)));
+			} catch (IllegalArgumentException e) {
+				warn.accept("Invalid color " + def.color);
+			}
+		}
+		return armor;
 	}
 
 	public static void loadArmor(QAMain main) {
@@ -124,7 +154,12 @@ public class GunYMLLoader {
 			String displayname = LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString()));
 			int price = def.price != null ? def.price.intValue() : 100;
 
-			if (WeaponType.getByName(def.miscType) == WeaponType.HELMET) {
+			if (def.slot != null) {
+				ArmorObject armor = createArmor(def, ms, displayname, ingredients, price);
+				if (armor == null) continue;
+				QAMain.getItemRegistry().getArmor().put(ms, armor);
+				items++;
+			} else if (WeaponType.getByName(def.miscType) == WeaponType.HELMET) {
 				Helmet helmet = new Helmet(def.name, displayname, colorizedLore(def), ingredients, ms, price, def.allowInShop && price > 0);
 				helmet.setHeightMax(def.maxProtectionHeight);
 				helmet.setHeightMin(def.minProtectionHeight);
