@@ -3,6 +3,7 @@ package me.zombie_striker.qg;
 import me.zombie_striker.customitemmanager.qa.ItemBridgePatch;
 import me.zombie_striker.qg.api.IQualityArmoryAPI;
 import me.zombie_striker.qg.api.QualityArmoryAPI;
+import me.zombie_striker.qg.attachments.AttachmentTypes;
 import me.zombie_striker.qg.commands.CommandRegistry;
 import me.zombie_striker.qg.commands.Commands;
 import me.zombie_striker.qg.guns.chargers.*;
@@ -72,6 +73,7 @@ public class PluginLoader {
         ProjectileManager.add(new FireProjectile());
 
         MiscItemManager.registerDefaults();
+        AttachmentTypes.registerDefaults();
     }
 
     public void setupHooks() {
@@ -158,6 +160,7 @@ public class PluginLoader {
         this.registerListener(new WeaponUseListener(plugin));
         this.registerListener(new WeaponReloadListener(plugin));
         this.registerListener(new InventoryListener(plugin));
+        this.registerListener(new AttachmentListener());
         this.registerListener(new ItemDropListener(plugin));
         this.registerListener(new BlockListener(plugin));
         this.registerListener(new PlayerDeathListener());
@@ -203,6 +206,7 @@ public class PluginLoader {
     public void startTasks() {
         if (UnbreakableItemsTask.isNeeded())
             new UnbreakableItemsTask(plugin).runTaskTimer(plugin, 20, 15);
+        new HeldGunTask(plugin).runTaskTimer(plugin, 20, HeldGunTask.PERIOD);
     }
 
     private void registerListener(Listener listener) {

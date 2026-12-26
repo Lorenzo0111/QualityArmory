@@ -29,6 +29,7 @@ public class MainConfig extends BaseConfiguration {
     public Interactions interactions = new Interactions();
     public UI ui = new UI();
     public Features features = new Features();
+    public Attachments attachments = new Attachments();
     public Permissions permissions = new Permissions();
     public Menu menu = new Menu();
     public Limiter limiter = new Limiter();
@@ -502,6 +503,26 @@ public class MainConfig extends BaseConfiguration {
         @Comment("Shows the controls in the gun lore")
         @Config(oldPath = "enable_lore_control-help_messages")
         public boolean enableLoreControlHelpMessages = true;
+    }
+
+    @Section
+    @Comment({"Sights, barrels, grips, magazines and lasers mounted on guns.",
+            "Attachments are the files with a slot in the attachments folder. Guns can choose their slots with attachment-slots"})
+    public static class Attachments {
+        @Config
+        public boolean enabled = true;
+
+        @Comment("Attach by clicking a gun with an attachment on the cursor")
+        @Config
+        public boolean attachByClicking = true;
+
+        @Comment("Open the gunsmith menu by right clicking a gun in the inventory")
+        @Config
+        public boolean openWithRightClick = true;
+
+        @Comment("Require qualityarmory.attachments to change the attachments of a gun")
+        @Config
+        public boolean requirePermission = false;
     }
 
     @Section

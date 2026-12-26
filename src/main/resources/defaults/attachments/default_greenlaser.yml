@@ -1,0 +1,27 @@
+version: 1
+name: greenlaser
+display-name: "&aGreen Laser"
+lore:
+  - "&7Brighter, for longer distances"
+material: CROSSBOW
+id: 103
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: laser
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: laser
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  hip-sway: "-40%"
+
+options:
+  color: "#30ff40"
+  range: 70.0
+
+price: 1200
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,4
+  - EMERALD,0,1
+  - GLASS_PANE,0,1

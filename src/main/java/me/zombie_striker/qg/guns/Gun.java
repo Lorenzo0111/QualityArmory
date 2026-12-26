@@ -1,11 +1,5 @@
 package me.zombie_striker.qg.guns;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.Map;
-import me.zombie_striker.qg.utils.FoliaRunnable;
-import me.zombie_striker.qg.hooks.NBTHook;
-import me.zombie_striker.qg.items.ItemState;
-import me.zombie_striker.qg.utils.Compat;
 import com.cryptomorin.xseries.XPotion;
 import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.customitemmanager.CustomItemManager;
@@ -15,7 +9,11 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.api.QAWeaponPrepareShootEvent;
 import me.zombie_striker.qg.api.QualityArmory;
+import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.guns.chargers.ChargingHandler;
+import me.zombie_striker.qg.guns.parts.GunLoadout;
+import me.zombie_striker.qg.guns.parts.GunPart;
+import me.zombie_striker.qg.guns.parts.StatModifier;
 import me.zombie_striker.qg.guns.projectiles.ProjectileManager;
 import me.zombie_striker.qg.guns.projectiles.RealtimeCalculationProjectile;
 import me.zombie_striker.qg.guns.reloaders.ReloadingHandler;
@@ -25,6 +23,10 @@ import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
 import me.zombie_striker.qg.handlers.IronsightsHandler;
 import me.zombie_striker.qg.handlers.Update19OffhandChecker;
+import me.zombie_striker.qg.hooks.NBTHook;
+import me.zombie_striker.qg.items.ItemState;
+import me.zombie_striker.qg.utils.Compat;
+import me.zombie_striker.qg.utils.FoliaRunnable;
 import me.zombie_striker.qg.utils.LocalUtils;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -35,9 +37,16 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
@@ -98,6 +107,19 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
     private String reloadingSound = WeaponSounds.RELOAD_MAG_OUT.getSoundName();
     private String chargingSound = WeaponSounds.RELOAD_BOLT.getSoundName();
+
+    /** Null to use the slots of the weapon type. */
+    private Set<AttachmentSlot> attachmentSlots;
+
+    /** How many customized copies of a gun are kept before starting over. */
+    private static final int MAX_ASSEMBLED = 512;
+    /** The gun type this is a customized copy of, or this gun if it is the type. */
+    private Gun baseType = this;
+    private GunLoadout loadout = GunLoadout.EMPTY;
+    private List<GunPart> parts = Collections.emptyList();
+    /** What the resourcepack draws on the gun, by the index each kind of part uses. */
+    private final Map<Integer, String> modelParts = new LinkedHashMap<>();
+    private final Map<GunLoadout, Gun> assembled = new ConcurrentHashMap<>();
 
     /** Null to use the death message of the messages file. */
     private String killedByMessage;
@@ -222,16 +244,18 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         OLD_ItemFact.addVariantData(null, lore, g);
         if (QAMain.getConfiguration().features.enableLoreGunInfoMessages) {
             if (QAMain.getConfiguration().features.enableLoreGunBullets) lore.add(QAMain.getMessages().lore.bullets + ": " + amount + "/" + g.getMaxBullets());
-            lore.add(QAMain.getMessages().lore.damage + ": " + g.getDamage());
+            lore.add(QAMain.getMessages().lore.damage + ": " + StatModifier.format(g.getDamage()));
             lore.add(QAMain.getMessages().lore.dps + ": "
                     + (g.isAutomatic()
-                    ? (2 * g.getFireRate() * g.getDamage()) + ""
+                    ? StatModifier.format(2 * g.getFireRate() * g.getDamage())
                     + (g.getBulletsPerShot() > 1 ? "x" + g.getBulletsPerShot() : "")
-                    : "" + ((int) (1.0 / g.getDelayBetweenShotsInSeconds()) * g.getDamage())
+                    : StatModifier.format((int) (1.0 / g.getDelayBetweenShotsInSeconds()) * g.getDamage())
                     + (g.getBulletsPerShot() > 1 ? "x" + g.getBulletsPerShot() : "")));
             if (g.getAmmoType() != null)
                 lore.add(QAMain.getMessages().lore.ammo + ": " + g.getAmmoType().getDisplayName());
         }
+        for (GunPart part : g.getParts())
+            part.describe(g, lore);
         if (QAMain.getConfiguration().resourcepack.autoDetectVersion && Bukkit.getPluginManager().isPluginEnabled("ViaRewind")) {
             if (g.is18Support()) {
                 lore.add(QAMain.getMessages().lore.legacyWeapon);
@@ -240,9 +264,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
         if (QAMain.getConfiguration().weapons.durability)
             if (current == null) {
-                double k = ((double) g.getDamage()) / g.getDurability();
-                ChatColor c = k > 0.5 ? ChatColor.DARK_GREEN : k > 0.25 ? ChatColor.GOLD : ChatColor.DARK_RED;
-                lore.add(c + QAMain.getMessages().lore.durability + ":" + g.getDurability() + "/" + g.getDurability());
+                lore = setDurabilityDamage(g, lore, g.getDurability());
             } else {
                 lore = setDurabilityDamage(g, lore, getDamage(current));
             }
@@ -257,6 +279,8 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
                 if (g.hasIronSights())
                     lore.add(QAMain.getConfiguration().weapons.ironsights.rightClick ? QAMain.getMessages().lore.controls.ironsightsRightClick : QAMain.getMessages().lore.controls.ironsightsSneak);
             }
+            if (QAMain.getConfiguration().attachments.enabled && QAMain.getConfiguration().attachments.openWithRightClick && !g.getAttachmentSlots().isEmpty())
+                lore.add(QAMain.getMessages().lore.controls.customize);
         }
 
         if (current != null && current.hasItemMeta() && current.getItemMeta().hasLore())
@@ -384,6 +408,93 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         return is;
     }
 
+    /**
+     * Builds the gun of an item that is customized with a loadout. Every item with the same loadout gets the same
+     * gun, which has the stats of its parts already applied and can be used anywhere the gun type can.
+     *
+     * @return The customized gun, or the gun type if the loadout is empty.
+     */
+    public Gun assemble(GunLoadout loadout) {
+        if (baseType != this) return baseType.assemble(loadout);
+        if (loadout.isEmpty()) return this;
+        Gun known = assembled.get(loadout);
+        if (known != null) return known;
+
+        Gun gun = new Gun(getName(), getItemData());
+        gun.copyFrom(this);
+        gun.setDisplayname(getDisplayName());
+        gun.baseType = this;
+        gun.loadout = loadout;
+        gun.parts = Collections.unmodifiableList(loadout.resolve(this));
+        // Shared, so the fire delay can't be skipped by swapping between copies of a gun
+        gun.lastshot = lastshot;
+        gun.lastRMB = lastRMB;
+
+        List<StatModifier> modifiers = new ArrayList<>();
+        for (GunPart part : gun.parts)
+            modifiers.addAll(part.getModifiers());
+        StatModifier.applyAll(gun, modifiers);
+        for (GunPart part : gun.parts)
+            part.apply(gun);
+
+        if (assembled.size() >= MAX_ASSEMBLED) assembled.clear();
+        Gun raced = assembled.putIfAbsent(loadout, gun);
+        return raced != null ? raced : gun;
+    }
+
+    /**
+     * @return The gun type, without the parts of the item this gun belongs to.
+     */
+    public Gun getBaseType() {
+        return baseType;
+    }
+
+    public GunLoadout getLoadout() {
+        return loadout;
+    }
+
+    /**
+     * @return The attachments and other parts that customize this gun.
+     */
+    public List<GunPart> getParts() {
+        return parts;
+    }
+
+    /**
+     * Shows something on the model of the gun (1.21.4+).
+     *
+     * @param index where the resourcepack looks for it, unique for each kind of part.
+     */
+    public void setModelPart(int index, String model) {
+        modelParts.put(index, model);
+    }
+
+    /**
+     * @return The parts drawn on the gun by index, empty where there is nothing.
+     */
+    public List<String> getModelParts() {
+        List<String> models = new ArrayList<>();
+        for (Map.Entry<Integer, String> part : modelParts.entrySet()) {
+            while (models.size() <= part.getKey()) models.add("");
+            models.set(part.getKey(), part.getValue());
+        }
+        return models;
+    }
+
+    /**
+     * @return Where attachments can be mounted: the slots set for this gun, or those of its weapon type.
+     */
+    public Set<AttachmentSlot> getAttachmentSlots() {
+        return attachmentSlots != null ? attachmentSlots : AttachmentSlot.getDefaults(type);
+    }
+
+    public void setAttachmentSlots(Collection<AttachmentSlot> slots) {
+        this.attachmentSlots = slots == null ? null : Collections.unmodifiableSet(new LinkedHashSet<>(slots));
+    }
+
+    /**
+     * Copies everything but the name, model and state of another gun.
+     */
     public void copyFrom(Gun g) {
         this.setIngredientsRaw(g.getIngredientsRaw());
         this.type = g.type;
@@ -414,7 +525,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         this.firerate = g.firerate;
         this.ch = g.ch;
         this.rh = g.rh;
-        this.maxDistance = g.maxbull;
+        this.maxDistance = g.maxDistance;
         this.particle = g.particle;
         this.particle_r = g.particle_r;
         this.particle_g = g.particle_g;
@@ -428,7 +539,23 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         this.customProjectile = g.customProjectile;
         this.velocity = g.velocity;
         this.recoil = g.recoil;
-
+        this.swayUnscopedMultiplier = g.swayUnscopedMultiplier;
+        this.useOffhandOverride = g.useOffhandOverride;
+        this.volume = g.volume;
+        this.reloadTime = g.reloadTime;
+        this.enableSwayMovementModifier = g.enableSwayMovementModifier;
+        this.enableSwaySneakModifier = g.enableSwaySneakModifier;
+        this.enableSwayRunModifier = g.enableSwayRunModifier;
+        this.knockbackPower = g.knockbackPower;
+        this.slownessPower = g.slownessPower;
+        this.breakableMaterials.clear();
+        this.breakableMaterials.addAll(g.breakableMaterials);
+        this.reloadingSound = g.reloadingSound;
+        this.chargingSound = g.chargingSound;
+        this.killedByMessage = g.killedByMessage;
+        this.attachmentSlots = g.attachmentSlots;
+        this.setEnableCrafting(g.isEnableCrafting());
+        this.setMaxItemStack(g.getMaxItemStack());
     }
 
     public void setHasIronsights(boolean b) {
@@ -611,6 +738,10 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
     public WeaponType getWeaponType() {
         return type;
+    }
+
+    public void setWeaponType(WeaponType type) {
+        this.type = type;
     }
 
     public boolean isPrimaryWeapon() {

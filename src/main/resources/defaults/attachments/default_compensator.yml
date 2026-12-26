@@ -1,0 +1,23 @@
+version: 1
+name: compensator
+display-name: "&fCompensator"
+lore:
+  - "&7Keeps the muzzle down"
+material: CROSSBOW
+id: 94
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: barrel
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  recoil: "-35%"
+  volume: "+20%"
+
+price: 900
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,8
+  - REDSTONE,0,2

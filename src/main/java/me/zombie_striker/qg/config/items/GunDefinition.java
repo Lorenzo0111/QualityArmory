@@ -93,6 +93,10 @@ public class GunDefinition extends ItemDefinition {
     @Config
     public String killedByMessage;
 
+    /** Where attachments can be mounted. Null uses the slots of the weapon type; an empty list disables them. */
+    @Config
+    public List<String> attachmentSlots;
+
     public Sway sway = new Sway();
     public Particles particles = new Particles();
     public CustomProjectiles customProjectiles = new CustomProjectiles();

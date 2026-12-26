@@ -1,0 +1,27 @@
+version: 1
+name: heavybarrel
+display-name: "&fHeavy Barrel"
+lore:
+  - "&7More steel, more reach"
+material: CROSSBOW
+id: 95
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: barrel
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+fits:
+  weapon-types: [RIFLE, SNIPER, SHOTGUN, BIG_GUN]
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  damage: "+15%"
+  range: "+25%"
+  sway: "-10%"
+  hip-sway: "+20%"
+
+price: 1500
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,16
+  - OBSIDIAN,0,1

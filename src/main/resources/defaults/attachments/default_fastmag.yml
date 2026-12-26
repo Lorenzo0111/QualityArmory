@@ -1,0 +1,23 @@
+version: 1
+name: fastmag
+display-name: "&fFast Magazine"
+lore:
+  - "&7Back in the fight in no time"
+material: CROSSBOW
+id: 101
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: magazine
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  reload-time: "-35%"
+  magazine: "-10%"
+
+price: 900
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,5
+  - STRING,0,4
