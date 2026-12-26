@@ -281,10 +281,13 @@ public class GunYMLLoader {
 
 	@SuppressWarnings("unchecked")
 	private static void applyGunSettings(Gun g, GunDefinition def) {
+		Ammo baseAmmo = g.getAmmoType();
 		if (def.ammoType != null)
 			g.setAmmo(AmmoType.getAmmo(def.ammoType));
-		Ballistics ballistics = QAMain.getConfiguration().weapons.realisticBallistics ? Ballistics.preset(g.getWeaponType()) : Ballistics.INSTANT;
-		if (g.getAmmoType() != null)
+		// Variants already have the ballistics of their base gun, with its ammo
+		Ballistics ballistics = g instanceof AttachmentBase ? g.getBallistics()
+				: QAMain.getConfiguration().weapons.realisticBallistics ? Ballistics.preset(g.getWeaponType()) : Ballistics.INSTANT;
+		if (g.getAmmoType() != null && g.getAmmoType() != baseAmmo)
 			ballistics = g.getAmmoType().applyBallistics(ballistics);
 		g.setBallistics(def.ballistics.over(ballistics));
 		if (def.attachmentSlots != null)

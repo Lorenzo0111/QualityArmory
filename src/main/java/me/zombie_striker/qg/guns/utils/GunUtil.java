@@ -170,7 +170,7 @@ public class GunUtil {
 				bulletDistance = maxDistance;
 			}
 
-			BulletEffects.play(g, p, start, direction, bulletStep, bulletDistance, true);
+			BulletEffects.play(g, p, start, direction, bulletStep, bulletDistance, true, true);
 		}
 	}
 

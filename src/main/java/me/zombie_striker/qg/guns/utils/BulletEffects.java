@@ -37,13 +37,15 @@ final class BulletEffects {
 	/**
 	 * @param distance how far the bullet went.
 	 * @param muzzle   whether the bullet just left the gun.
+	 * @param visible  whether the trail has particles. Blocks are broken either way.
 	 */
-	static void play(Gun g, Player p, Location start, Vector direction, double bulletStep, double distance, boolean muzzle) {
+	static void play(Gun g, Player p, Location start, Vector direction, double bulletStep, double distance, boolean muzzle,
+					 boolean visible) {
 		Set<Location> hitBlocks = new LinkedHashSet<>();
 		// The hit sounds are played where the trail ends
 		Location end = start.clone();
 		if (QAMain.getConfiguration().features.enableBulletTrails)
-			spawnTrail(g, p, end, direction, bulletStep, distance, hitBlocks, muzzle);
+			spawnTrail(g, p, end, direction, bulletStep, distance, hitBlocks, muzzle, visible);
 
 		if (muzzle)
 			lightMuzzle(g, p);
@@ -59,7 +61,7 @@ final class BulletEffects {
 	 * Spawns the particles of the trail, moving the location along it, and breaks the destructable blocks on the way.
 	 */
 	private static void spawnTrail(Gun g, Player p, Location start, Vector normalizedDirection, double bulletStep, double distance,
-								   Set<Location> hitBlocks, boolean muzzle) {
+								   Set<Location> hitBlocks, boolean muzzle, boolean visible) {
 		if (muzzle && g.useMuzzleSmoke())
 			ParticleHandlers.spawnMuzzleSmoke(p, start.clone().add(normalizedDirection.clone().multiply(bulletStep * 7)));
 
@@ -88,7 +90,8 @@ final class BulletEffects {
 					continue;
 			}
 
-			ParticleHandlers.spawnGunParticles(g, start);
+			if (visible)
+				ParticleHandlers.spawnGunParticles(g, start);
 		}
 
 		breakBlocks(g, p, blocksThatWillBreak);

@@ -7,7 +7,7 @@ import me.zombie_striker.qg.guns.utils.WeaponType;
  */
 public final class Ballistics {
     /** Bullets that hit everything in a straight line at once, with the same damage at any distance. */
-    public static final Ballistics INSTANT = new Ballistics(0, 0, 0, 0, 0, 1, 0, 0, false);
+    public static final Ballistics INSTANT = new Ballistics(0, 0, 0, 0, 0, 1, 0, 0, true);
 
     private final double speed;
     private final double gravity;
@@ -28,7 +28,7 @@ public final class Ballistics {
      * @param falloffDamage  part of the damage left after {@code falloffEnd}, from 0 to 1.
      * @param penetration    how much a bullet can go through, as the blast resistance of a full block: 3 for planks, 6 for stone.
      * @param ricochetChance chance to bounce when hitting a hard block at a shallow angle, from 0 to 1.
-     * @param tracer         whether the bullet can be seen flying.
+     * @param tracer         whether the bullet leaves a trail. Only for bullets with a speed, and if trails are enabled.
      */
     public Ballistics(double speed, double gravity, double drag, double falloffStart, double falloffEnd,
                       double falloffDamage, double penetration, double ricochetChance, boolean tracer) {
@@ -50,11 +50,11 @@ public final class Ballistics {
         if (type == null) return INSTANT;
         switch (type) {
             case PISTOL:
-                return new Ballistics(220, 12, 0.3, 15, 60, 0.5, 1.5, 0.25, false);
+                return new Ballistics(220, 12, 0.3, 15, 60, 0.5, 1.5, 0.25, true);
             case SMG:
-                return new Ballistics(240, 12, 0.3, 20, 70, 0.5, 1.5, 0.25, false);
+                return new Ballistics(240, 12, 0.3, 20, 70, 0.5, 1.5, 0.25, true);
             case SHOTGUN:
-                return new Ballistics(200, 14, 0.5, 8, 35, 0.25, 1, 0.15, false);
+                return new Ballistics(200, 14, 0.5, 8, 35, 0.25, 1, 0.15, true);
             case RIFLE:
                 return new Ballistics(400, 11, 0.2, 45, 150, 0.6, 4, 0.3, true);
             case BIG_GUN:

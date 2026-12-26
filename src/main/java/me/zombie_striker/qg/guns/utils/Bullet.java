@@ -80,7 +80,7 @@ final class Bullet {
     private void tick() {
         double left = speed * TICK;
         // A bounce or a wall splits the path of this tick
-        while (alive && left > step)
+        while (alive && left > 0)
             left -= advance(Math.min(left, range - travelled));
         if (!alive) return;
 
@@ -102,15 +102,16 @@ final class Bullet {
     /**
      * Moves in a straight line until something changes the path.
      *
-     * @return The distance covered.
+     * @return The distance covered, also inside of blocks. At least one step, so bullets always make progress.
      */
     private double advance(double distance) {
+        double before = travelled;
         double free = GunUtil.getTargetedSolidMaxDistance(direction.clone().multiply(step), position, distance);
         BulletTracer tracer = new BulletTracer(shooter, position, entity -> !damaged.contains(entity) && GunUtil.canHit(shooter, entity));
         tracer.findNearby(Collections.singletonList(direction), free);
 
         double covered = free;
-        List<BulletHit> hits = tracer.trace(direction, free, step);
+        List<BulletHit> hits = tracer.trace(direction, free, step, free >= distance);
         for (BulletHit hit : hits) {
             if (damaged.add(hit.entity) && QualityArmory.allowGunsInRegion(hit.entity.getLocation(), shooter, hit.entity))
                 BulletDamage.apply(gun, shooter, damage * ballistics.getDamageAt(travelled + hit.distance), direction.clone(), hit, damaged);
@@ -123,7 +124,8 @@ final class Bullet {
         if (ballistics.hasTravelTime())
             tracer.forEachPlayerNear(direction, covered, NEAR_MISS_RADIUS, this::playNearMiss);
 
-        BulletEffects.play(gun, shooter, position, direction, step, covered, travelled == 0);
+        BulletEffects.play(gun, shooter, position, direction, step, covered, travelled == 0,
+                !ballistics.hasTravelTime() || ballistics.isTracer());
         position.add(direction.clone().multiply(covered));
         travelled += covered;
 
@@ -131,7 +133,7 @@ final class Bullet {
             alive = false;
         if (alive && free < distance)
             hitBlock();
-        return Math.max(covered, step);
+        return Math.max(travelled - before, step);
     }
 
     private void playNearMiss(Player player) {
@@ -147,7 +149,8 @@ final class Bullet {
             return;
         }
         Block block = position.getBlock();
-        alive = block.getType() != Material.AIR && (ricochet(block) || penetrate());
+        // The block can be gone: bullets break some of them. Only the ones that penetrate continue
+        alive = block.getType() != Material.AIR && ricochet(block) || penetrate();
     }
 
     private boolean ricochet(Block block) {
