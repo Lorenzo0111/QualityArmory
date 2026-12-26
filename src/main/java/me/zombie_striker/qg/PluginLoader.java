@@ -7,6 +7,9 @@ import me.zombie_striker.qg.attachments.AttachmentTypes;
 import me.zombie_striker.qg.commands.CommandRegistry;
 import me.zombie_striker.qg.commands.Commands;
 import me.zombie_striker.qg.cosmetics.NameTag;
+import me.zombie_striker.qg.editor.ChatInput;
+import me.zombie_striker.qg.editor.ItemEditor;
+import me.zombie_striker.qg.editor.TestRange;
 import me.zombie_striker.qg.guns.chargers.*;
 import me.zombie_striker.qg.guns.handling.FireMode;
 import me.zombie_striker.qg.guns.projectiles.*;
@@ -78,6 +81,7 @@ public class PluginLoader {
         AttachmentTypes.registerDefaults();
         FireMode.registerResolver();
         NameTag.registerResolver();
+        ItemEditor.registerResolver();
     }
 
     public void setupHooks() {
@@ -165,6 +169,9 @@ public class PluginLoader {
         this.registerListener(new WeaponReloadListener(plugin));
         this.registerListener(new InventoryListener(plugin));
         this.registerListener(new AttachmentListener());
+        this.registerListener(new ItemEditor());
+        this.registerListener(new ChatInput());
+        this.registerListener(new TestRange());
         this.registerListener(new ItemDropListener(plugin));
         this.registerListener(new BlockListener(plugin));
         this.registerListener(new PlayerDeathListener());

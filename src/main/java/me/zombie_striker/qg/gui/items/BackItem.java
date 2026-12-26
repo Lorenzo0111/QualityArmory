@@ -1,6 +1,7 @@
 package me.zombie_striker.qg.gui.items;
 
 import com.cryptomorin.xseries.XMaterial;
+import de.themoep.inventorygui.InventoryGui;
 import de.themoep.inventorygui.StaticGuiElement;
 import me.zombie_striker.qg.gui.MenuManager;
 import me.zombie_striker.qg.utils.LocalUtils;
@@ -39,7 +40,7 @@ public class BackItem {
         return new StaticGuiElement('B', item, click -> {
             Player player = (Player) click.getWhoClicked();
 
-            player.closeInventory();
+            InventoryGui.clearHistory(player);
             if (isShop) menuManager.openShopMenu(player);
             else menuManager.openCraftMenu(player);
 

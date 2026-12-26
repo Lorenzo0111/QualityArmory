@@ -15,6 +15,7 @@ import me.zombie_striker.qg.boundingbox.BoundingBoxManager;
 import me.zombie_striker.qg.commands.CommandRegistry;
 import me.zombie_striker.qg.config.*;
 import me.zombie_striker.qg.crafting.Crafting;
+import me.zombie_striker.qg.editor.ItemEditor;
 import me.zombie_striker.qg.gui.MenuManager;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.utils.GunRefillerRunnable;
@@ -283,6 +284,7 @@ public class QAMain extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        ItemEditor.closeAll();
         List<Entity> throwableEntities = new ArrayList<>(ThrowableItemRegistry.keySet());
         for (Entity entity : throwableEntities) {
             if (entity instanceof Item)
@@ -403,6 +405,15 @@ public class QAMain extends JavaPlugin {
         CustomItemManager.registerItemType(getDataFolder(), "gun", itemType);
     }
 
+    /**
+     * Loads the item files again, without the rest of the configuration.
+     */
+    public void reloadItems() {
+        itemRegistry.clearItems();
+        this.loadItems();
+        menuManager.reload();
+    }
+
     private void loadItems() {
         // Rename old item keys first, so the default items below update the admin's values, not duplicates
         GunYMLLoader.migrateAll(getDataFolder());
@@ -432,6 +443,10 @@ public class QAMain extends JavaPlugin {
         if (!this.mainConfig.features.enableGlowEffects) return;
         glowScoreboards.clear();
         glowScoreboards.add(registerGlowTeams(Bukkit.getScoreboardManager().getMainScoreboard()));
+    }
+
+    public MenuManager getMenuManager() {
+        return menuManager;
     }
 
     /**

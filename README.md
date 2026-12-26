@@ -23,6 +23,7 @@
 - **Attachments** - Sights, barrels, grips, magazines and lasers that change the stats and the model of any gun
 - **Skins** - Skins with their own trails and kill effects, kill counters, name tags and rarity tiers
 - **Body Armor** - Vests and leg armor with armor classes, hit zones and plates that break
+- **In-Game Editor** - Create and change guns, ammo and armor in a menu, with a live preview and a test range
 - **Resource Pack Support** - Custom 3D models and textures via resource packs
 - **Multi-Version Support** - Works across different Minecraft versions with ViaVersion
 
@@ -121,6 +122,7 @@ The documentation is available on our [website](https://wiki.lorenzo0111.me/qual
 - `/qa shop` - Open weapon shop
 - `/qa craft` - Open crafting menu
 - `/qa gunsmith` - Customize the gun in your hand
+- `/qa editor` - Create and edit items
 
 ### Key Permissions
 
@@ -131,6 +133,7 @@ The documentation is available on our [website](https://wiki.lorenzo0111.me/qual
 - `qualityarmory.craft` - Access crafting
 - `qualityarmory.usegun` - Use weapons
 - `qualityarmory.attachments` - Customize guns
+- `qualityarmory.editor` - Use the item editor
 - `qualityarmory.nametag.color` - Use colors in the names of guns
 
 ---

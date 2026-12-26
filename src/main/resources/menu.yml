@@ -41,6 +41,25 @@ categories:
           - "&7armor and gear"
       filter: "ARMOR"
 
+    attachments:
+      name: "&aAttachments"
+      icon:
+        type: "SPYGLASS"
+        name: "&a&lAttachments"
+        lore:
+          - "&7Scopes, barrels, grips,"
+          - "&7magazines and lasers"
+      filter: "ATTACHMENT"
+
+    skins:
+      name: "&6Skins"
+      icon:
+        type: "GOLD_INGOT"
+        name: "&6&lSkins"
+        lore:
+          - "&7Make your gun yours"
+      filter: "SKIN"
+
     misc:
       name: "&dMiscellaneous"
       icon:
@@ -93,6 +112,25 @@ categories:
           - "&7and armor pieces"
       filter: "ARMOR"
 
+    attachments:
+      name: "&aAttachments"
+      icon:
+        type: "SPYGLASS"
+        name: "&a&lAttachments"
+        lore:
+          - "&7Scopes, barrels, grips,"
+          - "&7magazines and lasers"
+      filter: "ATTACHMENT"
+
+    skins:
+      name: "&6Skins"
+      icon:
+        type: "GOLD_INGOT"
+        name: "&6&lSkins"
+        lore:
+          - "&7Make your gun yours"
+      filter: "SKIN"
+
     misc:
       name: "&dMiscellaneous"
       icon:
@@ -116,11 +154,12 @@ menus:
   shop_items:
     title: "&6&lShop &8- &7%category%"
     structure:
-      - "# # # # # # # # #"
-      - "# . . . . . . . #"
-      - "# . . . . . . . #"
-      - "# . . . . . . . #"
-      - "# . . . . . . . #"
+      # T: the other categories
+      - "T T T T T T T T T"
+      - ". . . . . . . . ."
+      - ". . . . . . . . ."
+      - ". . . . . . . . ."
+      - ". . . . . . . . ."
       - "B # # < # > # # #"
 
   crafting_categories:
@@ -135,11 +174,12 @@ menus:
   crafting_items:
     title: "&e&lCrafting &8- &7%category%"
     structure:
-      - "# # # # # # # # #"
-      - "# . . . . . . . #"
-      - "# . . . . . . . #"
-      - "# . . . . . . . #"
-      - "# . . . . . . . #"
+      # T: the other categories
+      - "T T T T T T T T T"
+      - ". . . . . . . . ."
+      - ". . . . . . . . ."
+      - ". . . . . . . . ."
+      - ". . . . . . . . ."
       - "B # # < # > # # #"
 
   items:
