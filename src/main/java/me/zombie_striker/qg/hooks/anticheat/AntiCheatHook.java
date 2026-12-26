@@ -26,7 +26,7 @@ public abstract class AntiCheatHook implements Listener {
 
         if (GunUtil.isDelay(gun,player)) {
             cancellable.setCancelled(true);
-            QAMain.DEBUG("Cancelled " + this.getName() + " violation because player is using gun.");
+            QAMain.DEBUG(() -> "Cancelled " + this.getName() + " violation because player is using gun.");
         }
     }
 

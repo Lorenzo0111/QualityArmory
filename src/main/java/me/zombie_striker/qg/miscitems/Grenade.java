@@ -154,7 +154,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 
 	private void handleThrowableTick(ThrowableHolder h) {
 		if (h.getHolder() instanceof Player) {
-			QAMain.DEBUG("Player did not throw. Damaged for " + dmageLevel);
+			QAMain.DEBUG(() -> "Player did not throw. Damaged for " + dmageLevel);
 			removeGrenade(((Player) h.getHolder()));
 			((Player) h.getHolder()).damage(dmageLevel);
 		}
@@ -185,7 +185,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 				FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 					if (!ExplosionHandler.canAffect(holderLoc, target, thro)) return;
 					double dam = (dmageLevel / target.getLocation().distance(holderLoc));
-					QAMain.DEBUG("Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
+					QAMain.DEBUG(() -> "Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
 					GunDamageHandler.damage(target, dam, thro, false);
 				});
 			}

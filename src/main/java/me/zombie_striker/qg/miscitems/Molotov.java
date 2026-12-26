@@ -92,7 +92,7 @@ public class Molotov extends Grenade {
 			for(Entity e : h.getHolder().getNearbyEntities(radius, radius, radius))
 				if(e instanceof LivingEntity) {
 					final Entity target = e;
-					QAMain.DEBUG("Firedamage to "+target.getName());
+					QAMain.DEBUG(() -> "Firedamage to "+target.getName());
 					FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 						try {
 							if (ProtectionHandler.canPvp(target.getLocation(), Bukkit.getPlayer(h.getOwner()), target)) {

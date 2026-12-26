@@ -72,7 +72,7 @@ public class Flashbang extends Grenade {
 		for (Entity e : h.getHolder().getNearbyEntities(radius, radius, radius)) {
 			if (e instanceof LivingEntity) {
 				final LivingEntity target = (LivingEntity) e;
-				QAMain.DEBUG("Flashbaned "+target.getName());
+				QAMain.DEBUG(() -> "Flashbaned "+target.getName());
 				FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () ->
 						target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 20 * 10, 2)));
 			}

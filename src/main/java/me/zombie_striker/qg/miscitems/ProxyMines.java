@@ -117,7 +117,7 @@ public class ProxyMines extends Grenade {
 						FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 							if (!ExplosionHandler.canAffect(holderLoc, target, thro)) return;
 							double dam = (dmageLevel / target.getLocation().distance(holderLoc));
-							QAMain.DEBUG("Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
+							QAMain.DEBUG(() -> "Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
 							GunDamageHandler.damage(target, dam, thro, false);
 						});
 					}

@@ -3,8 +3,42 @@ version: 1
 general:
   prefix: '&8[&2QualityArmory&8]&r'
   no-permission: '&c Non hai il permesso di eseguire questa azione.'
+  reloaded: ' Armi e configurazioni sono state ricaricate.'
+  player-not-found: ' Questo giocatore non esiste.'
+  player-not-online: '&c Questo giocatore non è online'
+  console-requires-player: ' Dalla console bisogna indicare un giocatore. /QA give <item> <player> [amount]'
+  player-only: ' Questo comando può essere usato solo dai giocatori.'
+  item-load-error: '&cErrore nel caricamento dell''oggetto'
+commands:
+  hold-gun-required: '&c Devi avere un''arma in mano per farlo.'
+  hold-ammo-template-required: ' Devi avere in mano l''oggetto da usare come munizione.'
+  ammo-created: ' È stato creato un nuovo tipo di munizione.'
+  ammo-created-reload-hint: ' Usa /qa reload per far comparire il nuovo tipo di munizione.'
+  item-name-required: ' Il nome dell''oggetto è obbligatorio'
+  valid-items: ' Oggetti validi: '
+  item-not-found: ' Impossibile trovare l''oggetto "%item%"'
+  location-required: ' È necessaria una posizione valida'
+  dropping-item: ' Rilascio di %item% in quella posizione'
+  drop-failed: ' Impossibile rilasciare %item% in quella posizione'
+  giving-item-self: ' %item% aggiunto al tuo inventario'
+  giving-item-other: ' %item% aggiunto all''inventario di %player%'
+  resourcepack-override: ' Il requisito della resourcepack verrà ignorato.'
+  version: '&f Questo server usa la versione &a%version%&f di QualityArmory'
+  changelog-header: '--==Novità==--'
+  debug-toggled: ' Debug della console impostato su %state%'
+help:
+  header: ' Comandi:'
+  give: '&6/QA give <Item> [player] [amount]:&7 Ti dà l''oggetto indicato (armi, munizioni, altro)'
+  craft: '&6/QA craft [Item]:&7 Apre il menu di fabbricazione.'
+  shop: '&6/QA shop: &7Apre il menu del negozio'
+  get-resourcepack: '&6/QA getResourcepack: &7Invia il link della resourcepack. Disattiva le richieste di download finché non viene usato /qa sendResourcepack'
+  send-resourcepack: '&6/QA sendResourcepack: &7Invia la richiesta di download della resourcepack e riattiva le richieste. Attivo di default'
+  reload: '&6/QA reload: &7Ricarica tutti i valori di QA.'
+  create-new-ammo: '&6/QA createNewAmmo <name>: &7Crea un nuovo tipo di munizione usando come modello l''oggetto che hai in mano'
 shop:
   purchase-confirm: '&aHai comprato %item% per €%cost%!'
+  no-money: 'Non hai abbastanza soldi per comprarlo.'
+  no-economy: 'ECONOMIA NON ATTIVA. SEGNALALO AL PROPRIETARIO!'
 crafting:
   missing-ingredients: Non hai tutti i materiali per fabbricare questo.
   no-anvil-permission: ' &a Non hai il permesso di usare il banco di lavoro. Usa Shift+Click per accedere all''incudine.'
@@ -23,10 +57,12 @@ lore:
   durability: Durabilità
   ingredients: Ingredienti
   variant: '&7Varianti:'
+  variant-legacy: '&7Varient:'
   price: '&6Prezzo: '
   dps: '&2Danno Al Secondo'
   crafts: Crafts
   returns: Ritorna
+  legacy-weapon: '&7Arma per la 1.8'
   controls:
     single-fire: '&8[LMB] per usare la modalità Fuoco Singolo'
     full-auto: '&8[Sneak]+[LMB] per usare la modalità Fuoco Automatico'
@@ -41,13 +77,22 @@ weapon:
   ammo-count: '[%total%]'
   out-of-ammo: '[Senza Munizioni]'
   hotbar-format: '%name% = %amount%/%max% %state%'
+  death-message: '%player% è stato ucciso da %killer% con %name%'
+grenade:
+  pull-pin: ' Prima togli la sicura...'
+  already-pulled: 'Hai già tolto la sicura!'
 medkit:
   fully-healed: '&fHai già tutta la vita, non è necessario usarlo ora.'
+  fully-healed-other: '&f%player% ha già tutta la vita, non è necessario usarlo ora.'
   healing: Curando
+  healing-progress: '%percent%%!'
   bleeding-rate: 'Livello Perdita di Sangue:'
 bleeding:
   start: '&cSTAI SANGUINANDO! TROVA UN MEDIKIT PER CURARTI!'
   protected-by-kevlar: '&aIl tuo vestito di Kevlar ti ha protetto da quel proiettile!'
+ammo-bag:
+  ammo: '&aMunizioni: '
+  type: '&aTipo di munizioni: '
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE

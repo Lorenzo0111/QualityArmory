@@ -146,7 +146,7 @@ public class SmokeGrenades extends Grenade {
 					for(Entity e : h.getHolder().getNearbyEntities(radius, radius, radius))
 						if(e instanceof LivingEntity) {
 							final LivingEntity target = (LivingEntity) e;
-							QAMain.DEBUG("Blinding to "+target.getName());
+							QAMain.DEBUG(() -> "Blinding to "+target.getName());
 							FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 								try {
 									if (ProtectionHandler.canPvp(target.getLocation(), Bukkit.getPlayer(h.getOwner()), target)) {

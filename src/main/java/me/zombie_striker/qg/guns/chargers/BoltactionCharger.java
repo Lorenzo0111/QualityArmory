@@ -18,16 +18,11 @@ public class BoltactionCharger implements ChargingHandler {
 
 	Set<UUID> timeC = ConcurrentHashMap.newKeySet();
 	Set<UUID> timeR = ConcurrentHashMap.newKeySet();
-	
-	public BoltactionCharger() {
-		ChargingManager.add(this);
-	}
 
 	@Override
 	public boolean isCharging(Player player) {
 		return timeC.contains(player.getUniqueId());
 	}
-
 
 	@Override
 	public boolean shoot(Gun g, final Player player, ItemStack stack) {
@@ -67,4 +62,9 @@ public class BoltactionCharger implements ChargingHandler {
 		//g.getChargingSound()
 	}
 
+	@Override
+	public void onQuit(UUID player) {
+		timeC.remove(player);
+		timeR.remove(player);
+	}
 }

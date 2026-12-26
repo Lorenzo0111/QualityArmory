@@ -18,10 +18,6 @@ public class SingleBulletReloader implements ReloadingHandler {
 
 	Set<UUID> timeR = ConcurrentHashMap.newKeySet();
 
-	public SingleBulletReloader() {
-		ReloadingManager.add(this);
-	}
-
 	@Override
 	public boolean isReloading(Player player) {
 		return timeR.contains(player.getUniqueId());
@@ -69,5 +65,10 @@ public class SingleBulletReloader implements ReloadingHandler {
 	@Override
 	public String getDefaultReloadingSound() {
 		return WeaponSounds.RELOAD_BULLET.getSoundName();
+	}
+
+	@Override
+	public void onQuit(UUID player) {
+		timeR.remove(player);
 	}
 }

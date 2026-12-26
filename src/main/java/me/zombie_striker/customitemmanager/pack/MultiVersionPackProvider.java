@@ -36,11 +36,11 @@ public class MultiVersionPackProvider implements ResourcepackProvider {
         int minor = version.length > 1 ? Integer.parseInt(version[1]) : 0;
         int patch = version.length > 2 ? Integer.parseInt(version[2]) : 0;
 
-        QAMain.DEBUG(player.getName() + " is using version " + major + "." + minor + "." + patch);
+        QAMain.DEBUG(() -> player.getName() + " is using version " + major + "." + minor + "." + patch);
 
         String highest = findPack(major, minor, patch);
 
-        QAMain.DEBUG("Fond pack with version " + highest);
+        QAMain.DEBUG(() -> "Fond pack with version " + highest);
         return versions.get(highest);
     }
 

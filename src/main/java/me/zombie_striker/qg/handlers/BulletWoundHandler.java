@@ -68,13 +68,16 @@ public class BulletWoundHandler {
 		double bloodlevel = QAMain.getPlayerState().getBloodLevel().get(online.getUniqueId()) + bleedMult
 				+ QAMain.getConfiguration().combat.bleeding.bloodIncreasePerSecond;
 
-		if (bloodlevel / QAMain.getConfiguration().combat.bleeding.initialBloodLevel <= 0.75)
+		double remaining = bloodlevel / QAMain.getConfiguration().combat.bleeding.initialBloodLevel;
+		if (remaining <= 0.75) {
 			online.removePotionEffect(XPotion.NAUSEA.getPotionEffectType());
 			online.addPotionEffect(new PotionEffect(XPotion.NAUSEA.getPotionEffectType(), 499, 3));
-		if (bloodlevel / QAMain.getConfiguration().combat.bleeding.initialBloodLevel <= 0.40)
+		}
+		if (remaining <= 0.40) {
 			online.removePotionEffect(PotionEffectType.BLINDNESS);
 			online.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 499, 1));
-		if (bloodlevel / QAMain.getConfiguration().combat.bleeding.initialBloodLevel == 0.0)
+		}
+		if (remaining == 0.0)
 			online.damage(1);
 		if (bleedMult < 0)
 			for (int i = 0; i < 5; i++) {

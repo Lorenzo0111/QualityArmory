@@ -1,13 +1,14 @@
 package me.zombie_striker.qg.miscitems;
 
-import me.zombie_striker.qg.utils.ErrorReporter;
 import com.cryptomorin.xseries.XPotion;
 import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.customitemmanager.CustomItemManager;
 import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
+import me.zombie_striker.qg.config.MessagesConfig;
 import me.zombie_striker.qg.handlers.HotbarMessager;
+import me.zombie_striker.qg.utils.ErrorReporter;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -91,7 +92,8 @@ public class MedKit extends CustomBaseObject {
 				levelBar.append(ChatColor.BLACK);
 				levelBar.append(QualityArmory.repeat(":", totalBars - healthBars));
 
-				String progressText = new DecimalFormat("##0.#").format((p2 + percent)) + " percent!";
+				String progressText = MessagesConfig.format(QAMain.getMessages().medkit.healingProgress,
+						"percent", new DecimalFormat("##0.#").format(p2 + percent));
 				if (!healer.equals(patient)) {
 					progressText = patient.getName() + ": " + progressText;
 				}

@@ -3,8 +3,6 @@ package me.zombie_striker.qg.guns.utils;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.armor.BulletProtectionUtil;
-import me.zombie_striker.qg.boundingbox.AbstractBoundingBox;
-import me.zombie_striker.qg.boundingbox.BoundingBoxManager;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.GunDamageHandler;
 import me.zombie_striker.qg.handlers.ParticleHandlers;
@@ -17,9 +15,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.Collections;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -68,46 +64,17 @@ public class EntityGunUtil {
 
 		double maxDistance = GunUtil.getTargetedSolidMaxDistance(step, start, g.getMaxDistance());
 
-		List<GunUtil.BulletHit> hits = new ArrayList<>();
 		double hitDistance = maxDistance;
 
-		Location center = start.clone().add(normalizedDirection.clone().multiply(maxDistance / 2));
-		for (Entity e : start.getWorld().getNearbyEntities(center, maxDistance / 2, maxDistance / 2, maxDistance / 2)) {
-			if (!(e instanceof Damageable) || e == shooter || e == shooter.getVehicle() || e.getVehicle() == shooter)
-				continue;
-			if (QAMain.getConfiguration().weapons.impenetrableEntities.contains(e.getType()) || GunUtil.shouldBulletPassThrough(e))
-				continue;
-			if (e instanceof Player && ((Player) e).getGameMode() == GameMode.SPECTATOR)
-				continue;
-
-			double entityDistance = e.getLocation().distance(start);
-			if (entityDistance >= maxDistance)
-				continue;
-
-			AbstractBoundingBox box = BoundingBoxManager.getBoundingBox(e);
-			double checkDistanceMax = box.maximumCheckingDistance(e);
-			double startDistance = Math.max(entityDistance - checkDistanceMax, 0);
-
-			// Only check the part of the bullet path that is close to the entity
-			Location test = start.clone().add(normalizedDirection.clone().multiply(startDistance));
-			for (double distance = startDistance; distance < entityDistance + checkDistanceMax; distance += step.length()) {
-				test.add(step);
-				if (box.intersects(shooter, test, e)) {
-					hits.add(new GunUtil.BulletHit(e, box, test, test.distance(start)));
-					break;
-				}
-			}
-		}
-
-		hits.sort(Comparator.comparingDouble(hit -> hit.distance));
-		for (GunUtil.BulletHit hit : hits) {
-			Entity hitTarget = hit.entity;
+		BulletTracer tracer = new BulletTracer(shooter, start, e -> canHit(shooter, e));
+		tracer.findNearby(Collections.singletonList(normalizedDirection), maxDistance);
+		for (BulletHit hit : tracer.trace(normalizedDirection, maxDistance, step.length())) {
 			// The hit point can be slightly past the block that stops the bullet
 			hitDistance = Math.min(hit.distance, maxDistance);
-			if (QualityArmory.allowGunsInRegion(hitTarget.getLocation(), shooter, hitTarget))
-				damageTarget(g, shooter, normalizedDirection, hitTarget, hit.box, hit.location);
+			if (QualityArmory.allowGunsInRegion(hit.entity.getLocation(), shooter, hit.entity))
+				damageTarget(g, shooter, normalizedDirection, hit);
 
-			if (!GunUtil.bulletContinuesThrough(hitTarget)) break;
+			if (!GunUtil.bulletContinuesThrough(hit.entity)) break;
 			hitDistance = maxDistance;
 		}
 
@@ -123,9 +90,18 @@ public class EntityGunUtil {
 		}
 	}
 
-	private static void damageTarget(Gun g, LivingEntity shooter, Vector normalizedDirection, Entity hitTarget,
-			AbstractBoundingBox hitBox, Location bulletHitLoc) {
-		boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
+	private static boolean canHit(LivingEntity shooter, Entity e) {
+		if (e == shooter.getVehicle() || e.getVehicle() == shooter)
+			return false;
+		if (QAMain.getConfiguration().weapons.impenetrableEntities.contains(e.getType()) || GunUtil.shouldBulletPassThrough(e))
+			return false;
+		return !(e instanceof Player) || ((Player) e).getGameMode() != GameMode.SPECTATOR;
+	}
+
+	private static void damageTarget(Gun g, LivingEntity shooter, Vector normalizedDirection, BulletHit hit) {
+		Entity hitTarget = hit.entity;
+		Location bulletHitLoc = hit.location;
+		boolean headshot = hit.isHeadshot();
 		boolean bulletProtection = false;
 		if (hitTarget instanceof Player) {
 			bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);

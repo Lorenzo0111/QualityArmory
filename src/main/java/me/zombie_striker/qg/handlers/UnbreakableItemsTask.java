@@ -16,6 +16,11 @@ import me.zombie_striker.qg.utils.FoliaRunnable;
  * into a different item. This task moves such items back onto their item slot every 15 ticks.
  */
 public final class UnbreakableItemsTask extends FoliaRunnable {
+    private final QAMain plugin;
+
+    public UnbreakableItemsTask(QAMain plugin) {
+        this.plugin = plugin;
+    }
 
     /**
      * @return Whether the task is needed: durability based items, and a server that has the unbreakable flag (1.11+).
@@ -32,7 +37,7 @@ public final class UnbreakableItemsTask extends FoliaRunnable {
             return;
         // Each player is handled on its own thread on Folia
         for (Player player : Bukkit.getOnlinePlayers())
-            FoliaRunnable.runEntityTask(QAMain.getInstance(), player, () -> fixHeldItems(player));
+            FoliaRunnable.runEntityTask(plugin, player, () -> fixHeldItems(player));
     }
 
     @SuppressWarnings("deprecation")

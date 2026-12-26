@@ -17,7 +17,7 @@ public class MiscYML extends ArmoryYML{
 		this.misctype = misctype;
 	}
 	public void setThrowSpeed(double speed){
-		set("throw-speed",1.5);
+		set("throw-speed",speed);
 	}
 
 	@Override

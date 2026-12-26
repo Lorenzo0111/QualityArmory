@@ -14,11 +14,6 @@ import org.bukkit.inventory.ItemStack;
 
 public class BurstFireCharger implements ChargingHandler {
 
-
-    public BurstFireCharger() {
-        ChargingManager.add(this);
-    }
-
     @Override
     public boolean isCharging(Player player) {
         return QAMain.getPlayerState().getBurstFireTasks().containsKey(player.getUniqueId());
@@ -87,7 +82,6 @@ public class BurstFireCharger implements ChargingHandler {
             QAMain.getPlayerState().getBurstFireTasks().put(player.getUniqueId(), task);
         return false;
     }
-
 
     @Override
     public String getName() {

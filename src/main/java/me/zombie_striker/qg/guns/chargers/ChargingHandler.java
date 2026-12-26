@@ -1,5 +1,7 @@
 package me.zombie_striker.qg.guns.chargers;
 
+import java.util.UUID;
+
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -13,4 +15,10 @@ public interface ChargingHandler {
 	public String getName();
 
 	String getDefaultChargingSound();
+
+	/**
+	 * Called when a player leaves the server, to forget their state. Tasks of a player who left may never run.
+	 */
+	default void onQuit(UUID player) {
+	}
 }

@@ -18,10 +18,6 @@ public class PumpactionReloader implements ReloadingHandler {
 
 	Set<UUID> timeR = ConcurrentHashMap.newKeySet();
 
-	public PumpactionReloader() {
-		ReloadingManager.add(this);
-	}
-
 	@Override
 	public boolean isReloading(Player player) {
 		return timeR.contains(player.getUniqueId());
@@ -80,5 +76,10 @@ public class PumpactionReloader implements ReloadingHandler {
 	@Override
 	public String getDefaultReloadingSound() {
 		return WeaponSounds.RELOAD_SHELL.getSoundName();
+	}
+
+	@Override
+	public void onQuit(UUID player) {
+		timeR.remove(player);
 	}
 }

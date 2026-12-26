@@ -89,6 +89,9 @@ public class GunDefinition extends ItemDefinition {
     public String reloadingSound;
     @Config
     public String chargingSound;
+    /** Death message of players killed with the gun. Placeholders: %player%, %killer%, %name%. */
+    @Config
+    public String killedByMessage;
 
     public Sway sway = new Sway();
     public Particles particles = new Particles();
@@ -106,6 +109,9 @@ public class GunDefinition extends ItemDefinition {
         public Boolean moveModifier;
         @Config
         public Boolean runModifier;
+        /** Multiplies the sway while the player is not aiming down the sights. */
+        @Config
+        public Double unscopedModifier;
     }
 
     @Section

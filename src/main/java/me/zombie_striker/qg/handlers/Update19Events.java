@@ -5,7 +5,7 @@ import me.zombie_striker.customitemmanager.CustomItemManager;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
-import me.zombie_striker.qg.listener.QAListener;
+import me.zombie_striker.qg.listener.WeaponReloadListener;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -66,7 +66,7 @@ public class Update19Events implements Listener {
 			}
 			if (g != null) {
 				e.setCancelled(true);
-				QAListener.reload(e.getPlayer(),g);
+				WeaponReloadListener.reload(e.getPlayer(),g);
 				GunUtil.stopRapidFire(e.getPlayer());
 			}
 

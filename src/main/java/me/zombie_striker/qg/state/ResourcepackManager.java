@@ -158,7 +158,7 @@ public final class ResourcepackManager {
         }
 
         if (save) {
-            QAMain.DEBUG(QAMain.getMessages().general.prefix + " Needed to save config: code=2");
+            QAMain.DEBUG(() -> QAMain.getMessages().general.prefix + " Needed to save config: code=2");
             config.save();
         }
     }

@@ -1,6 +1,7 @@
 package me.zombie_striker.qg.commands;
 
 import me.zombie_striker.qg.QAMain;
+import me.zombie_striker.qg.config.MessagesConfig;
 import org.bukkit.command.CommandSender;
 
 final class DebugCommand extends SubCommand {
@@ -13,7 +14,7 @@ final class DebugCommand extends SubCommand {
     public boolean execute(CommandSender sender, String[] args) {
         if (!hasPermission(sender, "qualityarmory.debug")) return true;
         QAMain.getConfiguration().debug.enabled = !QAMain.getConfiguration().debug.enabled;
-        sendPrefixed(sender, "Console debugging set to " + QAMain.getConfiguration().debug.enabled);
+        sendPrefixed(sender, MessagesConfig.format(QAMain.getMessages().commands.debugToggled, "state", QAMain.getConfiguration().debug.enabled));
         return true;
     }
 }
