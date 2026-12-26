@@ -111,6 +111,8 @@ public final class CommandRegistry implements TabExecutor {
         sender.sendMessage(help.give);
         sender.sendMessage(help.craft);
         sender.sendMessage(help.shop);
+        if (QAMain.getConfiguration().attachments.enabled)
+            sender.sendMessage(help.gunsmith);
         sender.sendMessage(help.getResourcepack);
         sender.sendMessage(help.sendResourcepack);
         if (sender.hasPermission("qualityarmory.reload"))

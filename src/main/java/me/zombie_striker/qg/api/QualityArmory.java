@@ -17,6 +17,7 @@ import me.zombie_striker.qg.config.GunYML;
 import me.zombie_striker.qg.config.GunYMLCreator;
 import me.zombie_striker.qg.config.GunYMLLoader;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.parts.GunLoadout;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
 import me.zombie_striker.qg.handlers.HotbarMessager;
@@ -244,7 +245,8 @@ public class QualityArmory {
 	public static CustomBaseObject getCustomItem(ItemStack is) {
 		if (is == null)
 			return null;
-		return getCustomItem(MaterialStorage.getMS(is));
+		CustomBaseObject item = getCustomItem(MaterialStorage.getMS(is));
+		return item instanceof Gun ? ((Gun) item).assemble(GunLoadout.read(is)) : item;
 	}
 
 	@SuppressWarnings("deprecation")
@@ -292,8 +294,13 @@ public class QualityArmory {
 		return QAMain.getItemRegistry().getMisc().get(MaterialStorage.getMS(is));
 	}
 
+	/**
+	 * @return The gun of the item with its attachments and other parts, or null if it isn't a gun. Use
+	 * {@link Gun#getBaseType()} to compare gun types.
+	 */
 	public static Gun getGun(ItemStack is) {
-		return QAMain.getItemRegistry().getGuns().get(MaterialStorage.getMS(is));
+		Gun gun = QAMain.getItemRegistry().getGuns().get(MaterialStorage.getMS(is));
+		return gun == null ? null : gun.assemble(GunLoadout.read(is));
 	}
 
 	@Nullable

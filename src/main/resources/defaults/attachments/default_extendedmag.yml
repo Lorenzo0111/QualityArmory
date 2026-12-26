@@ -1,0 +1,23 @@
+version: 1
+name: extendedmag
+display-name: "&fExtended Magazine"
+lore:
+  - "&7A few more rounds when they matter"
+material: CROSSBOW
+id: 99
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: magazine
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  magazine: "+40%"
+  reload-time: "+10%"
+
+price: 800
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,6
+  - REDSTONE,0,2

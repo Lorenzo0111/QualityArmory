@@ -1,0 +1,26 @@
+version: 1
+name: bipod
+display-name: "&fBipod"
+lore:
+  - "&7Rock solid, but clumsy from the hip"
+material: CROSSBOW
+id: 98
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: underbarrel
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+fits:
+  weapon-types: [RIFLE, SNIPER, BIG_GUN]
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  sway: "-35%"
+  recoil: "-40%"
+  hip-sway: "+30%"
+
+price: 900
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,8
+  - STICK,0,2

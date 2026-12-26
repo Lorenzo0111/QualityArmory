@@ -1,0 +1,26 @@
+version: 1
+name: drummag
+display-name: "&fDrum Magazine"
+lore:
+  - "&7Twice the bullets, twice the weight"
+material: CROSSBOW
+id: 100
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: magazine
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: stats
+fits:
+  weapon-types: [RIFLE, SMG, SHOTGUN, BIG_GUN]
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  magazine: "x2"
+  reload-time: "+45%"
+  sway: "+10%"
+
+price: 2000
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,14
+  - REDSTONE,0,4

@@ -1,0 +1,24 @@
+version: 1
+name: suppressor
+display-name: "&fSuppressor"
+lore:
+  - "&7Quiet, without smoke or flash"
+material: CROSSBOW
+id: 93
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: barrel
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: suppressor
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  volume: "-75%"
+  damage: "-10%"
+  range: "-10%"
+
+price: 1200
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,8
+  - WHITE_WOOL,0,4

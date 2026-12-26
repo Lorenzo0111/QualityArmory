@@ -1,0 +1,27 @@
+version: 1
+name: acog
+display-name: "&fACOG 4x Scope"
+lore:
+  - "&7For fights across the street"
+material: CROSSBOW
+id: 90
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: sight
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: scope
+fits:
+  weapon-types: [RIFLE, SMG, SNIPER, BIG_GUN, SHOTGUN, LAZER]
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  zoom: "=4"
+  sway: "-30%"
+  hip-sway: "+15%"
+
+price: 1200
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,8
+  - REDSTONE,0,4
+  - GLASS,0,4

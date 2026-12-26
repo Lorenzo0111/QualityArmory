@@ -1,0 +1,27 @@
+version: 1
+name: redlaser
+display-name: "&cRed Laser"
+lore:
+  - "&7Points exactly where it hurts"
+material: CROSSBOW
+id: 102
+
+# Where it is mounted: sight, barrel, underbarrel, magazine or laser
+slot: laser
+# What it does besides changing stats: stats, scope, suppressor or laser
+type: laser
+
+# Written as "+10", "-20%", "x1.5" or "=4"
+modifiers:
+  hip-sway: "-35%"
+
+options:
+  color: "#ff2020"
+  range: 40.0
+
+price: 800
+allow-in-shop: true
+crafting-requirements:
+  - IRON_INGOT,0,4
+  - REDSTONE,0,8
+  - GLASS_PANE,0,1

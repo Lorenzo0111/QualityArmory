@@ -1,0 +1,16 @@
+attachments/default_reddot.yml
+attachments/default_holographic.yml
+attachments/default_acog.yml
+attachments/default_sniperscope.yml
+attachments/default_nightscope.yml
+attachments/default_suppressor.yml
+attachments/default_compensator.yml
+attachments/default_heavybarrel.yml
+attachments/default_verticalgrip.yml
+attachments/default_angledgrip.yml
+attachments/default_bipod.yml
+attachments/default_extendedmag.yml
+attachments/default_drummag.yml
+attachments/default_fastmag.yml
+attachments/default_redlaser.yml
+attachments/default_greenlaser.yml
