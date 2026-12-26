@@ -16,6 +16,9 @@
   - Added skins: items that change the look, name, bullet trail and kill effect of any gun. The look needs 1.21.4+ and the new resourcepack
   - Added kill counters, and names for guns with renamed name tags
   - Added rarity tiers for attachments and skins (rarity in their files)
+  - Added /qa editor: creates and changes guns, ammo and armor in a menu, with a live preview, undo, a test gun and a test range (qualityarmory.editor)
+  - The shop and crafting menus have tabs, and categories for attachments and skins. Delete menu.yml to get them on existing servers
+  - Fixed files edited by the server owner going back to the default values after an update added new settings to them
   - Dead mobs no longer stop bullets while they fall
   - Fixed attachments that replace a gun losing the range, reload time, sounds and other values of their base gun
   - Fixed errors when shooting guns with muzzle smoke on 1.21.9+

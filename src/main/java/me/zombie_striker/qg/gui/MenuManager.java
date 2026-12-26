@@ -4,6 +4,7 @@ import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.armor.ArmorObject;
+import me.zombie_striker.qg.attachments.Attachment;
 import me.zombie_striker.qg.gui.menus.CraftingCategoryMenu;
 import me.zombie_striker.qg.gui.menus.ShopCategoryMenu;
 import me.zombie_striker.qg.guns.Gun;
@@ -112,8 +113,12 @@ public class MenuManager {
                     return item instanceof Ammo;
                 case "ARMOR":
                     return item instanceof ArmorObject;
+                case "ATTACHMENT":
+                    return item instanceof Attachment && !((Attachment) item).getSlot().isCosmetic();
+                case "SKIN":
+                    return item instanceof Attachment && ((Attachment) item).getSlot().isCosmetic();
                 case "MISC":
-                    return !(item instanceof Gun || item instanceof Ammo || item instanceof ArmorObject);
+                    return !(item instanceof Gun || item instanceof Ammo || item instanceof ArmorObject || item instanceof Attachment);
                 case "ALL":
                 default:
                     return true;

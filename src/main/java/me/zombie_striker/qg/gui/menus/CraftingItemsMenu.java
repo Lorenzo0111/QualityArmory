@@ -5,6 +5,7 @@ import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.qg.gui.ItemCategory;
 import me.zombie_striker.qg.gui.MenuManager;
 import me.zombie_striker.qg.gui.items.BackItem;
+import me.zombie_striker.qg.gui.items.CategorySelectionItem;
 import me.zombie_striker.qg.gui.items.CraftingItem;
 import me.zombie_striker.qg.gui.items.NavigationItem;
 import org.bukkit.entity.Player;
@@ -32,6 +33,7 @@ public class CraftingItemsMenu extends BaseMenu {
         }
 
         gui.addElement(group);
+        gui.addElement(CategorySelectionItem.createTabs(plugin, menuManager, category, false));
 
         NavigationItem prevItem = new NavigationItem(menuManager, false);
         gui.addElement(prevItem.createElement());

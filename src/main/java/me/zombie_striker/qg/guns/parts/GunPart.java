@@ -27,6 +27,13 @@ public interface GunPart {
     }
 
     /**
+     * Replaces the gun type before anything else is changed.
+     */
+    default Gun replaceType(Gun type) {
+        return type;
+    }
+
+    /**
      * Changes anything of the gun that is not a stat. Runs after the modifiers of every part.
      *
      * @param gun the copy of the gun type for the items with this part.
