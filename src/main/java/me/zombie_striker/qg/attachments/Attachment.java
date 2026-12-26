@@ -6,6 +6,7 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.parts.GunPart;
 import me.zombie_striker.qg.guns.parts.StatModifier;
+import me.zombie_striker.qg.items.Rarity;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -25,6 +26,7 @@ public abstract class Attachment extends CustomBaseObject implements GunPart {
     private final Collection<StatModifier> modifiers;
     private final AttachmentFilter filter;
     private final String model;
+    private final Rarity rarity;
 
     protected Attachment(AttachmentSettings settings) {
         super(settings.getName(), settings.getStorage(), settings.getDisplayName(), settings.getLore(), false);
@@ -32,6 +34,9 @@ public abstract class Attachment extends CustomBaseObject implements GunPart {
         this.modifiers = settings.getModifiers();
         this.filter = settings.getFilter();
         this.model = settings.getModel();
+        this.rarity = settings.getRarity();
+        if (rarity != null)
+            setDisplayname(rarity.getColor() + ChatColor.stripColor(getDisplayName()));
     }
 
     /**
@@ -40,6 +45,8 @@ public abstract class Attachment extends CustomBaseObject implements GunPart {
     @Override
     public List<String> getCustomLore() {
         List<String> lore = super.getCustomLore();
+        if (rarity != null)
+            lore.add(QAMain.getMessages().rarities.lore + rarity.getDisplayName());
         lore.add(QAMain.getMessages().attachments.slot + slot.getDisplayName());
         for (StatModifier modifier : modifiers)
             lore.add(" " + modifier.describe());
@@ -74,6 +81,13 @@ public abstract class Attachment extends CustomBaseObject implements GunPart {
     @Override
     public void describe(Gun gun, List<String> lore) {
         lore.add(ChatColor.DARK_GRAY + "\u25b8 " + ChatColor.GRAY + slot.getDisplayName() + ": " + getDisplayName());
+    }
+
+    /**
+     * @return How special the attachment is, or null if it has no rarity.
+     */
+    public final Rarity getRarity() {
+        return rarity;
     }
 
     public final AttachmentSlot getSlot() {

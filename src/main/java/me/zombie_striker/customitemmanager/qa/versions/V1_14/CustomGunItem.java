@@ -1,6 +1,7 @@
 package me.zombie_striker.customitemmanager.qa.versions.V1_14;
 
 import me.zombie_striker.qg.items.ItemState;
+import me.zombie_striker.qg.items.Rarity;
 import me.zombie_striker.qg.utils.ErrorReporter;
 import me.zombie_striker.qg.utils.Compat;
 import com.cryptomorin.xseries.XAttribute;
@@ -771,6 +772,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 
 		initGunAttachments(dataFolder);
 		initBodyArmor(dataFolder);
+		initCosmetics(dataFolder);
 	}
 
 	/**
@@ -930,6 +932,69 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						Arrays.asList("&7Replaces the plates of the armor you wear", "&8[RMB] to use"),
 						m(104), "ARMOR_PLATE", 400, Collections.singletonList(getIngString(Material.IRON_INGOT, 0, 8)))
 				.set(false, "max", 120).setMaxItemStack(4).done();
+	}
+
+	/**
+	 * Skins and the kill counter. The trail is the color of the bullets and the kill effect the one of the burst when
+	 * an enemy dies.
+	 */
+	private void initCosmetics(File dataFolder) {
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "gold", "Gold", "&7&oSubtlety is overrated", m(105), Rarity.LEGENDARY, 12000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.GOLD_INGOT, 0, 32)))
+				.setOption("trail", "#ffd700").setOption("kill-effect", "#ffd700").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "carbon", "Carbon", "&7&oLighter in your head only", m(106), Rarity.RARE, 4000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.COAL, 0, 32)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "crimson", "Crimson", "&7&oThe color it would end up with anyway", m(107), Rarity.EPIC, 7000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.REDSTONE, 0, 32)))
+				.setOption("trail", "#e0203a").setOption("kill-effect", "#e0203a").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "arctic", "Arctic", "&7&oFor snow, and for fridges", m(108), Rarity.UNCOMMON, 2000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.SNOW_BLOCK, 0, 8)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "woodland", "Woodland", "&7&oWhere did I leave my gun?", m(109), Rarity.COMMON, 1000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.OAK_LEAVES, 0, 16)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "desert", "Desert", "&7&oSand included", m(110), Rarity.COMMON, 1000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.SAND, 0, 16)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "toxic", "Toxic", "&7&oDo not lick", m(111), Rarity.EPIC, 7000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.SLIME_BALL, 0, 16)))
+				.setOption("trail", "#7dff2a").setOption("kill-effect", "#7dff2a").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "royal", "Royal Blue", "&7&oBy appointment to nobody", m(112), Rarity.RARE, 4000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.LAPIS_LAZULI, 0, 32)))
+				.setOption("trail", "#3f6bff").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "neon", "Neon Nights", "&7&oVisible from three servers away", m(113), Rarity.MYTHIC, 20000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.DIAMOND, 0, 4)))
+				.setOption("trail", "#ff2fd0").setOption("kill-effect", "#23e5ff").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "blossom", "Blossom", "&7&oIt kills with kindness", m(114), Rarity.RARE, 4000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.PINK_DYE, 0, 16)))
+				.setOption("trail", "#ff9ecb").setOption("kill-effect", "#ff9ecb").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "killcounter", "Kill Counter", "&7&oIt never forgets",
+						m(115), AttachmentSlot.COUNTER, "kill-counter", 6000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.REDSTONE, 0, 16),
+								getIngString(Material.CLOCK, 0, 1)))
+				.setRarity(Rarity.EPIC).setOption("players-only", false).done();
 	}
 
 	public String getIngString(Material m, int durability, int amount) {

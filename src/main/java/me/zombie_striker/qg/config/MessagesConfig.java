@@ -41,6 +41,7 @@ public class MessagesConfig extends BaseConfiguration {
     public Attachments attachments = new Attachments();
     public FireModes fireModes = new FireModes();
     public Armor armor = new Armor();
+    public Rarities rarities = new Rarities();
 
     private boolean dirty = false;
 
@@ -330,6 +331,25 @@ public class MessagesConfig extends BaseConfiguration {
     }
 
     @Section
+    @Comment("Names start with the color used for the items")
+    public static class Rarities {
+        @Config
+        public String lore = "&7Rarity: ";
+        @Config
+        public String common = "&fCommon";
+        @Config
+        public String uncommon = "&aUncommon";
+        @Config
+        public String rare = "&9Rare";
+        @Config
+        public String epic = "&5Epic";
+        @Config
+        public String legendary = "&6Legendary";
+        @Config
+        public String mythic = "&dMythic";
+    }
+
+    @Section
     public static class Armor {
         @Config
         public String armorClass = "&7Armor class: &f";
@@ -385,6 +405,24 @@ public class MessagesConfig extends BaseConfiguration {
         public String slotMagazine = "Magazine";
         @Config
         public String slotLaser = "Laser";
+        @Config
+        public String slotSkin = "Skin";
+        @Config
+        public String slotCounter = "Kill counter";
+        @Comment("Placeholders: %kills%")
+        @Config
+        public String kills = "&6\u2620 &7Kills: &f%kills%";
+        @Comment("Placeholders: %name%")
+        @Config
+        public String named = "&a\u2714 &7Your gun is now called &f%name%";
+        @Config
+        public String nameRemoved = "&7The gun has its own name again.";
+        @Config
+        public String nameTag = "&7Name tag: &8none";
+        @Config
+        public String nameTagLore = "&8Rename a name tag in an anvil, then click your gun with it";
+        @Config
+        public String clickToName = "&eClick to use your name tag";
         @Config
         public String slot = "&7Slot: &f";
         @Config

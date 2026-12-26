@@ -6,6 +6,7 @@ import me.zombie_striker.qg.api.QualityArmoryAPI;
 import me.zombie_striker.qg.attachments.AttachmentTypes;
 import me.zombie_striker.qg.commands.CommandRegistry;
 import me.zombie_striker.qg.commands.Commands;
+import me.zombie_striker.qg.cosmetics.NameTag;
 import me.zombie_striker.qg.guns.chargers.*;
 import me.zombie_striker.qg.guns.handling.FireMode;
 import me.zombie_striker.qg.guns.projectiles.*;
@@ -76,6 +77,7 @@ public class PluginLoader {
         MiscItemManager.registerDefaults();
         AttachmentTypes.registerDefaults();
         FireMode.registerResolver();
+        NameTag.registerResolver();
     }
 
     public void setupHooks() {

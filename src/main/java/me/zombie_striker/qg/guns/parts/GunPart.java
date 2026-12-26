@@ -1,7 +1,9 @@
 package me.zombie_striker.qg.guns.parts;
 
 import me.zombie_striker.qg.guns.Gun;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -33,9 +35,30 @@ public interface GunPart {
     }
 
     /**
+     * @return When {@link #apply} and {@link #describe} run compared to the other parts: lower ones go first.
+     */
+    default int getOrder() {
+        return 0;
+    }
+
+    /**
      * Adds the lines shown in the lore of the gun.
      */
     default void describe(Gun gun, List<String> lore) {
+    }
+
+    /**
+     * Adds lines that depend on more than the loadout of the item, such as counters.
+     */
+    default void describeItem(ItemStack item, List<String> lore) {
+    }
+
+    /**
+     * Called when a bullet of the gun kills something.
+     *
+     * @param gun the gun when it was shot. The player may be holding another item now.
+     */
+    default void onKill(Player player, Gun gun, Entity killed) {
     }
 
     /**

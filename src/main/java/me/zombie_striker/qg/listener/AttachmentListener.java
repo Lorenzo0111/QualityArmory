@@ -4,6 +4,7 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.attachments.Attachment;
 import me.zombie_striker.qg.attachments.AttachmentManager;
+import me.zombie_striker.qg.cosmetics.NameTag;
 import me.zombie_striker.qg.gui.menus.GunsmithMenu;
 import me.zombie_striker.qg.utils.FoliaRunnable;
 import org.bukkit.GameMode;
@@ -49,8 +50,20 @@ public class AttachmentListener implements Listener {
             return;
         }
 
+        if (e.getClick() != ClickType.LEFT && e.getClick() != ClickType.RIGHT) return;
+        String name = QAMain.getConfiguration().attachments.nameTags ? NameTag.read(cursor) : null;
+        if (name != null) {
+            e.setCancelled(true);
+            if (!AttachmentManager.canCustomize(player, item)) return;
+            ItemStack named = item.clone();
+            NameTag.set(player, named, name);
+            e.setCurrentItem(named);
+            player.setItemOnCursor(withoutOne(cursor.clone()));
+            return;
+        }
+
         Attachment attachment = QAMain.getConfiguration().attachments.attachByClicking ? AttachmentManager.getAttachment(cursor) : null;
-        if (attachment == null || e.getClick() != ClickType.LEFT && e.getClick() != ClickType.RIGHT) return;
+        if (attachment == null) return;
         e.setCancelled(true);
         if (AttachmentManager.canCustomize(player, item))
             attach(e, player, item.clone(), cursor.clone(), attachment);
@@ -99,12 +112,17 @@ public class AttachmentListener implements Listener {
 
         ItemStack returned = previous == null ? null : previous.getItemStack();
         if (cursor.getAmount() > 1) {
-            cursor.setAmount(cursor.getAmount() - 1);
-            player.setItemOnCursor(cursor);
+            player.setItemOnCursor(withoutOne(cursor));
             if (returned != null) QualityArmory.giveOrDrop(player, returned);
         } else {
             player.setItemOnCursor(returned);
         }
+    }
+
+    private static ItemStack withoutOne(ItemStack item) {
+        if (item.getAmount() <= 1) return null;
+        item.setAmount(item.getAmount() - 1);
+        return item;
     }
 
     private static void openMenu(Player player, int slot) {

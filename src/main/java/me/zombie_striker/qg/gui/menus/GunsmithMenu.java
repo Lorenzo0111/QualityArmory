@@ -9,6 +9,7 @@ import me.zombie_striker.qg.attachments.Attachment;
 import me.zombie_striker.qg.attachments.AttachmentManager;
 import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.config.MessagesConfig;
+import me.zombie_striker.qg.cosmetics.NameTag;
 import me.zombie_striker.qg.gui.items.Icon;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.handling.FireMode;
@@ -39,12 +40,13 @@ public final class GunsmithMenu {
     private static final String[] LAYOUT = {
             "#########",
             "#a#b#c#i#",
-            "###G#####",
-            "#d#e#f#m#",
+            "#d#G#e#m#",
+            "#s#k#n###",
             "#########",
             "ooooooooo"
     };
-    private static final String SLOT_KEYS = "abcdef";
+    private static final String SLOT_KEYS = "abcde";
+    private static final String COSMETIC_KEYS = "sk";
     private static final char OWNED_KEY = 'o';
     private static final int OWNED_ROW = 45;
     private static final int OWNED_SHOWN = 9;
@@ -122,30 +124,71 @@ public final class GunsmithMenu {
         }
         Gun gun = QualityArmory.getGun(item);
 
-        gui.addElement(button('#', Icon.of(XMaterial.GRAY_STAINED_GLASS_PANE).name("&r").build(), null));
+        gui.addElement(background('#'));
         gui.addElement(button('G', item.clone(), null));
         gui.addElement(button('i', statsIcon(gun), null));
 
         gui.addElement(fireModeButton(gun));
 
         Map<Integer, Attachment> owned = findOwned();
-        int index = 0;
-        for (AttachmentSlot slot : AttachmentSlot.values()) {
-            if (index >= SLOT_KEYS.length()) break;
-            if (gun.getAttachmentSlots().contains(slot))
-                gui.addElement(slotButton(SLOT_KEYS.charAt(index++), gun, slot, owned));
-        }
-        // Unused places look like the background
-        while (index < SLOT_KEYS.length())
-            gui.addElement(button(SLOT_KEYS.charAt(index++), Icon.of(XMaterial.GRAY_STAINED_GLASS_PANE).name("&r").build(), null));
+        addSlots(SLOT_KEYS, gun, owned, false);
+        addSlots(COSMETIC_KEYS, gun, owned, true);
+        gui.addElement(nameButton(gun));
 
         fillOwned(owned);
+    }
+
+    private void addSlots(String keys, Gun gun, Map<Integer, Attachment> owned, boolean cosmetic) {
+        int index = 0;
+        for (AttachmentSlot slot : AttachmentSlot.values()) {
+            if (index >= keys.length()) break;
+            if (slot.isCosmetic() == cosmetic && gun.getAttachmentSlots().contains(slot))
+                gui.addElement(slotButton(keys.charAt(index++), gun, slot, owned));
+        }
+        while (index < keys.length())
+            gui.addElement(background(keys.charAt(index++)));
+    }
+
+    private StaticGuiElement nameButton(Gun gun) {
+        if (!QAMain.getConfiguration().attachments.nameTags) return background('n');
+        String name = NameTag.get(gun);
+        if (name != null)
+            return button('n', Icon.of(XMaterial.NAME_TAG).name("&f" + name).lore("", messages().clickToDetach).build(), () -> rename(-1));
+
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            int from = i;
+            if (NameTag.read(contents[i]) != null)
+                return button('n', Icon.of(XMaterial.NAME_TAG).name("&f" + NameTag.read(contents[i])).lore("", messages().clickToName).build(),
+                        () -> rename(from));
+        }
+        return button('n', Icon.of(XMaterial.NAME_TAG).name(messages().nameTag).lore(messages().nameTagLore).build(), null);
+    }
+
+    /**
+     * @param from the inventory slot of the name tag, or -1 to remove the name.
+     */
+    private void rename(int from) {
+        ItemStack item = getItem();
+        ItemStack tag = from < 0 ? null : player.getInventory().getItem(from);
+        String name = NameTag.read(tag);
+        if (item != null && (from < 0 || name != null)) {
+            ItemStack changed = item.clone();
+            NameTag.set(player, changed, name);
+            player.getInventory().setItem(inventorySlot, changed);
+            if (tag != null) takeOne(tag, from);
+        }
+        refresh();
+    }
+
+    private static StaticGuiElement background(char key) {
+        return button(key, Icon.of(XMaterial.GRAY_STAINED_GLASS_PANE).name("&r").build(), null);
     }
 
     private StaticGuiElement fireModeButton(Gun gun) {
         List<FireMode> modes = gun.getFireModes();
         if (!QAMain.getConfiguration().weapons.fireModes.enabled || modes.size() < 2)
-            return button('m', Icon.of(XMaterial.GRAY_STAINED_GLASS_PANE).name("&r").build(), null);
+            return background('m');
         Icon icon = Icon.of(XMaterial.LEVER).name("&7" + QAMain.getMessages().fireModes.lore + ": " + gun.getFireMode().getDisplayName());
         for (FireMode mode : modes)
             icon.lore((mode == gun.getFireMode() ? "&f\u25b8 " : "&8  ") + mode.getDisplayName());

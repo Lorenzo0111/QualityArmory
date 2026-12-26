@@ -19,6 +19,7 @@ public final class ItemState {
     private static final String BAG_TYPE = "qa_bag_type";
     private static final String VARIANT = "qa_variant";
     private static final String PLATES = "qa_plates";
+    private static final String KILLS = "qa_kills";
 
     private ItemState() {
     }
@@ -107,6 +108,19 @@ public final class ItemState {
     public static void setPlates(ItemStack item, int plates) {
         if (!hasMeta(item)) return;
         NBTHook.setInt(item, PLATES, plates);
+    }
+
+    /**
+     * @return The kills counted on a gun.
+     */
+    public static int getKills(ItemStack item) {
+        Integer kills = hasMeta(item) ? NBTHook.getIntOrNull(item, KILLS) : null;
+        return kills == null ? 0 : kills;
+    }
+
+    public static void setKills(ItemStack item, int kills) {
+        if (!hasMeta(item)) return;
+        NBTHook.setInt(item, KILLS, kills);
     }
 
     private static boolean hasMeta(ItemStack item) {
