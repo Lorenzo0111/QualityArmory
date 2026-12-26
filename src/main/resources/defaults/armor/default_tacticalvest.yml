@@ -1,0 +1,27 @@
+version: 1
+name: tacticalvest
+display-name: "&6Tactical Vest"
+lore:
+  - "&7Ceramic plates and pockets for magazines"
+material: LEATHER_CHESTPLATE
+id: 2
+
+# head, chest, legs or feet
+slot: chest
+# From 1 to 6. Every class stops 15% of the bullet damage, minus the armor-piercing of the ammo
+armor-class: 4
+# Damage the plates absorb before they break. 0 to never break
+plates: 120
+# Vanilla armor points, against anything that isn't a bullet
+protection: 4
+# Change in movement speed while worn
+speed: -0.04
+color: "#5b5f3e"
+# Shown on players by the resourcepack on 1.21.2+
+model: qualityarmory:tacticalvest
+
+price: 3500
+allow-in-shop: true
+crafting-requirements:
+  - LEATHER,0,8
+  - IRON_INGOT,0,16

@@ -2,7 +2,9 @@ package me.zombie_striker.qg.guns.utils;
 
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
+import me.zombie_striker.qg.armor.ArmorProtection;
 import me.zombie_striker.qg.armor.BulletProtectionUtil;
+import me.zombie_striker.qg.armor.HitZone;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.GunDamageHandler;
 import me.zombie_striker.qg.handlers.ParticleHandlers;
@@ -102,14 +104,20 @@ public class EntityGunUtil {
 		Entity hitTarget = hit.entity;
 		Location bulletHitLoc = hit.location;
 		boolean headshot = hit.isHeadshot();
-		boolean bulletProtection = false;
+		double damage = g.getDamage();
+		ArmorProtection armor = null;
 		if (hitTarget instanceof Player) {
-			bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);
+			HitZone zone = HitZone.of((Player) hitTarget, bulletHitLoc, headshot);
+			armor = ArmorProtection.find((Player) hitTarget, zone, bulletHitLoc, normalizedDirection, g.getAmmoType());
+			damage *= zone.getDamageMultiplier();
 			if (headshot && BulletProtectionUtil.negatesHeadshot((Player) hitTarget))
 				headshot = false;
 		}
 
-		double damage = g.getDamage() * (bulletProtection ? 0.1 : 1) * (headshot ? g.getHeadshotMultiplier() : 1);
+		if (headshot)
+			damage *= g.getHeadshotMultiplier();
+		if (armor != null)
+			damage = armor.absorb(damage);
 		if (hitTarget instanceof LivingEntity)
 			((LivingEntity) hitTarget).setNoDamageTicks(0);
 		GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true);

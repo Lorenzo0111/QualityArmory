@@ -24,6 +24,7 @@ public class Ammo extends CustomBaseObject {
 
 
 	private double piercingDamage = 1;
+	private int armorPiercing = 0;
 	private UnaryOperator<Ballistics> ballistics = UnaryOperator.identity();
 
 	public static final String NO_SKIN_STRING = "Dont Use Skin";
@@ -96,6 +97,17 @@ public class Ammo extends CustomBaseObject {
 	 */
 	public void setBallistics(UnaryOperator<Ballistics> ballistics) {
 		this.ballistics = ballistics;
+	}
+
+	/**
+	 * @return How many armor classes this ammo ignores.
+	 */
+	public int getArmorPiercing() {
+		return armorPiercing;
+	}
+
+	public void setArmorPiercing(int armorPiercing) {
+		this.armorPiercing = armorPiercing;
 	}
 
 	public double getPiercingDamage() {

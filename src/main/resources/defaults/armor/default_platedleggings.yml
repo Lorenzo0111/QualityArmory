@@ -1,0 +1,28 @@
+version: 1
+name: platedleggings
+display-name: "&6Plated Leggings"
+lore:
+  - "&7For walking into trouble"
+material: LEATHER_LEGGINGS
+id: 2
+
+# head, chest, legs or feet
+slot: legs
+# From 1 to 6. Every class stops 15% of the bullet damage, minus the armor-piercing of the ammo
+armor-class: 4
+# Damage the plates absorb before they break. 0 to never break
+plates: 110
+covers: [LEGS, FEET]
+# Vanilla armor points, against anything that isn't a bullet
+protection: 4
+# Change in movement speed while worn
+speed: -0.05
+color: "#2e3033"
+# Shown on players by the resourcepack on 1.21.2+
+model: qualityarmory:platedleggings
+
+price: 3000
+allow-in-shop: true
+crafting-requirements:
+  - LEATHER,0,6
+  - IRON_INGOT,0,14

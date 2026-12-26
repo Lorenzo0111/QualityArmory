@@ -2,6 +2,7 @@ package me.zombie_striker.qg.miscitems;
 
 import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.customitemmanager.MaterialStorage;
+import me.zombie_striker.qg.armor.ArmorPlateItem;
 import me.zombie_striker.qg.config.items.MiscDefinition;
 import me.zombie_striker.qg.guns.utils.WeaponType;
 import me.zombie_striker.qg.registration.Registration;
@@ -31,6 +32,7 @@ public final class MiscItemManager {
         REGISTRY.registerAll(
                 type(WeaponType.MEDKIT, (def, ms, name, lore, ingredients, price) -> new MedKit(ms, def.name, name, ingredients, price)),
                 type(WeaponType.AMMO_BAG, (def, ms, name, lore, ingredients, price) -> new AmmoBag(ms, def.name, name, ingredients, def.max, price)),
+                new Registration<>("ARMOR_PLATE", (def, ms, name, lore, ingredients, price) -> new ArmorPlateItem(def.name, ms, name, lore, price, def.max)),
                 type(WeaponType.MELEE, MiscItemManager::createMelee),
                 throwable(WeaponType.GRENADES, Grenade::new),
                 throwable(WeaponType.SMOKE_GRENADES, SmokeGrenades::new),

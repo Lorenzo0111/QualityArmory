@@ -1,0 +1,25 @@
+version: 1
+name: combatpants
+display-name: "&6Combat Pants"
+lore:
+  - "&7Reinforced knees"
+material: LEATHER_LEGGINGS
+id: 1
+
+# head, chest, legs or feet
+slot: legs
+# From 1 to 6. Every class stops 15% of the bullet damage, minus the armor-piercing of the ammo
+armor-class: 2
+# Damage the plates absorb before they break. 0 to never break
+plates: 60
+# Vanilla armor points, against anything that isn't a bullet
+protection: 2
+color: "#5b5f3e"
+# Shown on players by the resourcepack on 1.21.2+
+model: qualityarmory:combatpants
+
+price: 1000
+allow-in-shop: true
+crafting-requirements:
+  - LEATHER,0,5
+  - IRON_INGOT,0,4

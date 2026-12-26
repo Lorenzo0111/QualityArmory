@@ -147,6 +147,13 @@ fire-modes:
   clearing-jam: '&7正在排除...'
   jam-cleared: '&a就绪'
   overheated: '&c&l过热'
+armor:
+  armor-class: '&7防护等级: &f'
+  plates: '&7插板: '
+  equip: '&8[RMB] 穿戴'
+  plates-broken: '&c你的防弹插板碎了！'
+  plates-replaced: '&a✔ &7已为 &f%armor% &7更换插板'
+  nothing-to-repair: '&7你的防弹插板完好无损。'
 materials:
   IRON_INGOT: 铁锭
   GUNPOWDER: 火药

@@ -1,0 +1,16 @@
+version: 1
+name: armorplate
+display-name: "&fArmor Plate"
+lore:
+  - "&7Replaces the plates of the armor you wear"
+  - "&8[RMB] to use"
+material: CROSSBOW
+id: 104
+misc-type: ARMOR_PLATE
+# How much damage it can absorb
+max: 120
+price: 400
+allow-in-shop: true
+max-item-stack: 4
+crafting-requirements:
+  - IRON_INGOT,0,8

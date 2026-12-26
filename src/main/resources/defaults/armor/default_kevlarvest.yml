@@ -1,0 +1,25 @@
+version: 1
+name: kevlarvest
+display-name: "&6Kevlar Vest"
+lore:
+  - "&7Light, and stops pistol rounds"
+material: LEATHER_CHESTPLATE
+id: 1
+
+# head, chest, legs or feet
+slot: chest
+# From 1 to 6. Every class stops 15% of the bullet damage, minus the armor-piercing of the ammo
+armor-class: 2
+# Damage the plates absorb before they break. 0 to never break
+plates: 80
+# Vanilla armor points, against anything that isn't a bullet
+protection: 2
+color: "#4a4f57"
+# Shown on players by the resourcepack on 1.21.2+
+model: qualityarmory:kevlarvest
+
+price: 1500
+allow-in-shop: true
+crafting-requirements:
+  - LEATHER,0,6
+  - IRON_INGOT,0,6

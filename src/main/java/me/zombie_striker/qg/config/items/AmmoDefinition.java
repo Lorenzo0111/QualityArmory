@@ -13,6 +13,9 @@ public class AmmoDefinition extends ItemDefinition {
     public String skullOwnerCustomUrl;
     @Config
     public double piercingSeverity = 0;
+    /** How many armor classes the ammo ignores. */
+    @Config
+    public int armorPiercing = 0;
 
     /** How the bullets of the guns that use this ammo fly. */
     public BallisticsDefinition ballistics = new BallisticsDefinition();

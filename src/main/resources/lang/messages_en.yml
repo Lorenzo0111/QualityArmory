@@ -147,6 +147,13 @@ fire-modes:
   clearing-jam: '&7Clearing...'
   jam-cleared: '&aReady'
   overheated: '&c&lOVERHEATED'
+armor:
+  armor-class: '&7Armor class: &f'
+  plates: '&7Plates: '
+  equip: '&8[RMB] to wear'
+  plates-broken: '&cYour armor plates broke!'
+  plates-replaced: '&a✔ &7New plates in &f%armor%'
+  nothing-to-repair: '&7Your armor plates are fine.'
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE

@@ -121,6 +121,8 @@ public class CustomGunItem extends AbstractCustomGunItem {
 			if (ms.getData() >= 0)
 				im.setCustomModelData(ms.getData());
 
+			if (base instanceof ArmorObject)
+				((ArmorObject) base).applyTo(im);
 			is.setItemMeta(im);
 			ItemState.setVariant(is, ms.getVariant());
 		} else {
@@ -200,17 +202,17 @@ public class CustomGunItem extends AbstractCustomGunItem {
 		GunYMLCreator.createAmmo(false, dataFolder, false, "9mm", "&f9mm", Material.PHANTOM_MEMBRANE, 1, stringsAmmo, 2, 0.7, 50,
 				10).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "556", "&f5.56 NATO", Material.PHANTOM_MEMBRANE, 2, stringsAmmo, 4, 1, 50,
-				5).done();
+				5).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "762", "&f7.62x39mm", Material.PHANTOM_MEMBRANE, 3, stringsAmmo, 5, 1.2,
-				50, 5).done();
+				50, 5).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "shell", "&fBuckshot", Material.PHANTOM_MEMBRANE, 4, stringsAmmo, 10, 0.5,
 				8, 4).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "rocket", "&fRocket", Material.PHANTOM_MEMBRANE, 5, stringsAmmoRPG, 100,
 				1000, 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "musketball", "&fMusket Ball", Material.PHANTOM_MEMBRANE, 6,
-				stringsAmmoMusket, 1, 0.7, 32, 8).done();
+				stringsAmmoMusket, 1, 0.7, 32, 8).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "50bmg", "&f.50BMG", Material.PHANTOM_MEMBRANE, 7, stringsAmmo, 10, 3, 30,
-				1).done();
+				1).set(false, "armor-piercing", 3).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "40mm", "&f40x46mm", Material.PHANTOM_MEMBRANE, 8, stringsAmmo, 30, 10,
 				10, 1).done();
 		GunYMLCreator
@@ -233,7 +235,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				stringsMini, 3000, 100, 1).done();
 
 		GunYMLCreator.createAmmo(true, dataFolder, false, "fusion_cell",
-				"Fusion Cell", Material.PHANTOM_MEMBRANE, 10, strings10mm, 60, 0.2, 30).done();
+				"Fusion Cell", Material.PHANTOM_MEMBRANE, 10, strings10mm, 60, 0.2, 30).set(false, "armor-piercing", 4).done();
 
 
 		GunYMLCreator.createNewDefaultGun(dataFolder, "p30", "P30", 1, stringsPistol, WeaponType.PISTOL,

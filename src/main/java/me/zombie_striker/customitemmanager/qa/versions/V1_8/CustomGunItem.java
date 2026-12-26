@@ -78,6 +78,8 @@ public class CustomGunItem extends AbstractCustomGunItem {
 			if (ms.getVariant() != 0) {
 				OLD_ItemFact.addVariantData(im, im.getLore(), ms.getVariant());
 			}
+			if (base instanceof ArmorObject)
+				((ArmorObject) base).applyTo(im);
 			is.setItemMeta(im);
 			ItemState.setVariant(is, ms.getVariant());
 		} else {
