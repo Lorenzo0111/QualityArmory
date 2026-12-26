@@ -9,9 +9,6 @@ import me.zombie_striker.qg.guns.Gun;
 
 public class RequireAimCharger implements ChargingHandler {
 
-public RequireAimCharger() {
-	ChargingManager.add(this);
-}
 	@Override
 	public boolean isCharging(Player player) {
 		return false;
@@ -26,7 +23,6 @@ public RequireAimCharger() {
 		QualityArmory.addAmmoToInventory(player, g.getAmmoType(), 1);
 		return false;
 	}
-
 
 	@Override
 	public String getName() {

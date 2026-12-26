@@ -26,15 +26,18 @@ public class AimManager extends FoliaRunnable implements Listener {
 		return gun.getSway()*Math.pow(SWAYS.get(uuid),gun.getMovementMultiplier());
 	}
 	
-	public AimManager() {
-		this.runTaskTimer(QAMain.getInstance(), 10, 10);
+	private final QAMain plugin;
+
+	public AimManager(QAMain plugin) {
+		this.plugin = plugin;
+		this.runTaskTimer(plugin, 10, 10);
 	}
 
 	@Override
 	public void run() {
 		for (Player p : Bukkit.getOnlinePlayers()) {
 			final Player fp = p;
-			FoliaRunnable.runEntityTask(QAMain.getInstance(), fp, () -> updateSway(fp));
+			FoliaRunnable.runEntityTask(plugin, fp, () -> updateSway(fp));
 		}
 	}
 

@@ -35,6 +35,8 @@ import java.util.logging.Level;
  * Loads the item files (guns, ammo, misc, armor and attachments) into the {@link me.zombie_striker.qg.state.ItemRegistry}.
  */
 public class GunYMLLoader {
+	/** Written to every gun file before v3, so it doesn't mean that the gun has its own death message. */
+	private static final String GENERATED_DEATH_MESSAGE = "%player% was shot by %killer% using a %name%";
 	private static final String GUNS = "newGuns";
 	private static final String AMMO = "ammo";
 	private static final String MISC = "misc";
@@ -142,16 +144,14 @@ public class GunYMLLoader {
 
 			MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant);
 			ItemStack[] ingredients = Crafting.parseItemIngredients(def.craftingRequirements);
-			String name = def.name;
 			String displayname = LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString()));
 			List<String> lore = colorizedLore(def);
 			int price = def.price != null ? def.price.intValue() : 100;
-			int damage = def.damage;
-			double radius = def.radius;
 			items++;
 
-			CustomBaseObject base = createMisc(WeaponType.getByName(def.miscType), def, ms, name, displayname, lore, ingredients, price, damage, radius);
-			if (base == null) continue;
+			MiscItemFactory factory = MiscItemManager.getFactory(def.miscType);
+			if (factory == null) continue;
+			CustomBaseObject base = factory.create(def, ms, displayname, lore, ingredients, price);
 			QAMain.getItemRegistry().getMisc().put(ms, base);
 
 			base.setCustomLore(lore);
@@ -167,40 +167,6 @@ public class GunYMLLoader {
 				((SmokeGrenades) base).setUseModernParticles(def.useModernParticles);
 		}
 		logLoaded(main, items, "Misc.");
-	}
-
-	private static CustomBaseObject createMisc(WeaponType type, MiscDefinition def, MaterialStorage ms, String name, String displayname,
-											   List<String> lore, ItemStack[] ingredients, int price, int damage, double radius) {
-		if (type == null) return null;
-		switch (type) {
-			case MEDKIT:
-				return new MedKit(ms, name, displayname, ingredients, price);
-			case AMMO_BAG:
-				return new AmmoBag(ms, name, displayname, ingredients, def.max, price);
-			case MELEE:
-				MeleeItems melee = new MeleeItems(ms, name, displayname, ingredients, price, damage);
-				melee.setSoundOnEquip(def.soundEquip);
-				melee.setSoundOnEquipVolume((float) def.soundEquipVolume);
-				melee.setSoundOnHit(def.soundMeleeHit);
-				melee.setSoundOnHitVolume((float) def.soundMeleeHitVolume);
-				return melee;
-			case GRENADES:
-				return new Grenade(ingredients, price, damage, radius, name, displayname, lore, ms);
-			case SMOKE_GRENADES:
-				return new SmokeGrenades(ingredients, price, damage, radius, name, displayname, lore, ms);
-			case INCENDARY_GRENADES:
-				return new IncendaryGrenades(ingredients, price, damage, radius, name, displayname, lore, ms);
-			case PROXYMINES:
-				return new ProxyMines(ingredients, price, damage, radius, name, displayname, lore, ms);
-			case STICKYGRENADE:
-				return new StickyGrenades(ingredients, price, damage, radius, name, displayname, lore, ms);
-			case MOLOTOV:
-				return new Molotov(ingredients, price, damage, radius, name, displayname, lore, ms);
-			case FLASHBANGS:
-				return new Flashbang(ingredients, price, damage, radius, name, displayname, lore, ms);
-			default:
-				return null;
-		}
 	}
 
 	public static void loadGuns(QAMain main) {
@@ -312,6 +278,8 @@ public class GunYMLLoader {
 			g.setEnableSwayMovementModifier(def.sway.moveModifier);
 		if (def.sway.runModifier != null)
 			g.setEnableSwayRunModifier(def.sway.runModifier);
+		if (def.sway.unscopedModifier != null)
+			g.setSwayUnscopedMultiplier(def.sway.unscopedModifier);
 		if (def.destructableMaterials != null) {
 			g.getBreakableMaterials().clear();
 			g.getBreakableMaterials().addAll(getMaterials(def.destructableMaterials));
@@ -392,6 +360,8 @@ public class GunYMLLoader {
 			g.setChargingSound(def.chargingSound);
 		if (def.maxItemStack != null)
 			g.setMaxItemStack(def.maxItemStack);
+		if (def.killedByMessage != null && !def.killedByMessage.equals(GENERATED_DEATH_MESSAGE))
+			g.setDeathMessage(LocalUtils.colorize(def.killedByMessage));
 
 		GunDefinition.Particles particles = def.particles;
 		if (particles.bulletParticle != null || particles.bulletParticleR != null) {

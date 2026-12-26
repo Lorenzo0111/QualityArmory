@@ -6,6 +6,8 @@ general:
   player-not-found: ' This player does not exist.'
   player-not-online: '&c That player is not online'
   console-requires-player: ' A player is required from the console. /QA give <item> <player> [amount]'
+  player-only: ' This command can only be used by players.'
+  item-load-error: '&cError loading item'
 commands:
   hold-gun-required: '&c You need to hold a gun to do this.'
   hold-ammo-template-required: ' You need to hold an item that will be used as ammo.'
@@ -20,6 +22,9 @@ commands:
   giving-item-self: ' Adding %item% to your inventory'
   giving-item-other: ' Adding %item% to %player%''s inventory'
   resourcepack-override: ' Overriding resourcepack requirement.'
+  version: '&f This server is using version &a%version%&f of QualityArmory'
+  changelog-header: '--==Changelog==--'
+  debug-toggled: ' Console debugging set to %state%'
 help:
   header: ' Commands:'
   give: '&6/QA give <Item> [player] [amount]:&7 Gives the sender the item specified (guns, ammo, misc.)'
@@ -56,6 +61,7 @@ lore:
   dps: '&2DPS'
   crafts: Crafts
   returns: Returns
+  legacy-weapon: '&71.8 Weapon'
   controls:
     single-fire: '&8[LMB] to use Single-fire mode'
     full-auto: '&8[Sneak]+[LMB] to use Automatic-fire'
@@ -70,6 +76,7 @@ weapon:
   ammo-count: '[%total%]'
   out-of-ammo: '[Out of Ammo]'
   hotbar-format: '%name% = %amount%/%max% %state%'
+  death-message: '%player% was shot by %killer% using a %name%'
 grenade:
   pull-pin: ' Pull the pin first...'
   already-pulled: You already pulled the pin!
@@ -77,6 +84,7 @@ medkit:
   fully-healed: '&fYou are fully healed. No need for this right now!'
   fully-healed-other: '&f%player% is already fully healed. No need for this right now!'
   healing: Healing
+  healing-progress: '%percent% percent!'
   bleeding-rate: 'Blood-Loss Rate:'
 bleeding:
   start: '&cYOU ARE BLEEDING! FIND A MEDKIT TO STOP THE BLEEDING!'

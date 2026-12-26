@@ -24,6 +24,7 @@ import me.zombie_striker.qg.handlers.IronsightsHandler;
 import me.zombie_striker.qg.hooks.ViaVersionHook;
 import me.zombie_striker.qg.hooks.protection.ProtectionHandler;
 import me.zombie_striker.qg.miscitems.AmmoBag;
+import me.zombie_striker.qg.state.ItemRegistry;
 import me.zombie_striker.qg.utils.LocalUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -126,11 +127,11 @@ public class QualityArmory {
 					@Override
 					public void run() {
 						try {
-							QAMain.DEBUG("Sending resourcepack : " + (QAMain.getConfiguration().resourcepack.autoDetectVersion) + " || "
+							QAMain.DEBUG(() -> "Sending resourcepack : " + (QAMain.getConfiguration().resourcepack.autoDetectVersion) + " || "
 									+ QAMain.getConfiguration().general.versionOverride.equalsIgnoreCase("1.8") + " || " + QAMain.isVersionHigherThan(1, 9) + " || ");
 							if (QAMain.getIntegrations().hasViaVersion() && QAMain.getConfiguration().debug.enabled) {
 								try {
-									QAMain.DEBUG("Has Viaversion: " + com.viaversion.viaversion.api.Via.getAPI()
+									QAMain.DEBUG(() -> "Has Viaversion: " + com.viaversion.viaversion.api.Via.getAPI()
 											.getPlayerVersion(player) + " 1.8=" + ViaVersionHook.VIAVERSION_1_8);
 								} catch (RuntimeException | LinkageError re4) {
 									ErrorReporter.report("reading the client version from ViaVersion", re4);
@@ -216,15 +217,15 @@ public class QualityArmory {
 	}
 
 	public static CustomBaseObject getCustomItem(MaterialStorage material) {
-		if(QAMain.getItemRegistry().getGuns().containsKey(material))
-			return QAMain.getItemRegistry().getGuns().get(material);
-		if(QAMain.getItemRegistry().getAmmo().containsKey(material))
-			return QAMain.getItemRegistry().getAmmo().get(material);
-		if(QAMain.getItemRegistry().getMisc().containsKey(material))
-			return QAMain.getItemRegistry().getMisc().get(material);
-		if(QAMain.getItemRegistry().getArmor().containsKey(material))
-			return QAMain.getItemRegistry().getArmor().get(material);
-		return null;
+		ItemRegistry items = QAMain.getItemRegistry();
+		CustomBaseObject item = items.getGuns().get(material);
+		if (item == null)
+			item = items.getAmmo().get(material);
+		if (item == null)
+			item = items.getArmor().get(material);
+		if (item == null)
+			item = items.getMisc().get(material);
+		return item;
 	}
 
 	public static CustomBaseObject getCustomItem(Material material, int data, int variant) {
@@ -241,23 +242,18 @@ public class QualityArmory {
 		return getCustomItem(is);
 	}
 	public static CustomBaseObject getCustomItem(ItemStack is) {
-		if (isGun(is))
-			return getGun(is);
-		if (isAmmo(is))
-			return getAmmo(is);
-		if (isArmor(is))
-			return getArmor(is);
-		if (isMisc(is))
-			return getMisc(is);
-		return null;
+		if (is == null)
+			return null;
+		return getCustomItem(MaterialStorage.getMS(is));
 	}
 
 	@SuppressWarnings("deprecation")
 	public static boolean isCustomItem(ItemStack is, int dataOffset) {
 		if (is == null)
 			return false;
-		ItemStack itemstack = is.clone();
+		ItemStack itemstack = is;
 		if(dataOffset!=0) {
+			itemstack = is.clone();
 			ItemMeta im = CustomModelData.SUPPORTED ? itemstack.getItemMeta() : null;
 			if (im != null) {
 				int modeldata = 0;
@@ -272,45 +268,24 @@ public class QualityArmory {
 				itemstack.setDurability((short) (is.getDurability() + dataOffset));
 			}
 		}
-		if(isIronSights(itemstack))
+		if (isIronSights(itemstack))
 			return true;
-		if(isGun(itemstack))
+		MaterialStorage storage = MaterialStorage.getMS(itemstack);
+		if (getCustomItem(storage) != null)
 			return true;
-		if(isAmmo(itemstack))
-			return true;
-		if(isMisc(itemstack))
-			return true;
-		if(isArmor(itemstack))
-			return true;
-		if(QAMain.getItemRegistry().getExpansionPacks().contains(MaterialStorage.getMS(is)))
-			return true;
-		return false;
+		return QAMain.getItemRegistry().getExpansionPacks().contains(dataOffset == 0 ? storage : MaterialStorage.getMS(is));
 	}
 
-	@SuppressWarnings("deprecation")
 	public static boolean isArmor(ItemStack is) {
-		if (is == null)
-			return false;
-		return (is != null
-				&& (QAMain.getItemRegistry().getArmor().containsKey(MaterialStorage.getMS(is))
-						|| QAMain.getItemRegistry().getArmor().containsKey(MaterialStorage.getMS(is))));
+		return is != null && QAMain.getItemRegistry().getArmor().containsKey(MaterialStorage.getMS(is));
 	}
 
-	@SuppressWarnings("deprecation")
 	public static ArmorObject getArmor(ItemStack is) {
-		if (QAMain.getItemRegistry().getArmor().containsKey(MaterialStorage.getMS(is)))
-			return QAMain.getItemRegistry().getArmor().get(MaterialStorage.getMS(is));
 		return QAMain.getItemRegistry().getArmor().get(MaterialStorage.getMS(is));
 	}
 
-	@SuppressWarnings("deprecation")
 	public static boolean isMisc(ItemStack is) {
-		if (is == null)
-			return false;
-		int var = MaterialStorage.getVariant(is);
-		return (is != null
-				&& (QAMain.getItemRegistry().getMisc().containsKey(MaterialStorage.getMS(is,var))
-						|| QAMain.getItemRegistry().getMisc().containsKey(MaterialStorage.getMS(is,var))));
+		return is != null && QAMain.getItemRegistry().getMisc().containsKey(MaterialStorage.getMS(is));
 	}
 
 	public static CustomBaseObject getMisc(ItemStack is) {
@@ -326,13 +301,12 @@ public class QualityArmory {
 		ItemStack stack = entity.getInventory().getItemInHand();
 		if (stack == null || stack.getType().equals(Material.AIR)) return null;
 
-		if (isGun(stack)) return getGun(stack);
+		Gun held = getGun(stack);
+		if (held != null) return held;
 		if (isIronSights(stack)) {
 			if (Compat.OFFHAND) {
 				ItemStack offHand = entity.getInventory().getItemInOffHand();
-				if (isGun(offHand)) {
-					return getGun(offHand);
-				}
+				return getGun(offHand);
 			}
 		}
 
@@ -343,14 +317,8 @@ public class QualityArmory {
 		return (is != null && QAMain.getItemRegistry().getGuns().containsKey(MaterialStorage.getMS(is)));
 	}
 
-	@SuppressWarnings("deprecation")
 	public static Ammo getAmmo(ItemStack is) {
-		int var = MaterialStorage.getVariant(is);
-		if (QAMain.getItemRegistry().getAmmo()
-				.containsKey(MaterialStorage.getMS(is,var)))
-			return QAMain.getItemRegistry().getAmmo()
-					.get(MaterialStorage.getMS(is,var));
-		return QAMain.getItemRegistry().getAmmo().get(MaterialStorage.getMS(is,var));
+		return QAMain.getItemRegistry().getAmmo().get(MaterialStorage.getMS(is));
 	}
 
 	public static Ammo getAmmoByName(String name) {
@@ -365,7 +333,7 @@ public class QualityArmory {
 		int amount = 0;
 
 		for (ItemStack is : player.getInventory().getContents()) {
-			if (is == null || is.getType().equals(Material.AIR) || !isMisc(is)) continue;
+			if (is == null || is.getType().equals(Material.AIR)) continue;
 
 			CustomBaseObject customItem = getMisc(is);
 			if (customItem instanceof AmmoBag) {
@@ -393,25 +361,12 @@ public class QualityArmory {
 	}
 
 
-	@SuppressWarnings("deprecation")
 	public static boolean isAmmo(ItemStack is) {
-		if (is == null)
-			return false;
-		int var = MaterialStorage.getVariant(is);
-
-		MaterialStorage storage = MaterialStorage.getMS(is,var);
-
-		return QAMain.getItemRegistry().getAmmo().containsKey(storage);
+		return is != null && QAMain.getItemRegistry().getAmmo().containsKey(MaterialStorage.getMS(is));
 	}
 
 	public static boolean isAmmoBag(ItemStack is) {
-		if (is == null)
-			return false;
-		int var = MaterialStorage.getVariant(is);
-
-		MaterialStorage storage = MaterialStorage.getMS(is,var);
-
-		return QAMain.getItemRegistry().getMisc().containsKey(storage) && QAMain.getItemRegistry().getMisc().get(storage) instanceof AmmoBag;
+		return is != null && getMisc(is) instanceof AmmoBag;
 	}
 
 	@SuppressWarnings("deprecation")
@@ -630,8 +585,8 @@ public class QualityArmory {
 	public static boolean isOverLimitForPrimaryWeapons(Gun g, Player p) {
 		int count = 0;
 		for (ItemStack is : p.getInventory().getContents()) {
-			if (is != null && isGun(is)) {
-				Gun g2 = getGun(is);
+			Gun g2 = is != null ? getGun(is) : null;
+			if (g2 != null) {
 				if (g2.isPrimaryWeapon() == g.isPrimaryWeapon())
 					count++;
 			}
@@ -664,7 +619,9 @@ public class QualityArmory {
 		if(player.getGameMode()==GameMode.CREATIVE)
 			return 99999;
 		for (ItemStack is : player.getInventory().getContents()) {
-			if (isAmmo(is) && getAmmo(is).equals(a)) {
+			if (is == null) continue;
+			Ammo ammo = getAmmo(is);
+			if (ammo != null && ammo.equals(a)) {
 				amount += is.getAmount();
 			}
 		}

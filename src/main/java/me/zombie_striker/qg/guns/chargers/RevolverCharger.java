@@ -15,9 +15,7 @@ import me.zombie_striker.qg.guns.utils.WeaponSounds;
 public class RevolverCharger implements ChargingHandler {
 
 	Set<UUID> timeC = ConcurrentHashMap.newKeySet();
-public RevolverCharger() {
-	ChargingManager.add(this);
-}
+
 	@Override
 	public boolean isCharging(Player player) {
 		return timeC.contains(player.getUniqueId());
@@ -55,4 +53,8 @@ public RevolverCharger() {
 		//g.getChargingSound()
 	}
 
+	@Override
+	public void onQuit(UUID player) {
+		timeC.remove(player);
+	}
 }

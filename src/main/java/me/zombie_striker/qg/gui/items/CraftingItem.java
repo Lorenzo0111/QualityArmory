@@ -102,7 +102,7 @@ public class CraftingItem {
             ItemStack errorItem = new ItemStack(Material.BARRIER);
             ItemMeta meta = errorItem.getItemMeta();
             if (meta != null) {
-                meta.setDisplayName("§cError loading item");
+                meta.setDisplayName(QAMain.getMessages().general.itemLoadError);
                 errorItem.setItemMeta(meta);
             }
             return new StaticGuiElement(slot, errorItem, click -> true);

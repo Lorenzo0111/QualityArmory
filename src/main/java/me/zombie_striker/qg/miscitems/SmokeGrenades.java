@@ -33,12 +33,11 @@ public class SmokeGrenades extends Grenade {
 
 	@Override
 	public boolean onPull(Player thrower, ItemStack usedItem) {
-		if(!QAMain.getConfiguration().features.enableAutoArmGrenades)
-            if (ThrowableItemRegistry.containsKey(thrower)) {
-                thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().grenade.alreadyPulled);
-                thrower.playSound(thrower.getLocation(), WeaponSounds.RELOAD_BULLET.getSoundName(), 1, 1);
-                return true;
-            }
+		if (!QAMain.getConfiguration().features.enableAutoArmGrenades && ThrowableItemRegistry.containsKey(thrower)) {
+			thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().grenade.alreadyPulled);
+			thrower.playSound(thrower.getLocation(), WeaponSounds.RELOAD_BULLET.getSoundName(), 1, 1);
+			return true;
+		}
 		thrower.getWorld().playSound(thrower.getLocation(), WeaponSounds.RELOAD_MAG_IN.getSoundName(), 2, 1);
 		final ThrowableHolder h = new ThrowableHolder(thrower.getUniqueId(), thrower, this);
 		h.setTimer(new FoliaRunnable() {
@@ -146,7 +145,7 @@ public class SmokeGrenades extends Grenade {
 					for(Entity e : h.getHolder().getNearbyEntities(radius, radius, radius))
 						if(e instanceof LivingEntity) {
 							final LivingEntity target = (LivingEntity) e;
-							QAMain.DEBUG("Blinding to "+target.getName());
+							QAMain.DEBUG(() -> "Blinding to "+target.getName());
 							FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 								try {
 									if (ProtectionHandler.canPvp(target.getLocation(), Bukkit.getPlayer(h.getOwner()), target)) {

@@ -72,7 +72,6 @@ public class GunYML extends ArmoryYML {
 		verify("sway.run-modifier", true);
 		verify("sway.unscoped-modifier", 1);
 		verify("firing-knockback", 0);
-		verify("killed-by-message", "%player% was shot by %killer% using a %name%");
 		verify("destructable-materials", Collections.singletonList("MATERIAL_NAME_HERE"));
 	}
 

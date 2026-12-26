@@ -23,9 +23,6 @@ import me.zombie_striker.qg.utils.FoliaRunnable;
 import org.bukkit.util.Vector;
 
 public class HomingRocketProjectile implements RealtimeCalculationProjectile {
-	public HomingRocketProjectile() {
-		ProjectileManager.add(this);
-	}
 
 	@Override
 	public void spawn(final Gun g, final Location starting, final Player player, final Vector dir) {

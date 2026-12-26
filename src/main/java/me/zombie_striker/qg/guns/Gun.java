@@ -99,7 +99,8 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
     private String reloadingSound = WeaponSounds.RELOAD_MAG_OUT.getSoundName();
     private String chargingSound = WeaponSounds.RELOAD_BOLT.getSoundName();
 
-    private String killedByMessage = "%player% was shot by %killer% using a %name%";
+    /** Null to use the death message of the messages file. */
+    private String killedByMessage;
 
     private Map<UUID, Long> lastRMB = new ConcurrentHashMap<>();
 
@@ -233,7 +234,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         }
         if (QAMain.getConfiguration().resourcepack.autoDetectVersion && Bukkit.getPluginManager().isPluginEnabled("ViaRewind")) {
             if (g.is18Support()) {
-                lore.add(ChatColor.GRAY + "1.8 Weapon");
+                lore.add(QAMain.getMessages().lore.legacyWeapon);
             }
         }
 
@@ -645,7 +646,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
     }
 
     public String getDeathMessage() {
-        return killedByMessage;
+        return killedByMessage != null ? killedByMessage : QAMain.getMessages().weapon.deathMessage;
     }
 
     public int getMaxBullets() {
@@ -903,7 +904,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
     @SuppressWarnings("deprecation")
     private boolean onClick(final Player player, ItemStack usedItem, boolean fire) {
-        QAMain.DEBUG("CLICKED GUN " + getName());
+        QAMain.DEBUG(() -> "CLICKED GUN " + getName());
         if (QAMain.getConfiguration().permissions.requireShoot && !player.getPlayer().hasPermission("qualityarmory.usegun")) {
             player.getPlayer().sendMessage(QAMain.getMessages().general.noPermission);
             return true;
@@ -913,13 +914,10 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
             return true;
         }
 
-        QAMain.DEBUG("Dups check");
-        QAMain.checkforDups(player.getPlayer(), usedItem);
-
         ItemStack offhandItem = Update19OffhandChecker.getItemStackOFfhand(player.getPlayer());
         boolean offhand = offhandItem != null && offhandItem.equals(usedItem);
 
-        QAMain.DEBUG("Made it to gun/attachment check : " + getName());
+        QAMain.DEBUG(() -> "Made it to gun/attachment check : " + getName());
         if (QAMain.getConfiguration().interactions.enableChestInteract) {
             Block b = player.getTargetBlock(null, 6);
             if (b != null && (b.getType() == Material.CHEST
@@ -1110,7 +1108,7 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
                 QAMain.DEBUG("Reload called");
                 Block targetblock = player.getTargetBlock(null, 5);
                 if (targetblock != null && QAMain.getBlockRules().isInteractable(targetblock.getType())) {
-                    QAMain.DEBUG("Canceled interact because block is " + targetblock.getType().name());
+                    QAMain.DEBUG(() -> "Canceled interact because block is " + targetblock.getType().name());
                     return false;
                 } else {
                     if (QAMain.getConfiguration().weapons.allowGunReload) {

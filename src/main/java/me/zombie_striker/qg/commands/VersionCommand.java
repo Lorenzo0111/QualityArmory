@@ -1,9 +1,9 @@
 package me.zombie_striker.qg.commands;
 
 import me.zombie_striker.qg.QAMain;
+import me.zombie_striker.qg.config.MessagesConfig;
 import me.zombie_striker.qg.utils.ErrorReporter;
 import me.zombie_striker.qg.utils.LocalUtils;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.io.BufferedReader;
@@ -13,10 +13,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 final class VersionCommand extends SubCommand {
+    private final QAMain plugin;
     private String changelog;
 
-    VersionCommand() {
+    VersionCommand(QAMain plugin) {
         super("version");
+        this.plugin = plugin;
     }
 
     @Override
@@ -26,9 +28,9 @@ final class VersionCommand extends SubCommand {
 
     @Override
     public boolean execute(CommandSender sender, String[] args) {
-        sender.sendMessage(QAMain.getMessages().general.prefix + ChatColor.WHITE + " This server is using version " + ChatColor.GREEN
-                + QAMain.getInstance().getDescription().getVersion() + ChatColor.WHITE + " of QualityArmory");
-        sender.sendMessage("--==Changelog==--");
+        MessagesConfig.Commands messages = QAMain.getMessages().commands;
+        sendPrefixed(sender, MessagesConfig.format(messages.version, "version", plugin.getDescription().getVersion()));
+        sender.sendMessage(messages.changelogHeader);
         if (changelog == null)
             changelog = LocalUtils.colorize(readChangelog());
         sender.sendMessage(changelog);

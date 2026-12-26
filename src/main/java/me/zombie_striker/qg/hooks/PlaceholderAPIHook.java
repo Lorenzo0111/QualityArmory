@@ -9,6 +9,11 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class PlaceholderAPIHook extends PlaceholderExpansion {
+    private final QAMain plugin;
+
+    public PlaceholderAPIHook(QAMain plugin) {
+        this.plugin = plugin;
+    }
 
     @Override
     public @NotNull String getIdentifier() {
@@ -22,7 +27,7 @@ public class PlaceholderAPIHook extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getVersion() {
-        return QAMain.getInstance().getDescription().getVersion();
+        return plugin.getDescription().getVersion();
     }
 
     @Override

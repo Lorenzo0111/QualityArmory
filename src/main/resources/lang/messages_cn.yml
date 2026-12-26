@@ -2,8 +2,42 @@ version: 1
 general:
   prefix: '&8[&2质量军械库&8]&r'
   no-permission: '&c你没有权限使用这个命令'
+  reloaded: ' 枪械和配置已重新加载.'
+  player-not-found: ' 该玩家不存在.'
+  player-not-online: '&c 该玩家不在线'
+  console-requires-player: ' 在控制台中必须指定玩家. /QA give <item> <player> [amount]'
+  player-only: ' 该指令只能由玩家使用.'
+  item-load-error: '&c加载物品时出错'
+commands:
+  hold-gun-required: '&c 你需要手持一把枪才能这样做.'
+  hold-ammo-template-required: ' 你需要手持一个将用作弹药的物品.'
+  ammo-created: ' 已创建新的弹药类型.'
+  ammo-created-reload-hint: ' 使用 /qa reload 后新的弹药类型才会出现.'
+  item-name-required: ' 必须填写物品名称'
+  valid-items: ' 可用物品: '
+  item-not-found: ' 找不到物品 "%item%"'
+  location-required: ' 需要一个有效的位置'
+  dropping-item: ' 正在该位置掉落物品 %item%'
+  drop-failed: ' 无法在该位置掉落物品 %item%'
+  giving-item-self: ' 已将 %item% 添加到你的背包'
+  giving-item-other: ' 已将 %item% 添加到 %player% 的背包'
+  resourcepack-override: ' 正在忽略材质包要求.'
+  version: '&f 此服务器使用的 QualityArmory 版本为 &a%version%'
+  changelog-header: '--==更新日志==--'
+  debug-toggled: ' 控制台调试已设置为 %state%'
+help:
+  header: ' 指令列表:'
+  give: '&6/QA give <Item> [player] [amount]:&7 给予指定的物品 (枪械, 弹药, 其他)'
+  craft: '&6/QA craft [Item]:&7 打开制作菜单.'
+  shop: '&6/QA shop: &7打开商店菜单'
+  get-resourcepack: '&6/QA getResourcepack: &7发送材质包的下载链接. 在使用 /qa sendResourcepack 之前不再提示下载材质包'
+  send-resourcepack: '&6/QA sendResourcepack: &7发送材质包下载请求并重新启用提示. 默认启用'
+  reload: '&6/QA reload: &7重新加载 QA 的所有数据.'
+  create-new-ammo: '&6/QA createNewAmmo <name>: &7以你手中的物品为模板创建新的弹药类型'
 shop:
   purchase-confirm: '&a花费了 $%cost% 购买了 %item% ！'
+  no-money: '你没有足够的钱购买它.'
+  no-economy: '经济系统未启用, 请告知服主!'
 crafting:
   missing-ingredients: 你没有足够的材料来制作它
   no-anvil-permission: ' &a你没有权限使用这个军火库.右键单击进入铁砧.'
@@ -22,10 +56,12 @@ lore:
   durability: 耐久度
   ingredients: 材料
   variant: '&7变种:'
+  variant-legacy: '&7Varient:'
   price: '&6价格: '
   dps: '&2每秒伤害'
   crafts: 制造数量
   returns: 获得数量
+  legacy-weapon: '&71.8 武器'
   controls:
     single-fire: '&8[左键] 点射'
     full-auto: '&8[Shift]+[左键] 连续射击'
@@ -40,13 +76,22 @@ weapon:
   ammo-count: '[%total%]'
   out-of-ammo: '[弹药已耗尽]'
   hotbar-format: '%name% = %amount%/%max% %state%'
+  death-message: '%player% 被 %killer% 用 %name% 射杀'
+grenade:
+  pull-pin: ' 请先拔掉保险销...'
+  already-pulled: '你已经拔掉保险销了!'
 medkit:
   fully-healed: '&f你很健康，不需要使用这个物品！'
+  fully-healed-other: '&f%player% 很健康，不需要使用这个物品！'
   healing: 治疗中
+  healing-progress: '%percent%%!'
   bleeding-rate: '失血速率:'
 bleeding:
   start: '&c你正在流血！找一个医疗包来止血！'
   protected-by-kevlar: '&a防弹衣可以减少子弹对你造成的伤害！'
+ammo-bag:
+  ammo: '&a弹药: '
+  type: '&a弹药类型: '
 materials:
   IRON_INGOT: 铁锭
   GUNPOWDER: 火药
