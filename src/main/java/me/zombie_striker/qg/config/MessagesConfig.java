@@ -321,6 +321,10 @@ public class MessagesConfig extends BaseConfiguration {
         public String knockback = "Knockback";
         @Config
         public String explosionRadius = "Explosion radius";
+        @Config
+        public String bulletSpeed = "Bullet speed";
+        @Config
+        public String penetration = "Penetration";
     }
 
     @Section

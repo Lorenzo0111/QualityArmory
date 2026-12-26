@@ -112,6 +112,8 @@ stats:
   weight: 'Weight'
   knockback: 'Knockback'
   explosion-radius: 'Explosion radius'
+  bullet-speed: 'Bullet speed'
+  penetration: 'Penetration'
 attachments:
   slot-sight: 'Sight'
   slot-barrel: 'Barrel'

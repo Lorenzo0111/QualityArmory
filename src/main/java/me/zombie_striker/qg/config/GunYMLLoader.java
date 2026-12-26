@@ -11,6 +11,7 @@ import me.zombie_striker.qg.config.items.*;
 import me.zombie_striker.qg.config.items.GunAttachmentDefinition;
 import me.zombie_striker.qg.crafting.Crafting;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.ballistics.Ballistics;
 import me.zombie_striker.qg.guns.chargers.ChargingManager;
 import me.zombie_striker.qg.guns.reloaders.ReloadingManager;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
@@ -92,6 +93,7 @@ public class GunYMLLoader {
 			Ammo ammo = new Ammo(def.name, displayname, lore, ms, maxStack, false, 1, price, ingredients, def.piercingSeverity);
 			ammo.setEnableShop(def.allowInShop && price > 0);
 			ammo.setCustomLore(lore);
+			ammo.setBallistics(def.ballistics::over);
 			QAMain.getItemRegistry().getAmmo().put(ms, ammo);
 			items++;
 
@@ -281,6 +283,10 @@ public class GunYMLLoader {
 	private static void applyGunSettings(Gun g, GunDefinition def) {
 		if (def.ammoType != null)
 			g.setAmmo(AmmoType.getAmmo(def.ammoType));
+		Ballistics ballistics = QAMain.getConfiguration().weapons.realisticBallistics ? Ballistics.preset(g.getWeaponType()) : Ballistics.INSTANT;
+		if (g.getAmmoType() != null)
+			ballistics = g.getAmmoType().applyBallistics(ballistics);
+		g.setBallistics(def.ballistics.over(ballistics));
 		if (def.attachmentSlots != null)
 			g.setAttachmentSlots(AttachmentSlot.parse(def.attachmentSlots,
 					slot -> QAMain.getInstance().getLogger().warning("Unknown attachment slot " + slot + " in " + def.getFile().getName())));

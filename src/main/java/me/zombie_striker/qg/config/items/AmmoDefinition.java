@@ -14,6 +14,9 @@ public class AmmoDefinition extends ItemDefinition {
     @Config
     public double piercingSeverity = 0;
 
+    /** How the bullets of the guns that use this ammo fly. */
+    public BallisticsDefinition ballistics = new BallisticsDefinition();
+
     public AmmoDefinition(File file) {
         super(file);
     }
