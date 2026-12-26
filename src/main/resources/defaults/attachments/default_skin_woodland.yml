@@ -1,0 +1,20 @@
+version: 1
+name: woodlandskin
+display-name: "Woodland"
+lore:
+  - "&7&oWhere did I leave my gun?"
+material: CROSSBOW
+id: 109
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: woodland
+# common, uncommon, rare, epic, legendary or mythic
+rarity: common
+
+price: 1000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - OAK_LEAVES,0,16

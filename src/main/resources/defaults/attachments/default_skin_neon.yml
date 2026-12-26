@@ -1,0 +1,25 @@
+version: 1
+name: neonskin
+display-name: "Neon Nights"
+lore:
+  - "&7&oVisible from three servers away"
+material: CROSSBOW
+id: 113
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: neon
+# common, uncommon, rare, epic, legendary or mythic
+rarity: mythic
+options:
+  # Color of the bullet trail
+  trail: "#ff2fd0"
+  # Color of the burst when an enemy dies
+  kill-effect: "#23e5ff"
+
+price: 20000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - DIAMOND,0,4

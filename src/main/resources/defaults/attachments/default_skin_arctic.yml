@@ -1,0 +1,20 @@
+version: 1
+name: arcticskin
+display-name: "Arctic"
+lore:
+  - "&7&oFor snow, and for fridges"
+material: CROSSBOW
+id: 108
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: arctic
+# common, uncommon, rare, epic, legendary or mythic
+rarity: uncommon
+
+price: 2000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - SNOW_BLOCK,0,8

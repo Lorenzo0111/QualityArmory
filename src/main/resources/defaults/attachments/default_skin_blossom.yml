@@ -1,0 +1,25 @@
+version: 1
+name: blossomskin
+display-name: "Blossom"
+lore:
+  - "&7&oIt kills with kindness"
+material: CROSSBOW
+id: 114
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: blossom
+# common, uncommon, rare, epic, legendary or mythic
+rarity: rare
+options:
+  # Color of the bullet trail
+  trail: "#ff9ecb"
+  # Color of the burst when an enemy dies
+  kill-effect: "#ff9ecb"
+
+price: 4000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - PINK_DYE,0,16

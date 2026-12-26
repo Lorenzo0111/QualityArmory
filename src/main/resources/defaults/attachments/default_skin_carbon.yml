@@ -1,0 +1,20 @@
+version: 1
+name: carbonskin
+display-name: "Carbon"
+lore:
+  - "&7&oLighter in your head only"
+material: CROSSBOW
+id: 106
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: carbon
+# common, uncommon, rare, epic, legendary or mythic
+rarity: rare
+
+price: 4000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - COAL,0,32

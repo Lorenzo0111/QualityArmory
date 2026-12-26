@@ -43,7 +43,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -499,11 +498,13 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
      * @return Where attachments can be mounted: the slots set for this gun, or those of its weapon type.
      */
     public Set<AttachmentSlot> getAttachmentSlots() {
-        return attachmentSlots != null ? attachmentSlots : AttachmentSlot.getDefaults(type);
+        if (attachmentSlots == null)
+            attachmentSlots = AttachmentSlot.withCosmetics(AttachmentSlot.getDefaults(type));
+        return attachmentSlots;
     }
 
     public void setAttachmentSlots(Collection<AttachmentSlot> slots) {
-        this.attachmentSlots = slots == null ? null : Collections.unmodifiableSet(new LinkedHashSet<>(slots));
+        this.attachmentSlots = slots == null ? null : AttachmentSlot.withCosmetics(slots);
     }
 
     /**

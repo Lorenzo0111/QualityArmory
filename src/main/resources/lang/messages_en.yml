@@ -135,6 +135,14 @@ attachments:
   click-to-attach: '&eClick to attach'
   stats-title: '&6&lStats'
   nothing-to-attach: '&7No attachments for this gun in your inventory'
+  slot-skin: 'Skin'
+  slot-counter: 'Kill counter'
+  kills: '&6☠ &7Kills: &f%kills%'
+  named: '&a✔ &7Your gun is now called &f%name%'
+  name-removed: '&7The gun has its own name again.'
+  name-tag: '&7Name tag: &8none'
+  name-tag-lore: '&8Rename a name tag in an anvil, then click your gun with it'
+  click-to-name: '&eClick to use your name tag'
 fire-modes:
   semi: '&eSemi'
   burst: '&6Burst'
@@ -154,6 +162,14 @@ armor:
   plates-broken: '&cYour armor plates broke!'
   plates-replaced: '&a✔ &7New plates in &f%armor%'
   nothing-to-repair: '&7Your armor plates are fine.'
+rarities:
+  lore: '&7Rarity: '
+  common: '&fCommon'
+  uncommon: '&aUncommon'
+  rare: '&9Rare'
+  epic: '&5Epic'
+  legendary: '&6Legendary'
+  mythic: '&dMythic'
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE

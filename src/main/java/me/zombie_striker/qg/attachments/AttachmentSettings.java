@@ -3,6 +3,7 @@ package me.zombie_striker.qg.attachments;
 import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.config.items.GunAttachmentDefinition;
 import me.zombie_striker.qg.guns.parts.StatModifier;
+import me.zombie_striker.qg.items.Rarity;
 import org.bukkit.Color;
 
 import java.util.Collections;
@@ -99,6 +100,16 @@ public final class AttachmentSettings {
             errors.accept("options." + key + " can't be " + value);
             return null;
         }
+    }
+
+    /**
+     * @return How special the attachment is, or null if the file doesn't say it.
+     */
+    public Rarity getRarity() {
+        if (definition.rarity == null) return null;
+        Rarity rarity = Rarity.byName(definition.rarity);
+        if (rarity == null) errors.accept("Unknown rarity " + definition.rarity);
+        return rarity;
     }
 
     public void reportError(String error) {

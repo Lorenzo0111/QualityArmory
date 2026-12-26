@@ -1,0 +1,20 @@
+version: 1
+name: desertskin
+display-name: "Desert"
+lore:
+  - "&7&oSand included"
+material: CROSSBOW
+id: 110
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: desert
+# common, uncommon, rare, epic, legendary or mythic
+rarity: common
+
+price: 1000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - SAND,0,16

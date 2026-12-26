@@ -1,0 +1,25 @@
+version: 1
+name: toxicskin
+display-name: "Toxic"
+lore:
+  - "&7&oDo not lick"
+material: CROSSBOW
+id: 111
+
+slot: skin
+type: skin
+# The resourcepack shows gun/skins/<model>/<gun> (1.21.4+)
+model: toxic
+# common, uncommon, rare, epic, legendary or mythic
+rarity: epic
+options:
+  # Color of the bullet trail
+  trail: "#7dff2a"
+  # Color of the burst when an enemy dies
+  kill-effect: "#7dff2a"
+
+price: 7000
+allow-in-shop: true
+crafting-requirements:
+  - PAPER,0,4
+  - SLIME_BALL,0,16

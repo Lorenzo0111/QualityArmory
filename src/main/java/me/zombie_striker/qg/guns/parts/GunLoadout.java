@@ -8,6 +8,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -113,6 +114,7 @@ public final class GunLoadout {
             GunPart part = resolver == null ? null : resolver.resolve(gun, entry.getValue());
             if (part != null) parts.add(part);
         }
+        parts.sort(Comparator.comparingInt(GunPart::getOrder));
         return parts;
     }
 
