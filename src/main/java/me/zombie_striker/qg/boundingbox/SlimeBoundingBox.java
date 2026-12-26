@@ -35,7 +35,9 @@ public class SlimeBoundingBox implements AbstractBoundingBox {
 	@Override
 	public boolean intersectsBody(Location check, Entity base) {
 		double width = width(base);
-		return BoundingBoxUtil.within2D(base, check, width / 2, width, width / 2);
+		// Small slimes fall further than their height in a tick, so the fall can't be subtracted from it
+		double fall = Math.min(0, base.getVelocity().getY());
+		return BoundingBoxUtil.within2D(base, check, width / 2, width - fall, width / 2);
 	}
 
 	@Override

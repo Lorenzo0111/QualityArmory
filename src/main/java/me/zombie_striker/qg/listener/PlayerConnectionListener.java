@@ -78,8 +78,12 @@ public class PlayerConnectionListener implements Listener {
 		// Also cancels the player's timers: Folia retires them on quit without running them
 		QAMain.getPlayerState().onQuit(e.getPlayer().getUniqueId());
 		GunRefillerRunnable.removeAllFor(e.getPlayer().getUniqueId());
-		ChargingManager.handlers.values().forEach(handler -> handler.onQuit(e.getPlayer().getUniqueId()));
-		ReloadingManager.handlers.values().forEach(handler -> handler.onQuit(e.getPlayer().getUniqueId()));
+		// Elsewhere their tasks still run and clear the state. Clearing it now would let a task of before the quit
+		// end a charge or reload started after joining again
+		if (FoliaRunnable.isFolia()) {
+			ChargingManager.handlers.values().forEach(handler -> handler.onQuit(e.getPlayer().getUniqueId()));
+			ReloadingManager.handlers.values().forEach(handler -> handler.onQuit(e.getPlayer().getUniqueId()));
+		}
 
 		if (Compat.OFFHAND && QualityArmory.isIronSights(e.getPlayer().getInventory().getItemInHand())) {
 			e.getPlayer().getInventory().setItemInMainHand(e.getPlayer().getInventory().getItemInOffHand());

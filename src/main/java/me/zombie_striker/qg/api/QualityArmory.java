@@ -222,9 +222,9 @@ public class QualityArmory {
 		if (item == null)
 			item = items.getAmmo().get(material);
 		if (item == null)
-			item = items.getMisc().get(material);
-		if (item == null)
 			item = items.getArmor().get(material);
+		if (item == null)
+			item = items.getMisc().get(material);
 		return item;
 	}
 

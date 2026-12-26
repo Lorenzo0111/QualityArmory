@@ -16,7 +16,7 @@ public interface ReloadingHandler {
 	String getDefaultReloadingSound();
 
 	/**
-	 * Called when a player leaves the server, to forget their state. Tasks of a player who left may never run.
+	 * Called on Folia when a player leaves the server, to forget their state: tasks of a player who left never run there.
 	 */
 	default void onQuit(UUID player) {
 	}
