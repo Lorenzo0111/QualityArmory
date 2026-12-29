@@ -5,6 +5,7 @@ import me.zombie_striker.customitemmanager.CustomItemManager;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.handling.GunHandling;
 import me.zombie_striker.qg.listener.WeaponReloadListener;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
@@ -37,6 +38,11 @@ public class Update19Events implements Listener {
 
 	@EventHandler
 	public void onItemHandSwap(PlayerSwapHandItemsEvent e) {
+		if (e.getPlayer().isSneaking() && QAMain.getConfiguration().weapons.fireModes.switchWithSneakSwap
+				&& GunHandling.switchFireMode(e.getPlayer())) {
+			e.setCancelled(true);
+			return;
+		}
 		if (QAMain.getConfiguration().weapons.controls.reloadOnOffhandSwap || QAMain.getConfiguration().weapons.controls.reloadOnlyOnOffhandSwap) {
 			if (QualityArmory.isIronSights(e.getOffHandItem())) {
 				e.setCancelled(true);

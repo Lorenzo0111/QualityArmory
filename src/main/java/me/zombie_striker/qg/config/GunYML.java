@@ -113,6 +113,16 @@ public class GunYML extends ArmoryYML {
 		return this;
 	}
 
+	/**
+	 * @param shots    how many shots in a row overheat the gun.
+	 * @param cooldown seconds to cool completely.
+	 */
+	public GunYML setOverheating(int shots, double cooldown) {
+		set(false, "overheating.shots", shots);
+		set(false, "overheating.cooldown", cooldown);
+		return this;
+	}
+
 	public GunYML setenableIronSights(boolean ironsights) {
 		set(false, "enable-iron-sights", ironsights);
 		return this;

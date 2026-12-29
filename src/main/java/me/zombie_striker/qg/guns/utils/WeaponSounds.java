@@ -33,6 +33,7 @@ public enum WeaponSounds {
 	/** A bullet that passes close to a player. */
 	BULLET_WHIZZ("bulletwhizz"),
 	BULLET_RICOCHET("bulletricochet"),
+	OVERHEAT("overheat"),
 
 	DEFAULT("hurt");
 
