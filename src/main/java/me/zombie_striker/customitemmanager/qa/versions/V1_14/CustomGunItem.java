@@ -17,6 +17,8 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.armor.ArmorObject;
+import me.zombie_striker.qg.armor.ArmorSlot;
+import me.zombie_striker.qg.armor.HitZone;
 import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.config.GunYMLCreator;
 import me.zombie_striker.qg.guns.Gun;
@@ -123,6 +125,8 @@ public class CustomGunItem extends AbstractCustomGunItem {
 			if (ms.getData() >= 0)
 				im.setCustomModelData(ms.getData());
 
+			if (base instanceof ArmorObject)
+				((ArmorObject) base).applyTo(im);
 			is.setItemMeta(im);
 			ItemState.setVariant(is, ms.getVariant());
 		} else {
@@ -202,17 +206,17 @@ public class CustomGunItem extends AbstractCustomGunItem {
 		GunYMLCreator.createAmmo(false, dataFolder, false, "9mm", "&f9mm", Material.PHANTOM_MEMBRANE, 1, stringsAmmo, 2, 0.7, 50,
 				10).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "556", "&f5.56 NATO", Material.PHANTOM_MEMBRANE, 2, stringsAmmo, 4, 1, 50,
-				5).done();
+				5).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "762", "&f7.62x39mm", Material.PHANTOM_MEMBRANE, 3, stringsAmmo, 5, 1.2,
-				50, 5).done();
+				50, 5).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "shell", "&fBuckshot", Material.PHANTOM_MEMBRANE, 4, stringsAmmo, 10, 0.5,
 				8, 4).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "rocket", "&fRocket", Material.PHANTOM_MEMBRANE, 5, stringsAmmoRPG, 100,
 				1000, 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "musketball", "&fMusket Ball", Material.PHANTOM_MEMBRANE, 6,
-				stringsAmmoMusket, 1, 0.7, 32, 8).done();
+				stringsAmmoMusket, 1, 0.7, 32, 8).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "50bmg", "&f.50BMG", Material.PHANTOM_MEMBRANE, 7, stringsAmmo, 10, 3, 30,
-				1).done();
+				1).set(false, "armor-piercing", 3).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "40mm", "&f40x46mm", Material.PHANTOM_MEMBRANE, 8, stringsAmmo, 30, 10,
 				10, 1).done();
 		GunYMLCreator
@@ -235,7 +239,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				stringsMini, 3000, 100, 1).done();
 
 		GunYMLCreator.createAmmo(true, dataFolder, false, "fusion_cell",
-				"Fusion Cell", Material.PHANTOM_MEMBRANE, 10, strings10mm, 60, 0.2, 30).done();
+				"Fusion Cell", Material.PHANTOM_MEMBRANE, 10, strings10mm, 60, 0.2, 30).set(false, "armor-piercing", 4).done();
 
 
 		GunYMLCreator.createNewDefaultGun(dataFolder, "p30", "P30", 1, stringsPistol, WeaponType.PISTOL,
@@ -766,6 +770,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				.setLore("&3No sway. Perfect for detecting bounding boxes.").setReloadingHandler(ReloadingManager.SLIDE_RELOAD).setIsSecondaryWeapon(true).setDelayShoot(0).setRecoil(0).setFullyAutomatic(12).setSway(0).setSwayMultiplier(0).setHeadShotMultiplier(12).setVariant(12).setMaterial(Material.CROSSBOW).done();
 
 		initGunAttachments(dataFolder);
+		initBodyArmor(dataFolder);
 	}
 
 	/**
@@ -883,6 +888,48 @@ public class CustomGunItem extends AbstractCustomGunItem {
 								getIngString(Material.GLASS_PANE, 0, 1)))
 				.setModifier(Stat.HIP_SWAY, "-40%")
 				.setOption("color", "#30ff40").setOption("range", 70.0).done();
+	}
+
+	/**
+	 * Armor with a class and plates, and the item that replaces the plates.
+	 */
+	private void initBodyArmor(File dataFolder) {
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "kevlarvest", "Kevlar Vest", "&7Light, and stops pistol rounds",
+						Material.LEATHER_CHESTPLATE, 1, ArmorSlot.CHEST, 2, 80, 2, 1500, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 6), getIngString(Material.IRON_INGOT, 0, 6)))
+				.setColor("#4a4f57").setModel("qualityarmory:kevlarvest").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "tacticalvest", "Tactical Vest", "&7Ceramic plates and pockets for magazines",
+						Material.LEATHER_CHESTPLATE, 2, ArmorSlot.CHEST, 4, 120, 4, 3500, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 8), getIngString(Material.IRON_INGOT, 0, 16)))
+				.setSpeed(-0.04).setColor("#5b5f3e").setModel("qualityarmory:tacticalvest").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "juggernautvest", "Juggernaut Vest", "&7Covers the arms too, if you can carry it",
+						Material.LEATHER_CHESTPLATE, 3, ArmorSlot.CHEST, 6, 220, 7, 9000, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 8), getIngString(Material.IRON_BLOCK, 0, 6),
+								getIngString(Material.DIAMOND, 0, 2)))
+				.setCovers(HitZone.CHEST, HitZone.ARMS).setSpeed(-0.14).setColor("#2e3033").setModel("qualityarmory:juggernautvest").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "combatpants", "Combat Pants", "&7Reinforced knees",
+						Material.LEATHER_LEGGINGS, 1, ArmorSlot.LEGS, 2, 60, 2, 1000, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 5), getIngString(Material.IRON_INGOT, 0, 4)))
+				.setColor("#5b5f3e").setModel("qualityarmory:combatpants").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "platedleggings", "Plated Leggings", "&7For walking into trouble",
+						Material.LEATHER_LEGGINGS, 2, ArmorSlot.LEGS, 4, 110, 4, 3000, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 6), getIngString(Material.IRON_INGOT, 0, 14)))
+				.setCovers(HitZone.LEGS, HitZone.FEET).setSpeed(-0.05).setColor("#2e3033").setModel("qualityarmory:platedleggings").done();
+
+		GunYMLCreator
+				.createDefaultMisc(dataFolder, "armorplate", "&fArmor Plate",
+						Arrays.asList("&7Replaces the plates of the armor you wear", "&8[RMB] to use"),
+						m(104), "ARMOR_PLATE", 400, Collections.singletonList(getIngString(Material.IRON_INGOT, 0, 8)))
+				.set(false, "max", 120).setMaxItemStack(4).done();
 	}
 
 	public String getIngString(Material m, int durability, int amount) {

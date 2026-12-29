@@ -24,6 +24,8 @@ public class GunDamageHandler implements Listener {
 
 	// Nesting depth of the weapon damage calls. Per thread, as Folia ticks regions on different threads
 	private static final ThreadLocal<int[]> depth = ThreadLocal.withInitial(() -> new int[1]);
+	/** What to do if the damage being dealt isn't cancelled, or null. Per thread, like the depth. */
+	private static final ThreadLocal<PendingHit> pendingHit = new ThreadLocal<>();
 	private static boolean projectileDamageSupported = true;
 
 	/**
@@ -54,6 +56,20 @@ public class GunDamageHandler implements Listener {
 	 * @param bullet if the damage is dealt by a bullet.
 	 */
 	public static void damage(Damageable target, double damage, Entity source, boolean bullet) {
+		damage(target, damage, source, bullet, null);
+	}
+
+	/**
+	 * Damages an entity with a weapon.
+	 *
+	 * @param source the entity that used the weapon, or null if there is none.
+	 * @param bullet if the damage is dealt by a bullet.
+	 * @param onHit  runs right before the entity loses health, unless a plugin cancels the damage. Null for nothing.
+	 */
+	public static void damage(Damageable target, double damage, Entity source, boolean bullet, Runnable onHit) {
+		// Damage can cause more damage, such as thorns or a plugin that reacts to it
+		PendingHit outer = pendingHit.get();
+		pendingHit.set(onHit == null ? null : new PendingHit(target, onHit));
 		begin();
 		try {
 			if (source == null) {
@@ -72,7 +88,23 @@ public class GunDamageHandler implements Listener {
 			target.damage(damage, source);
 		} finally {
 			end();
+			if (outer == null)
+				pendingHit.remove();
+			else
+				pendingHit.set(outer);
 		}
+	}
+
+	/**
+	 * Last, when no plugin can cancel the damage anymore.
+	 */
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onDamageDealt(EntityDamageEvent e) {
+		PendingHit hit = pendingHit.get();
+		// Some plugins protect players by removing the damage instead of cancelling it
+		if (hit == null || e.isCancelled() || e.getDamage() <= 0 || !hit.target.equals(e.getEntity())) return;
+		pendingHit.remove();
+		hit.onHit.run();
 	}
 
 	@SuppressWarnings("deprecation")
@@ -118,6 +150,16 @@ public class GunDamageHandler implements Listener {
 				return true;
 		}
 		return false;
+	}
+
+	private static final class PendingHit {
+		private final Entity target;
+		private final Runnable onHit;
+
+		private PendingHit(Entity target, Runnable onHit) {
+			this.target = target;
+			this.onHit = onHit;
+		}
 	}
 
 	// Kept in a separate class so the damage source classes are only loaded when they exist.

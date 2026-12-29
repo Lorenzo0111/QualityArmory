@@ -685,8 +685,33 @@ public class MainConfig extends BaseConfiguration {
         @Config(oldPath = "useProjectileDamageType")
         public boolean useProjectileDamageType = false;
 
+        @Comment("Part of the bullet damage stopped by each armor class: 0.15 makes class 4 armor stop 60%")
+        @Range(min = 0, max = 1)
+        @Config
+        public double protectionPerArmorClass = 0.15;
+
+        public HitZones hitZones = new HitZones();
         public Bleeding bleeding = new Bleeding();
         public DeathMessages deathMessages = new DeathMessages();
+
+        @Section
+        @Comment("Damage multipliers for the part of the player that was hit. Headshots use the multiplier of the gun")
+        public static class HitZones {
+            @Config
+            public boolean enabled = true;
+            @Range(min = 0)
+            @Config
+            public double chest = 1.0;
+            @Range(min = 0)
+            @Config
+            public double arms = 0.8;
+            @Range(min = 0)
+            @Config
+            public double legs = 0.75;
+            @Range(min = 0)
+            @Config
+            public double feet = 0.6;
+        }
 
         @Section
         @Comment("Experimental: bullet wounds make players bleed until they use a medkit")

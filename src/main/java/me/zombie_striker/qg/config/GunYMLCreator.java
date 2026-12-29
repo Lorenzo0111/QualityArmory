@@ -4,11 +4,13 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.bukkit.Material;
 
 import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.ammo.Ammo;
+import me.zombie_striker.qg.armor.ArmorSlot;
 import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
@@ -211,6 +213,54 @@ public class GunYMLCreator {
 		h.set("stops-headshots", stopHeadshots);
 		if (h.saveNow)
 			h.save();
+		return h;
+	}
+
+	/**
+	 * Creates default armor that is worn on a slot and stops bullets with its class and plates.
+	 *
+	 * @param armorClass from 1 to 6
+	 * @param plates     damage the plates absorb before they break, or 0 to never break
+	 * @param protection vanilla armor points, against anything that isn't a bullet
+	 */
+	public static BodyArmorYML createDefaultBodyArmor(File dataFolder, String name, String displayname, String lore,
+			Material type, int id, ArmorSlot slot, int armorClass, int plates, int protection, int cost,
+			List<String> craftingRequirements) {
+		BodyArmorYML h = new BodyArmorYML(new File(dataFolder, "armor/default_" + name + ".yml"));
+
+		h.set(false, "name", name);
+		h.set(false, "display-name", "&6" + displayname);
+		h.set(false, "lore", Collections.singletonList(lore));
+		h.set(false, "material", type.name());
+		h.set(false, "id", id);
+		h.set(false, "slot", slot.name().toLowerCase(Locale.ROOT));
+		h.set(false, "armor-class", armorClass);
+		h.set(false, "plates", plates);
+		h.set(false, "protection", protection);
+		h.set(false, "price", cost);
+		h.set(false, "allow-in-shop", true);
+		h.set(false, "crafting-requirements", craftingRequirements);
+		return h;
+	}
+
+	/**
+	 * Creates a default misc item of a type that isn't a {@link WeaponType}.
+	 *
+	 * @param misctype one of the types of {@link me.zombie_striker.qg.miscitems.MiscItemManager}
+	 */
+	public static MiscYML createDefaultMisc(File dataFolder, String name, String displayname, List<String> lore,
+			MaterialStorage ms, String misctype, int cost, List<String> craftingRequirements) {
+		MiscYML h = new MiscYML(new File(dataFolder, "misc/default_" + name + ".yml"));
+
+		h.set(false, "name", name);
+		h.set(false, "display-name", displayname);
+		h.set(false, "lore", lore);
+		h.set(false, "material", ms.getMat().name());
+		h.set(false, "id", ms.getData());
+		h.set(false, "misc-type", misctype);
+		h.set(false, "price", cost);
+		h.set(false, "allow-in-shop", true);
+		h.set(false, "crafting-requirements", craftingRequirements);
 		return h;
 	}
 
