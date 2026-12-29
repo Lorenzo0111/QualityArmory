@@ -14,14 +14,21 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MaterialStorage {
 
 	private static final MaterialStorage EMPTY = new MaterialStorage(null, 0, 0);
 
-	private static List<MaterialStorage> store = new ArrayList<MaterialStorage>();
+	/** Every storage by material, oldest first: when several match a lookup, the oldest one is used. */
+	private static final Map<Material, List<MaterialStorage>> STORE = new HashMap<>();
+	/** The result of each lookup made so far, keyed by the looked up values. New storages never change it. */
+	private static final Map<MaterialStorage, MaterialStorage> LOOKUPS = new ConcurrentHashMap<>();
+
 	private int d;
 	private Material m;
 	private int variant = 0;
@@ -58,13 +65,28 @@ public class MaterialStorage {
 	}
 
 	public static MaterialStorage getMS(Material m, int d, int var, String extraValue, String ev2) {
-		for (MaterialStorage k : store) {
-			if (matchesMaterials(k, m, d)) if (matchVariants(k, var)) if (matchHeads(k, extraValue, ev2))
-				return k;
+		MaterialStorage key = new MaterialStorage(m, d, var, extraValue, ev2);
+		MaterialStorage known = LOOKUPS.get(key);
+		return known != null ? known : findOrStore(key);
+	}
+
+	private static MaterialStorage findOrStore(MaterialStorage key) {
+		synchronized (STORE) {
+			List<MaterialStorage> sameMaterial = STORE.computeIfAbsent(key.m, material -> new ArrayList<>());
+			MaterialStorage result = null;
+			for (MaterialStorage k : sameMaterial) {
+				if (matchesMaterials(k, key.m, key.d) && matchVariants(k, key.variant) && matchHeads(k, key.specialValues, key.specialValues2)) {
+					result = k;
+					break;
+				}
+			}
+			if (result == null) {
+				result = key;
+				sameMaterial.add(key);
+			}
+			LOOKUPS.put(key, result);
+			return result;
 		}
-		MaterialStorage mm = new MaterialStorage(m, d, var, extraValue, ev2);
-		store.add(mm);
-		return mm;
 	}
 
 	private static boolean matchesMaterials(MaterialStorage k, Material m, int d) {
@@ -95,20 +117,17 @@ public class MaterialStorage {
 		}
 
 		ItemMeta itemMeta = is.getItemMeta();
-		String extraData = is.getType() == MultiVersionLookup.getSkull() ? ((SkullMeta) itemMeta).getOwner()
-				: null;
-		String temp = null;
-		if (extraData != null) {
+		String owner = is.getType() == MultiVersionLookup.getSkull() ? ((SkullMeta) itemMeta).getOwner() : null;
+		String texture = null;
+		if (owner != null) {
 			MojangGameProfile profile = XSkull.of(is).getProfile();
 			if (profile != null)
-				temp = PlayerProfiles.getTextureValue(profile);
+				texture = PlayerProfiles.getTextureValue(profile);
 		}
-		if (CustomModelData.SUPPORTED && itemMeta != null) {
-			return getMS(is.getType(), itemMeta.hasCustomModelData() ? itemMeta.getCustomModelData() : 0, variant,
-					is.getType() == MultiVersionLookup.getSkull() ? ((SkullMeta) itemMeta).getOwner() : null, temp);
-		}
-		return getMS(is.getType(), is.getDurability(), variant,
-				is.getType() == MultiVersionLookup.getSkull() ? ((SkullMeta) itemMeta).getOwner() : null, temp);
+		int data = CustomModelData.SUPPORTED && itemMeta != null
+				? (itemMeta.hasCustomModelData() ? itemMeta.getCustomModelData() : 0)
+				: is.getDurability();
+		return getMS(is.getType(), data, variant, owner, texture);
 	}
 
 	public static int getVariant(ItemStack is) {
@@ -154,8 +173,13 @@ public class MaterialStorage {
 		return specialValues;
 	}
 
+	/** @deprecated Storages are shared and used as map keys. Pass the value to {@link #getMS} instead. */
+	@Deprecated
 	public void setSpecialValue(String s) {
-		this.specialValues = s;
+		synchronized (STORE) {
+			this.specialValues = s;
+			LOOKUPS.clear();
+		}
 	}
 
 	public boolean hasSpecialValue2() {
@@ -166,8 +190,13 @@ public class MaterialStorage {
 		return specialValues2;
 	}
 
+	/** @deprecated Storages are shared and used as map keys. Pass the value to {@link #getMS} instead. */
+	@Deprecated
 	public void setSpecialValue2(String s) {
-		this.specialValues2 = s;
+		synchronized (STORE) {
+			this.specialValues2 = s;
+			LOOKUPS.clear();
+		}
 	}
 
 	public Material getMat() {
@@ -203,6 +232,11 @@ public class MaterialStorage {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(d, m, variant, specialValues, specialValues2);
+		// Called for every item lookup, so without the array of Objects.hash
+		int result = d;
+		result = 31 * result + (m == null ? 0 : m.hashCode());
+		result = 31 * result + variant;
+		result = 31 * result + (specialValues == null ? 0 : specialValues.hashCode());
+		return 31 * result + (specialValues2 == null ? 0 : specialValues2.hashCode());
 	}
 }

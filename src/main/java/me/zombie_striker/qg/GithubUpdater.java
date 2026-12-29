@@ -1,124 +1,145 @@
 package me.zombie_striker.qg;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import me.zombie_striker.qg.utils.ErrorReporter;
-import java.io.*;
-import java.net.*;
-import com.google.gson.*;
-import org.bukkit.*;
-import org.bukkit.plugin.Plugin;
 import me.zombie_striker.qg.utils.FoliaRunnable;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.net.URL;
+import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.jar.JarFile;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Downloads new GitHub releases to the server's update folder, so they are installed on the next restart.
+ * New major versions are only announced, since they can need manual changes.
+ */
 public class GithubUpdater {
+    private static final int TIMEOUT_MILLIS = 15000;
+    private static final Pattern VERSION = Pattern.compile("\\d+(?:\\.\\d+)*");
 
-	public static boolean autoUpdate(final Plugin main, String author, String githubProject, String jarname) {
-		if (main.getDescription().getVersion().endsWith("SNAPSHOT")) {
-			QAMain.getInstance().getLogger().info("[Updater] You are using a BETA version of the plugin. Updater is disabled, please check updates manually.");
-			return false;
-		}
+    private final QAMain plugin;
+    private final String repository;
+    private final String jarName;
 
-		try {
-			String version = main.getDescription().getVersion();
-			String parseVersion = version.replace(".", "");
+    public GithubUpdater(QAMain plugin, String author, String project, String jarName) {
+        this.plugin = plugin;
+        this.repository = author + "/" + project;
+        this.jarName = jarName;
+    }
 
-			String tagname = null;
-			URL api = new URL("https://api.github.com/repos/" + author + "/" + githubProject + "/releases/latest");
-			URLConnection con = api.openConnection();
-			con.setConnectTimeout(15000);
-			con.setReadTimeout(15000);
+    /**
+     * Checks for updates without blocking the server.
+     */
+    public void checkAsync() {
+        if (plugin.getDescription().getVersion().endsWith("SNAPSHOT")) {
+            plugin.getLogger().info("[Updater] You are using a BETA version of the plugin. Updater is disabled, please check updates manually.");
+            return;
+        }
 
-			JsonObject json = null;
-			try {
-				json = new JsonParser().parse(new InputStreamReader(con.getInputStream())).getAsJsonObject();
-			} catch (IOException | RuntimeException e45) {
-				// GitHub unreachable or rate limited
-				return false;
-			}
-			tagname = json.get("tag_name").getAsString();
+        FoliaRunnable.runTaskAsync(plugin, this::check);
+    }
 
-			String parsedTagName = tagname.replace(".", "");
+    private void check() {
+        String tag;
+        try {
+            tag = this.fetchLatestTag();
+        } catch (IOException | RuntimeException e) {
+            // GitHub is unreachable or rate limited
+            return;
+        }
 
-			int latestVersion = Integer.parseInt(parsedTagName.substring(1).replaceAll("[^\\d.]", ""));
-			int parsedVersion = Integer.parseInt(parseVersion.replaceAll("[^\\d.]", ""));
+        try {
+            int[] current = parseVersion(plugin.getDescription().getVersion());
+            int[] latest = parseVersion(tag);
+            if (compare(latest, current) <= 0) return;
 
-			final URL download = new URL("https://github.com/" + author + "/" + githubProject + "/releases/download/"
-					+ tagname + "/" + jarname);
+            if (latest[0] != current[0]) {
+                plugin.getLogger().info("[Updater] " + tag + " is available. It is a new major version, so it has to be installed manually: https://github.com/"
+                        + repository + "/releases/latest");
+                return;
+            }
 
-			if (latestVersion > parsedVersion) {
-				Bukkit.getConsoleSender()
-						.sendMessage(ChatColor.GREEN + "Found a new version of " + ChatColor.GOLD
-								+ main.getDescription().getName() + ": " + ChatColor.WHITE + tagname
-								+ ChatColor.LIGHT_PURPLE + " downloading now!!");
+            plugin.getLogger().info("[Updater] Found a new version: " + tag + ". Downloading it now.");
+            this.download(tag);
+        } catch (IOException | RuntimeException e) {
+            ErrorReporter.report("downloading the update", e);
+        }
+    }
 
-				new FoliaRunnable() {
+    private String fetchLatestTag() throws IOException {
+        URLConnection connection = this.open("https://api.github.com/repos/" + repository + "/releases/latest");
+        try (Reader reader = new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)) {
+            JsonObject release = new JsonParser().parse(reader).getAsJsonObject();
+            return release.get("tag_name").getAsString();
+        }
+    }
 
-					@Override
-					public void run() {
-						try {
+    private void download(String tag) throws IOException {
+        if (plugin.getServer().getUpdateFolder().isEmpty()) {
+            plugin.getLogger().warning("[Updater] The update folder is disabled in bukkit.yml, please install " + tag + " manually.");
+            return;
+        }
 
-							InputStream in = download.openStream();
+        File updateFolder = plugin.getServer().getUpdateFolderFile();
+        Files.createDirectories(updateFolder.toPath());
+        // The server replaces the plugin with the file of the same name in the update folder
+        File target = new File(updateFolder, plugin.getPluginFile().getName());
+        File partial = new File(updateFolder, target.getName() + ".part");
 
-							File pluginFile = null;
+        try {
+            URLConnection connection = this.open("https://github.com/" + repository + "/releases/download/" + tag + "/" + jarName);
+            try (InputStream in = connection.getInputStream()) {
+                Files.copy(in, partial.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
 
-							try {
-								pluginFile = new File(URLDecoder.decode(
-										this.getClass().getProtectionDomain().getCodeSource().getLocation().getPath(),
-										"UTF-8"));
-							} catch (UnsupportedEncodingException e) {
-								throw new RuntimeException("You don't have a good text codec on your system", e);
-							}
+            try (JarFile jar = new JarFile(partial)) {
+                if (jar.getEntry("plugin.yml") == null)
+                    throw new IOException("The downloaded file is not a plugin");
+            }
 
-							// File temp = new File("plugins/update");
-							// if (!temp.exists()) {
-							// temp.mkdir();
-							// }
+            Files.move(partial.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            plugin.getLogger().info("[Updater] " + tag + " will be installed on the next restart.");
+        } finally {
+            Files.deleteIfExists(partial.toPath());
+        }
+    }
 
-							File tempInCaseSomethingGoesWrong = new File(main.getName() + "-backup.jar");
-							copy(new FileInputStream(pluginFile), new FileOutputStream(tempInCaseSomethingGoesWrong));
+    private URLConnection open(String url) throws IOException {
+        URLConnection connection = new URL(url).openConnection();
+        connection.setConnectTimeout(TIMEOUT_MILLIS);
+        connection.setReadTimeout(TIMEOUT_MILLIS);
+        return connection;
+    }
 
-							// Path path = new File("plugins/update" + File.separator + "COD.jar").toPath();
-							pluginFile.setWritable(true, false);
-							pluginFile.delete();
-							// Files.copy(in, pluginFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-							copy(in, new FileOutputStream(pluginFile));
+    /**
+     * @return The numbers of a version such as {@code 2.2.10} or {@code v2.2.10}.
+     */
+    static int[] parseVersion(String version) {
+        Matcher matcher = VERSION.matcher(version);
+        if (!matcher.find())
+            throw new IllegalArgumentException("Unknown version format: " + version);
+        String[] parts = matcher.group().split("\\.");
+        int[] numbers = new int[parts.length];
+        for (int i = 0; i < parts.length; i++)
+            numbers[i] = Integer.parseInt(parts[i]);
+        return numbers;
+    }
 
-							if (pluginFile.length() < 1000) {
-								// Plugin is too small. Keep old version in case new one is
-								// incomplete/nonexistant
-								copy(new FileInputStream(tempInCaseSomethingGoesWrong),
-										new FileOutputStream(pluginFile));
-							} else {
-								// Plugin is valid, and we can delete the temp
-								tempInCaseSomethingGoesWrong.delete();
-							}
-
-						} catch (IOException e) {
-							ErrorReporter.report("installing the downloaded update", e);
-						}
-					}
-				}.runTaskLaterAsynchronously(main, 0);
-				return true;
-			}
-		} catch (IOException e) {
-			ErrorReporter.report("checking for updates", e);
-		}
-		return false;
-	}
-
-	private static long copy(InputStream in, OutputStream out) throws IOException {
-		long bytes = 0;
-		byte[] buf = new byte[0x1000];
-		while (true) {
-			int r = in.read(buf);
-			if (r == -1)
-				break;
-			out.write(buf, 0, r);
-			bytes += r;
-			// debug("Another 4K, current: " + r);
-		}
-		out.flush();
-		out.close();
-		in.close();
-		return bytes;
-	}
-
+    static int compare(int[] first, int[] second) {
+        for (int i = 0; i < Math.max(first.length, second.length); i++) {
+            int difference = Integer.compare(i < first.length ? first[i] : 0, i < second.length ? second[i] : 0);
+            if (difference != 0) return difference;
+        }
+        return 0;
+    }
 }

@@ -17,15 +17,10 @@ public class BreakactionCharger implements ChargingHandler {
 	Set<UUID> timeC = ConcurrentHashMap.newKeySet();
 	Set<UUID> timeR = ConcurrentHashMap.newKeySet();
 
-	public BreakactionCharger() {
-		ChargingManager.add(this);
-	}
-	
 	@Override
 	public boolean isCharging(Player player) {
 		return timeC.contains(player.getUniqueId());
 	}
-
 
 	@Override
 	public boolean shoot(Gun g, final Player player, ItemStack stack) {
@@ -53,7 +48,6 @@ public class BreakactionCharger implements ChargingHandler {
 		return true;
 	}
 
-
 	@Override
 	public String getName() {
 		return ChargingManager.BREAKACTION;
@@ -63,5 +57,11 @@ public class BreakactionCharger implements ChargingHandler {
 	public String getDefaultChargingSound() {
 		return WeaponSounds.RELOAD_BULLET.getSoundName();
 		//g.getChargingSound()
+	}
+
+	@Override
+	public void onQuit(UUID player) {
+		timeC.remove(player);
+		timeR.remove(player);
 	}
 }

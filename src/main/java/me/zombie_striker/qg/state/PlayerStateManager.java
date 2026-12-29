@@ -27,6 +27,8 @@ public final class PlayerStateManager {
     private final Set<UUID> scoping = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Double> bleedoutMultiplier = new ConcurrentHashMap<>();
     private final Map<UUID, Double> bloodLevel = new ConcurrentHashMap<>();
+    private final Set<UUID> ignoredClicks = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> ignoredDropReloads = ConcurrentHashMap.newKeySet();
 
     /**
      * @return The time (millis) each player last switched weapon.
@@ -88,6 +90,21 @@ public final class PlayerStateManager {
     }
 
     /**
+     * @return Players whose clicks are ignored for a moment, because the game sends one along with another action
+     * that was already handled (such as reloading by dropping the gun).
+     */
+    public Set<UUID> getIgnoredClicks() {
+        return ignoredClicks;
+    }
+
+    /**
+     * @return Players who are dropping a gun from their inventory, which must not reload it.
+     */
+    public Set<UUID> getIgnoredDropReloads() {
+        return ignoredDropReloads;
+    }
+
+    /**
      * Removes the state that only matters while the player is online and cancels their tasks.
      */
     public void onQuit(UUID player) {
@@ -95,6 +112,8 @@ public final class PlayerStateManager {
         lastMoveLocation.remove(player);
         recoilCounter.remove(player);
         slotBeforeIronsights.remove(player);
+        ignoredClicks.remove(player);
+        ignoredDropReloads.remove(player);
         cancel(rapidFireTasks.remove(player));
         cancel(burstFireTasks.remove(player));
         cancel(delayedBurstFireTasks.remove(player));
@@ -121,6 +140,8 @@ public final class PlayerStateManager {
         lastMoveLocation.clear();
         recoilCounter.clear();
         slotBeforeIronsights.clear();
+        ignoredClicks.clear();
+        ignoredDropReloads.clear();
         scoping.clear();
         bleedoutMultiplier.clear();
         bloodLevel.clear();

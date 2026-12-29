@@ -1,5 +1,7 @@
 package me.zombie_striker.qg.guns.projectiles;
 
+import me.zombie_striker.qg.registration.RegistrationManager;
+
 import java.util.HashMap;
 
 public class ProjectileManager {
@@ -10,13 +12,15 @@ public class ProjectileManager {
 	public static final String MINI_NUKE = "MiniNuke";
 	public static final String FIRE = "FlameThrower";
 	
-	public static final HashMap<String, RealtimeCalculationProjectile> handlers = new HashMap<>();
+	private static final RegistrationManager<RealtimeCalculationProjectile> REGISTRY = new RegistrationManager<>();
+	/** The registered handlers by name. Use {@link #add} to register one. */
+	public static final HashMap<String, RealtimeCalculationProjectile> handlers = REGISTRY.getItems();
 
 	public static void add(RealtimeCalculationProjectile c) {
-		handlers.put(c.getName(), c);
+		REGISTRY.register(c.getName(), c);
 	}
 
 	public static RealtimeCalculationProjectile getHandler(String name) {
-		return handlers.get(name);
+		return REGISTRY.get(name);
 	}
 }

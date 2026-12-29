@@ -1,5 +1,7 @@
 package me.zombie_striker.qg.guns.chargers;
 
+import me.zombie_striker.qg.registration.RegistrationManager;
+
 import java.util.HashMap;
 
 public class ChargingManager {
@@ -20,13 +22,15 @@ public class ChargingManager {
 	public static final String LEGACY_HOMINGRPG = ("HomingRPG");
 	
 
-	public static final HashMap<String, ChargingHandler> handlers = new HashMap<>();
+	private static final RegistrationManager<ChargingHandler> REGISTRY = new RegistrationManager<>();
+	/** The registered handlers by name. Use {@link #add} to register one. */
+	public static final HashMap<String, ChargingHandler> handlers = REGISTRY.getItems();
 
 	public static void add(ChargingHandler c) {
-		handlers.put(c.getName(), c);
+		REGISTRY.register(c.getName(), c);
 	}
 
 	public static ChargingHandler getHandler(String name) {
-		return handlers.get(name);
+		return REGISTRY.get(name);
 	}
 }

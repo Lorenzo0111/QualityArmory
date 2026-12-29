@@ -121,8 +121,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 
 	public boolean onPull(Player e, ItemStack usedItem) {
 		Player thrower = e.getPlayer();
-		if(!QAMain.getConfiguration().features.enableAutoArmGrenades)
-		if (ThrowableItemRegistry.containsKey(thrower)) {
+		if (!QAMain.getConfiguration().features.enableAutoArmGrenades && ThrowableItemRegistry.containsKey(thrower)) {
 			thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().grenade.alreadyPulled);
 			thrower.playSound(thrower.getLocation(), WeaponSounds.RELOAD_BULLET.getSoundName(), 1, 1);
 			QAMain.DEBUG("Already pin out");
@@ -154,7 +153,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 
 	private void handleThrowableTick(ThrowableHolder h) {
 		if (h.getHolder() instanceof Player) {
-			QAMain.DEBUG("Player did not throw. Damaged for " + dmageLevel);
+			QAMain.DEBUG(() -> "Player did not throw. Damaged for " + dmageLevel);
 			removeGrenade(((Player) h.getHolder()));
 			((Player) h.getHolder()).damage(dmageLevel);
 		}
@@ -185,7 +184,7 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 				FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 					if (!ExplosionHandler.canAffect(holderLoc, target, thro)) return;
 					double dam = (dmageLevel / target.getLocation().distance(holderLoc));
-					QAMain.DEBUG("Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
+					QAMain.DEBUG(() -> "Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
 					GunDamageHandler.damage(target, dam, thro, false);
 				});
 			}
@@ -231,8 +230,6 @@ public class Grenade extends CustomBaseObject implements ThrowableItems {
 
 	@Override
 	public boolean onSwapTo(Player shooter, ItemStack usedItem) {
-		if (getSoundOnEquip() != null)
-			shooter.getWorld().playSound(shooter.getLocation(), getSoundOnEquip(), getSoundOnEquipVolume(), 1);
 		return false;
 	}
 

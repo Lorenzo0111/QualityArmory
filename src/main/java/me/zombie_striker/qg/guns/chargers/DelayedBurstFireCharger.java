@@ -16,11 +16,6 @@ import me.zombie_striker.qg.guns.utils.GunUtil;
 
 public class DelayedBurstFireCharger implements ChargingHandler {
 
-
-	public DelayedBurstFireCharger() {
-		ChargingManager.add(this);
-	}
-
 	@Override
 	public boolean isCharging(Player player) {
 		return QAMain.getPlayerState().getDelayedBurstFireTasks().containsKey(player.getUniqueId());

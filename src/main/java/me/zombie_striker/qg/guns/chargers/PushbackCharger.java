@@ -13,11 +13,6 @@ import me.zombie_striker.qg.guns.utils.GunUtil;
 
 public class PushbackCharger implements ChargingHandler {
 
-	
-	public PushbackCharger() {
-		ChargingManager.add(this);
-	}
-
 	@Override
 	public String getName() {
 		return ChargingManager.PUSHBACK;

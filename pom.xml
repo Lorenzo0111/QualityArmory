@@ -326,14 +326,6 @@
                     <include>*</include>
                 </includes>
             </resource>
-            <resource>
-                <directory>src</directory>
-                <targetPath>src</targetPath>
-                <includes>
-                    <include>**/*.java</include>
-                    <include>**/*.gwt.xml</include>
-                </includes>
-            </resource>
         </resources>
 
         <plugins>

@@ -21,9 +21,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 public class FireProjectile implements RealtimeCalculationProjectile {
-	public FireProjectile() {
-		ProjectileManager.add(this);
-	}
 
 	@SuppressWarnings("deprecation")
 	@Override

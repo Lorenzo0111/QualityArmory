@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class LocalUtils {
+    private static final Pattern HEX_COLOR = Pattern.compile("&(#[A-Fa-f0-9]{6})");
     private static boolean hexColorSupport;
 
     static {
@@ -23,13 +24,12 @@ public class LocalUtils {
 
     private static String translateAlternateHexColorCodes(Character c,String string){
         string = ChatColor.translateAlternateColorCodes(c, string);
-        if(string.length() < 7 || !string.contains("#")) return string;
-        Matcher matcher = Pattern.compile("&#[A-Fa-f0-9]{6}").matcher(string);
-        while (matcher.find()) {
-            String match = matcher.group(0);
-            string = string.replace(match, net.md_5.bungee.api.ChatColor.of(match).toString());
-        }
-        return string;
+        if (!string.contains("&#")) return string;
+        Matcher matcher = HEX_COLOR.matcher(string);
+        StringBuffer result = new StringBuffer();
+        while (matcher.find())
+            matcher.appendReplacement(result, net.md_5.bungee.api.ChatColor.of(matcher.group(1)).toString());
+        return matcher.appendTail(result).toString();
     }
 
     public static String colorize(String string){

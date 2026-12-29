@@ -130,8 +130,6 @@ public class Ammo extends CustomBaseObject {
 
 	@Override
 	public boolean onSwapTo(Player shooter, ItemStack usedItem) {
-		if (getSoundOnEquip() != null)
-			shooter.getWorld().playSound(shooter.getLocation(), getSoundOnEquip(), getSoundOnEquipVolume(), 1);
 		return false;
 	}
 

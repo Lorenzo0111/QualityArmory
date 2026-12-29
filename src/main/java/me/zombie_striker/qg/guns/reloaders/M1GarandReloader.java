@@ -12,12 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class M1GarandReloader implements ReloadingHandler{
 
-
-	public M1GarandReloader() {
-		ReloadingManager.add(this);
-	}
-
 	Set<UUID> timeR = ConcurrentHashMap.newKeySet();
+
 	@Override
 	public boolean isReloading(Player player) {
 		return timeR.contains(player.getUniqueId());
@@ -45,5 +41,10 @@ public class M1GarandReloader implements ReloadingHandler{
 	@Override
 	public String getDefaultReloadingSound() {
 		return WeaponSounds.RELOAD_SLIDE.getSoundName();
+	}
+
+	@Override
+	public void onQuit(UUID player) {
+		timeR.remove(player);
 	}
 }

@@ -102,7 +102,7 @@ public class StickyGrenades extends Grenade {
 					FoliaRunnable.runEntityTask(QAMain.getInstance(), target, () -> {
 						if (!ExplosionHandler.canAffect(holderLoc, target, thro)) return;
 						double dam = (dmageLevel / target.getLocation().distance(holderLoc));
-						QAMain.DEBUG("Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
+						QAMain.DEBUG(() -> "Grenade-Damaging " + target.getName() + " : " + dam + " DAM.");
 						GunDamageHandler.damage(target, dam, thro, false);
 					});
 				}
@@ -114,8 +114,7 @@ public class StickyGrenades extends Grenade {
 
 	@Override
 	public boolean onPull(Player thrower, ItemStack usedItem) {
-		if(!QAMain.getConfiguration().features.enableAutoArmGrenades)
-		if (ThrowableItemRegistry.containsKey(thrower)) {
+		if (!QAMain.getConfiguration().features.enableAutoArmGrenades && ThrowableItemRegistry.containsKey(thrower)) {
 			thrower.sendMessage(QAMain.getMessages().general.prefix + QAMain.getMessages().grenade.alreadyPulled);
 			thrower.playSound(thrower.getLocation(), Sound.ENTITY_ARROW_SHOOT, 1, 1);
 			return true;

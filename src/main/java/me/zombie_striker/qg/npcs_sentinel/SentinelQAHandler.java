@@ -36,7 +36,7 @@ public class SentinelQAHandler extends SentinelIntegration {
 		}
 		ItemStack itm = ((Player) st.getLivingEntity()).getItemInHand();
 		Gun g = QualityArmory.getGun(itm);
-		QAMain.DEBUG("Getting gun! gun = "+g);
+		QAMain.DEBUG(() -> "Getting gun! gun = "+g);
 		if (g == null)
 			return false;
 		// CSDirector direc = (CSDirector)

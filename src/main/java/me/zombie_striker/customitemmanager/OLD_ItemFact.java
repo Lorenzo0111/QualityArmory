@@ -108,6 +108,8 @@ public class OLD_ItemFact {
 		return ironsights;
 	}
 
+	/** @deprecated Never detected duplicates: always returns false. Kept for addons. */
+	@Deprecated
 	public static boolean sameGun(ItemStack is1, ItemStack is2) {
 		return false;
 	}

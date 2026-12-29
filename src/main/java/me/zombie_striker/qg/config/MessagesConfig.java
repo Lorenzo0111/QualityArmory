@@ -55,6 +55,9 @@ public class MessagesConfig extends BaseConfiguration {
         public String consoleRequiresPlayer = " A player is required from the console. /QA give <item> <player> [amount]";
         @Config
         public String playerOnly = " This command can only be used by players.";
+        @Comment("Name of the item shown in menus when an item can't be loaded")
+        @Config
+        public String itemLoadError = "&cError loading item";
     }
 
     @Section
@@ -90,6 +93,14 @@ public class MessagesConfig extends BaseConfiguration {
         public String givingItemOther = " Adding %item% to %player%'s inventory";
         @Config
         public String resourcepackOverride = " Overriding resourcepack requirement.";
+        @Comment("Placeholders: %version%")
+        @Config
+        public String version = "&f This server is using version &a%version%&f of QualityArmory";
+        @Config
+        public String changelogHeader = "--==Changelog==--";
+        @Comment("Placeholders: %state% (true or false)")
+        @Config
+        public String debugToggled = " Console debugging set to %state%";
     }
 
     @Section
@@ -179,6 +190,9 @@ public class MessagesConfig extends BaseConfiguration {
         public String crafts = "Crafts";
         @Config(oldPath = "Lore_Returns")
         public String returns = "Returns";
+        @Comment("Added to guns that support 1.8 clients, when ViaRewind is installed")
+        @Config
+        public String legacyWeapon = "&71.8 Weapon";
 
         public Controls controls = new Controls();
 
@@ -217,6 +231,10 @@ public class MessagesConfig extends BaseConfiguration {
                 "%state% (one of reloading, ammo-count or out-of-ammo)"})
         @Config(oldPath = "HotbarMessage")
         public String hotbarFormat = "%name% = %amount%/%max% %state%";
+        @Comment({"Death message of players killed with a gun. Guns can have their own with killed-by-message in their file.",
+                "Placeholders: %player%, %killer%, %name% (name of the gun)"})
+        @Config
+        public String deathMessage = "%player% was shot by %killer% using a %name%";
     }
 
     @Section
@@ -236,6 +254,9 @@ public class MessagesConfig extends BaseConfiguration {
         public String fullyHealedOther = "&f%player% is already fully healed. No need for this right now!";
         @Config(oldPath = "Medkit-Healing")
         public String healing = "Healing";
+        @Comment("Placeholders: %percent%")
+        @Config
+        public String healingProgress = "%percent% percent!";
         @Config(oldPath = "Medkit-Bleeding")
         public String bleedingRate = "Blood-Loss Rate:";
     }

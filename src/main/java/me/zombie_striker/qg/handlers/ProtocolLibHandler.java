@@ -145,7 +145,7 @@ public class ProtocolLibHandler {
 
                         // Check if not main hand and iron sights are active
                         if (!slot.toString().contains("MAINHAND")) {
-                            QAMain.DEBUG("Not main hand slot: " + slot);
+                            QAMain.DEBUG(() -> "Not main hand slot: " + slot);
                             if (QualityArmory.isIronSights(targetPlayer.getInventory().getItemInMainHand())) {
                                 QAMain.DEBUG("Player using iron sights, cancelling packet");
                                 event.setCancelled(true);
@@ -196,7 +196,7 @@ public class ProtocolLibHandler {
                             clone.setItemMeta(crossbowMeta);
                         }
 
-                        QAMain.DEBUG("Prepared offhand item for packet: " + clone);
+                        QAMain.DEBUG(() -> "Prepared offhand item for packet: " + clone);
                         return clone;
                     }
                 });

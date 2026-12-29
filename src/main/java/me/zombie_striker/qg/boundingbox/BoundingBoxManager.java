@@ -42,7 +42,9 @@ public class BoundingBoxManager {
 	public static final NullBoundingBox NULL = new NullBoundingBox();
 
 	//public static final ComplexAnimalBoundingBox CAVE_SPIDER = new ComplexAnimalBoundingBox(0.5,0.5,0.15,0.5,0.2,0.4);
-	//TODO: SLIMES
+	/** Slimes and magma cubes, scaled by their size. */
+	public static final SlimeBoundingBox SLIME = new SlimeBoundingBox();
+
 	private static HashMap<UUID, AbstractBoundingBox> entityBoundbox = new HashMap<>();
 	private static HashMap<EntityType, AbstractBoundingBox> entityTypeBoundingBox = new HashMap<>();
 
@@ -142,6 +144,9 @@ public class BoundingBoxManager {
 		setEntityTypeBoundingBox("ELDER_GUARDIAN", GUARDIAN);
 		setEntityTypeBoundingBox("VEX", BAT);
 		setEntityTypeBoundingBox("PARROT", BAT);
+
+		setEntityTypeBoundingBox("SLIME", SLIME);
+		setEntityTypeBoundingBox("MAGMA_CUBE", SLIME);
 
 		//idk. 1.12 ish?
 		setEntityTypeBoundingBox("ENDERMITE", SILVERFISH);

@@ -18,9 +18,7 @@ public class PumpactionCharger implements ChargingHandler {
 
 	Set<UUID> timeC = ConcurrentHashMap.newKeySet();
 	Set<UUID> timeR = ConcurrentHashMap.newKeySet();
-public PumpactionCharger() {
-	ChargingManager.add(this);
-}
+
 	@Override
 	public boolean isCharging(Player player) {
 		return timeC.contains(player.getUniqueId());
@@ -73,7 +71,6 @@ public PumpactionCharger() {
 		return true;
 	}
 
-
 	@Override
 	public String getName() {
 
@@ -85,4 +82,9 @@ public PumpactionCharger() {
 		//g.getChargingSound()
 	}
 
+	@Override
+	public void onQuit(UUID player) {
+		timeC.remove(player);
+		timeR.remove(player);
+	}
 }

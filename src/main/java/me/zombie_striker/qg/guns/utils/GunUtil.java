@@ -9,37 +9,23 @@ import com.alessiodp.parties.api.Parties;
 import com.alessiodp.parties.api.interfaces.PartiesAPI;
 import com.alessiodp.parties.api.interfaces.Party;
 import com.alessiodp.parties.api.interfaces.PartyPlayer;
-import com.cryptomorin.xseries.XAttribute;
 import me.zombie_striker.customitemmanager.CustomBaseObject;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
-import me.zombie_striker.qg.api.QAHeadShotEvent;
-import me.zombie_striker.qg.api.QAWeaponDamageBlockEvent;
-import me.zombie_striker.qg.api.QAWeaponDamageEntityEvent;
 import me.zombie_striker.qg.api.QualityArmory;
-import me.zombie_striker.qg.armor.BulletProtectionUtil;
-import me.zombie_striker.qg.boundingbox.AbstractBoundingBox;
-import me.zombie_striker.qg.boundingbox.BoundingBoxManager;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.*;
 import me.zombie_striker.qg.hooks.CitizensHook;
-import me.zombie_striker.qg.hooks.CoreProtectHook;
-import me.zombie_striker.qg.hooks.protection.ProtectionHandler;
-import me.zombie_striker.qg.utils.BlockRegenData;
 import me.zombie_striker.qg.utils.FoliaRunnable;
 import org.bukkit.*;
-import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import ru.beykerykt.minecraft.lightapi.common.LightAPI;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -55,7 +41,7 @@ public class GunUtil {
 		if (task != null)
 			task.cancel();
 	}
-	private static final double MIN_POSITIVE_STEP = 0.001;
+	static final double MIN_POSITIVE_STEP = 0.001;
 
 
 	public static void shootHandler(Gun g, Player p) {
@@ -107,21 +93,6 @@ public class GunUtil {
 		return QAMain.getConfiguration().weapons.bulletsPassThroughNpcs && e.hasMetadata("NPC");
 	}
 
-	static final class BulletHit {
-		final Entity entity;
-		final AbstractBoundingBox box;
-		final Location location;
-		/** Distance from the start of the shot to the point where the bullet hit the entity. */
-		final double distance;
-
-		BulletHit(Entity entity, AbstractBoundingBox box, Location location, double distance) {
-			this.entity = entity;
-			this.box = box;
-			this.location = location;
-			this.distance = distance;
-		}
-	}
-
 	public static double getTargetedSolidMaxDistance(Vector v, Location start, double maxDistance) {
 		Location test = start.clone();
 		World world = test.getWorld();
@@ -142,345 +113,91 @@ public class GunUtil {
 		return maxDistance;
 	}
 
-	@SuppressWarnings("deprecation")
 	public static void shootInstantVector(Gun g, Player p, double sway, double damage, int shots, int range) {
-		boolean timingsReport = false;
-		long time1 = System.currentTimeMillis();
-		long time2 = 0;
-		long time3 = 0;
-		long time4point5 = 0;
-		long time4 = 0;
+		double bulletStep = Math.max(QAMain.getConfiguration().weapons.detection.bulletStep, MIN_POSITIVE_STEP);
+		Location start = p.getEyeLocation().add(p.getVelocity());
+		List<Vector> directions = new ArrayList<>();
 		for (int i = 0; i < shots; i++) {
-			Location start = p.getEyeLocation().clone();
+			directions.add(p.getLocation().getDirection().normalize().add(new Vector((Math.random() * 2 * sway) - sway,
+					(Math.random() * 2 * sway) - sway, (Math.random() * 2 * sway) - sway)).normalize());
+		}
 
-			start.add(p.getVelocity());
+		BulletTracer tracer = new BulletTracer(p, start, e -> canHit(p, e));
+		// With several bullets the first ones can open the way for the others, so don't stop at the current blocks
+		if (shots > 1)
+			tracer.findNearby(directions, range);
 
+		for (Vector direction : directions) {
+			double maxDistance = getTargetedSolidMaxDistance(direction.clone().multiply(bulletStep), start, range);
+			if (shots == 1)
+				tracer.findNearby(directions, maxDistance);
 
-			Vector normalizedDirection = p.getLocation().getDirection().normalize();
-			normalizedDirection.add(new Vector((Math.random() * 2 * sway) - sway, (Math.random() * 2 * sway) - sway,
-					(Math.random() * 2 * sway) - sway));
-			normalizedDirection = normalizedDirection.normalize();
-			double bulletStep = Math.max(QAMain.getConfiguration().weapons.detection.bulletStep, MIN_POSITIVE_STEP);
-			Vector step = normalizedDirection.clone().multiply(bulletStep);
-
-			List<BulletHit> hits = new ArrayList<>();
-
-			double maxDistance = getTargetedSolidMaxDistance(step, start, range);
-			double maxEntityDistance = maxDistance;
-			double maxEntityDistanceSquared = maxDistance * maxDistance;
-
-			List<Location> blocksThatWillPLAYBreak = new ArrayList<>();
-			List<Block> blocksThatWillBreak = new ArrayList<>();
-
-			Location centerTest = start.clone().add(normalizedDirection.clone().multiply(maxDistance / 2));
-
-			for (Entity e : centerTest.getWorld().getNearbyEntities(centerTest, maxDistance / 2, maxDistance / 2,
-					maxDistance / 2)) {
-				if (e instanceof Damageable) {
-					if (QAMain.getConfiguration().weapons.impenetrableEntities.contains(e.getType()) || shouldBulletPassThrough(e))
-						continue;
-
-					if (e != p && e != p.getVehicle() && e != p.getPassenger()) {
-						double entityDistanceSquared = e.getLocation().distanceSquared(start);
-						if (entityDistanceSquared >= maxEntityDistanceSquared)
-							continue;
-						double entityDistance = e.getLocation().distance(start);
-
-						AbstractBoundingBox box = BoundingBoxManager.getBoundingBox(e);
-
-						Location bulletLocationTest = start.clone();
-						// If the entity is close to the line of fire.
-
-						if (QAMain.getConfiguration().interactions.preventHiddenPlayersHit && !canSee(p, e)) {
-							QAMain.DEBUG("Prevented shooting a hidden player: " + e.getName());
-							continue;
-						}
-
-						if (e instanceof Player) {
-							Player player = (Player) e;
-							if (player.getGameMode() == GameMode.SPECTATOR) {
-								continue;
-							}
-							if (QAMain.getIntegrations().hasParties() && (!QAMain.getConfiguration().compat.friendlyFire)) {
-								try {
-									PartiesAPI api = Parties.getApi();
-									PartyPlayer pp1 = api.getPartyPlayer(p.getUniqueId());
-									PartyPlayer pp2 = api.getPartyPlayer(e.getUniqueId());
-									if (pp1.getPartyId() != null && pp1.getPartyId().equals(pp2.getPartyId())) {
-										Party party = api.getParty(pp1.getPartyId());
-										if (party != null && party.isFriendlyFireProtected()) {
-											continue;
-										}
-									}
-								} catch (RuntimeException | LinkageError e43) {
-									ErrorReporter.report("checking Parties friendly fire", e43);
-								}
-							}
-						}
-						// Clear this to make sure
-						double checkDistanceMax = box.maximumCheckingDistance(e);
-						double startDistance = Math.max(entityDistance - (checkDistanceMax), 0);
-
-						//Get it somewhere close to the entity
-						if (startDistance > 0)
-							bulletLocationTest.add(normalizedDirection.clone().multiply(startDistance));
-
-						for (double testDistance = startDistance; testDistance < entityDistance + (checkDistanceMax); testDistance += step.length()) {
-							bulletLocationTest.add(step);
-							if (box.intersects(p, bulletLocationTest, e)) {
-								hits.add(new BulletHit(e, box, bulletLocationTest, bulletLocationTest.distance(start)));
-								//headShot = box.allowsHeadshots() ? box.intersectsHead(bulletLocationTest, e) : false;
-								break;
-							}
-						}
-					}
-				}
-			}
-			time2 = System.currentTimeMillis();
-
-
-			hits.sort(Comparator.comparingDouble(hit -> hit.distance));
+			double bulletDistance = maxDistance;
+			List<BulletHit> hits = tracer.trace(direction, maxDistance, bulletStep);
+			if (hits.isEmpty())
+				QAMain.DEBUG("No entities hit.");
 			// A passenger can be damaged through its vehicle and also be in the hit list
 			Set<Entity> damagedEntities = new HashSet<>();
 			for (BulletHit hit : hits) {
-				Entity hitTarget = hit.entity;
-				AbstractBoundingBox hitBox = hit.box;
-				Location bulletHitLoc = hit.location;
 				// The hit point can be slightly past the block that stops the bullet
-				maxEntityDistance = Math.min(hit.distance, maxDistance);
+				bulletDistance = Math.min(hit.distance, maxDistance);
+				if (damagedEntities.add(hit.entity) && QualityArmory.allowGunsInRegion(hit.entity.getLocation(), p, hit.entity))
+					BulletDamage.apply(g, p, damage, direction, hit, damagedEntities);
 
-				if (damagedEntities.add(hitTarget) && QualityArmory.allowGunsInRegion(hitTarget.getLocation(), p, hitTarget)) {
-
-					boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
-					if (headshot) {
-						QAMain.DEBUG("Headshot!");
-						if (QAMain.getConfiguration().weapons.headshot.playNotificationSound) {
-							playNotificationSound(p, QAMain.getConfiguration().weapons.headshot.notificationSound);
-						}
-					} else if (QAMain.getConfiguration().weapons.hitSound.enabled
-							&& (!QAMain.getConfiguration().weapons.hitSound.requirePermission || p.hasPermission("qualityarmory.hitsound"))) {
-						playNotificationSound(p, QAMain.getConfiguration().weapons.hitSound.sound);
-					}
-
-					boolean negateHeadshot = false;
-					boolean bulletProtection = false;
-
-					if (hitTarget instanceof Player) {
-						bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);
-						if (headshot) {
-							negateHeadshot = BulletProtectionUtil.negatesHeadshot((Player) hitTarget);
-						}
-					}
-
-                    double damageMAX = damage * (bulletProtection ? 0.1 : 1)
-                            * ((headshot && !negateHeadshot) ? (
-                            QAMain.getConfiguration().weapons.headshot.instantKill && !QAMain.getConfiguration().weapons.headshot.blacklist.contains(hitTarget.getType())
-                                    ? 50 * g.getHeadshotMultiplier() : g.getHeadshotMultiplier())
-                            : 1);
-
-					QAWeaponDamageEntityEvent shootevent = new QAWeaponDamageEntityEvent(p, g, hitTarget, headshot,
-							damage, bulletProtection);
-					Bukkit.getPluginManager().callEvent(shootevent);
-					if (!shootevent.isCancelled()) {
-						if (headshot) {
-							QAHeadShotEvent headshotevent = new QAHeadShotEvent(hitTarget, p, g);
-							Bukkit.getPluginManager().callEvent(headshotevent);
-							headshot = !headshotevent.isCancelled();
-						}
-						if (hitTarget instanceof Player) {
-							Player player = (Player) hitTarget;
-							if (!QAMain.getConfiguration().features.enableIgnoreArmorProtection && Compat.ITEM_ATTRIBUTES) {
-								try {
-									// damage = damage * ( 1 - min( 20, max( defensePoints / 5, defensePoints -
-									// damage / ( toughness / 4 + 2 ) ) ) / 25 )
-									double defensePoints = 0;
-									double toughness = 0;
-									for (ItemStack is : new ItemStack[]{player.getInventory().getHelmet(),
-											player.getInventory().getChestplate(), player.getInventory().getLeggings(),
-											player.getInventory().getBoots()}) {
-										if (is != null && is.hasItemMeta()) {
-											Collection<AttributeModifier> attributes = is.getItemMeta().getAttributeModifiers(XAttribute.ARMOR.get());
-											Collection<AttributeModifier> toughnessAttributes = is.getItemMeta().getAttributeModifiers(XAttribute.ARMOR_TOUGHNESS.get());
-
-											if (attributes != null && !attributes.isEmpty())
-												for (AttributeModifier a : attributes)
-													defensePoints += a.getAmount();
-											if (toughnessAttributes != null && !toughnessAttributes.isEmpty())
-												for (AttributeModifier a : toughnessAttributes)
-													toughness += a.getAmount();
-										}
-									}
-
-									QAMain.DEBUG("Applied armor protection: " + defensePoints);
-
-									damageMAX = damageMAX * Math.max(0, 1 - QAMain.getConfiguration().combat.armorEffectiveness * Math.min(20, Math.max(defensePoints / 5,
-											defensePoints - damageMAX / (toughness / 4 + 2))) / 25);
-								} catch (RuntimeException e5) {
-									ErrorReporter.report("applying armor protection", e5);
-								}
-							}
-
-							if (!bulletProtection) {
-								BulletWoundHandler.bulletHit((Player) hitTarget,
-										g.getAmmoType() == null ? 1 : g.getAmmoType().getPiercingDamage());
-							} else {
-								hitTarget.sendMessage(QAMain.getMessages().bleeding.protectedByKevlar);
-							}
-						}
-
-						if (hitTarget instanceof LivingEntity) {
-							((LivingEntity) hitTarget).setNoDamageTicks(0);
-							QAMain.DEBUG("Damaging entity " + hitTarget.getName() + " ( "
-									+ ((LivingEntity) hitTarget).getHealth() + "/"
-									+ ((LivingEntity) hitTarget).getMaxHealth() + " :" + damageMAX + " DAM)");
-						}
-						if (hitTarget instanceof Damageable) {
-							GunDamageHandler.damage((Damageable) hitTarget, damageMAX,
-									(QAMain.getConfiguration().features.anticheatFix || p.hasMetadata("NPC")) ? null : p, true);
-						}
-
-
-						if (hitTarget.getPassenger() instanceof Damageable
-								&& !shouldBulletPassThrough(hitTarget.getPassenger())
-								&& QualityArmory.allowGunsInRegion(hitTarget.getPassenger().getLocation(), p, hitTarget.getPassenger())
-								&& damagedEntities.add(hitTarget.getPassenger())) {
-							QAMain.DEBUG("Found a passenger (" + hitTarget.getPassenger().getName() + "). Damaging it.");
-
-							QAWeaponDamageEntityEvent passengerShoot = new QAWeaponDamageEntityEvent(p, g, hitTarget.getPassenger(), false,
-									damage, bulletProtection);
-							Bukkit.getPluginManager().callEvent(passengerShoot);
-
-							if (!passengerShoot.isCancelled()) {
-								GunDamageHandler.damage((Damageable) hitTarget.getPassenger(), damageMAX, p, true);
-							}
-						}
-					} else {
-						if (hitTarget instanceof LivingEntity) {
-							QAMain.DEBUG("Damaging entity CANCELED " + hitTarget.getName() + " ( "
-									+ ((LivingEntity) hitTarget).getHealth() + "/"
-									+ ((LivingEntity) hitTarget).getMaxHealth() + " :" + damageMAX + " DAM)");
-						} else {
-							QAMain.DEBUG("Damaging entity CANCELED " + hitTarget.getType() + ".");
-						}
-					}
-
-				}
-
-				if (!bulletContinuesThrough(hitTarget)) break;
-				maxEntityDistance = maxDistance;
-			}
-			if (hits.isEmpty()) {
-				QAMain.DEBUG("No entities hit.");
-			}
-			time3 = System.currentTimeMillis();
-			if (QAMain.getConfiguration().features.enableBulletTrails) {
-				List<Player> nonheard = start.getWorld().getPlayers();
-				nonheard.remove(p);
-				if (g.useMuzzleSmoke())
-					ParticleHandlers.spawnMuzzleSmoke(p, start.clone().add(step.clone().multiply(7)));
-				double distSqrt = maxEntityDistance;
-				double smokeSpacing = Math.max(QAMain.getConfiguration().features.bulletTrailsSpacing, MIN_POSITIVE_STEP);
-				Vector stepSmoke = normalizedDirection.clone().multiply(smokeSpacing);
-				for (double dist = 0; dist < distSqrt; dist += smokeSpacing) {
-					start.add(stepSmoke);
-
-					if (start.getBlock().getType() != Material.AIR) {
-						boolean solid = isSolid(start.getBlock(), start);
-						QAWeaponDamageBlockEvent blockevent = new QAWeaponDamageBlockEvent(p, g, start.getBlock());
-						Bukkit.getPluginManager().callEvent(blockevent);
-						if (!blockevent.isCancelled()) {
-							if ((solid || isBreakable(start.getBlock(), start)) && !blocksThatWillPLAYBreak.contains(
-									new Location(start.getWorld(), start.getBlockX(), start.getBlockY(), start.getBlockZ()))) {
-								blocksThatWillPLAYBreak.add(
-										new Location(start.getWorld(), start.getBlockX(), start.getBlockY(), start.getBlockZ()));
-							}
-
-							final Block block = start.getBlock();
-							final Material type = block.getType();
-							if ((QAMain.getBlockRules().isDestructable(type) || g.getBreakableMaterials().contains(type)) && ProtectionHandler.canBreak(start, p)) {
-								blocksThatWillBreak.add(block);
-							}
-						}
-
-						if (!solid) {
-							continue;
-						}
-					}
-
-					ParticleHandlers.spawnGunParticles(g, start);
-				}
-
-				final Map<Block, BlockRegenData> regenBlocks = new HashMap<>();
-				for (Block l : blocksThatWillBreak) {
-					QAMain.DEBUG("Breaking " + l.getX() + " " + l.getY() + " " + l.getZ() + ": " + l.getType());
-					QAWeaponDamageBlockEvent event = new QAWeaponDamageBlockEvent(p,g,l);
-					Bukkit.getPluginManager().callEvent(event);
-					if (!event.isCancelled()) {
-						if (!l.getType().equals(Material.AIR)) regenBlocks.put(l,new BlockRegenData(l));
-						if (QAMain.getConfiguration().world.regenDestructableBlocksAfter > 0) {
-							l.setType(Material.AIR);
-						} else {
-							l.breakNaturally();
-						}
-						CoreProtectHook.logBreak(l,p);
-					}
-				}
-
-				if (QAMain.getConfiguration().world.regenDestructableBlocksAfter > 0) {
-					QAMain.DEBUG("Scheduling replacement of " + regenBlocks.size() + " blocks");
-					new FoliaRunnable() {
-						@Override
-						public void run() {
-							QAMain.DEBUG("Replacing " + regenBlocks.size() + " blocks");
-
-							for (Block l : regenBlocks.keySet()) {
-								final Block block = l;
-								final BlockRegenData data = regenBlocks.get(l);
-								FoliaRunnable.runRegionTask(QAMain.getInstance(), block.getLocation(), () -> {
-									data.place(block.getLocation());
-									CoreProtectHook.logPlace(block, p);
-								});
-							}
-						}
-					}.runTaskLater(QAMain.getInstance(), QAMain.getConfiguration().world.regenDestructableBlocksAfter * 20L);
-				}
+				if (!bulletContinuesThrough(hit.entity)) break;
+				bulletDistance = maxDistance;
 			}
 
-			time4point5 = System.currentTimeMillis();
-			// TODO: Do lights n stuff
-			try {
-				if (Bukkit.getPluginManager().getPlugin("LightAPI") != null) {
-					if (p.getEyeLocation().getBlock().getLightLevel() < g.getLightOnShoot()) {
-						final Location loc = p.getEyeLocation().clone();
-						LightAPI.get().setLightLevel(loc.getWorld().getName(),loc.getBlockX(),loc.getBlockY(),loc.getBlockZ(), g.getLightOnShoot());
-						new FoliaRunnable() {
-
-							@Override
-							public void run() {
-								LightAPI.get().setLightLevel(loc.getWorld().getName(), loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), 0);
-							}
-						}.runTaskLater(QAMain.getInstance(), loc, 3);
-					}
-				}
-			} catch (RuntimeException | LinkageError e5) {
-				ErrorReporter.report("lighting the muzzle flash with LightAPI", e5);
-			}
-
-			// Breaking texture
-			if (QAMain.getConfiguration().features.breakBlockTextureIfShot)
-				for (@SuppressWarnings("unused")
-						Location l : blocksThatWillPLAYBreak) {
-					start.getWorld().playSound(start, SoundHandler.getSoundWhenShot(start.getBlock()), 2, 1);
-				}
-			time4 = System.currentTimeMillis();
+			BulletEffects.play(g, p, start, direction, bulletStep, bulletDistance);
 		}
-		if (timingsReport) {
-			System.out.println("time1 = " + time1);
-			System.out.println("time2 = " + time2);
-			System.out.println("time3 = " + time3);
-			System.out.println("time3.5 = " + time4point5);
-			System.out.println("time4 = " + time4);
+	}
+
+	/**
+	 * Whether the bullets of a player can hit the entity, or go through it as if it was not there.
+	 */
+	@SuppressWarnings("deprecation")
+	private static boolean canHit(Player shooter, Entity e) {
+		if (e == shooter.getVehicle() || e == shooter.getPassenger())
+			return false;
+		if (QAMain.getConfiguration().weapons.impenetrableEntities.contains(e.getType()) || shouldBulletPassThrough(e))
+			return false;
+		if (QAMain.getConfiguration().interactions.preventHiddenPlayersHit && !canSee(shooter, e)) {
+			QAMain.DEBUG(() -> "Prevented shooting a hidden player: " + e.getName());
+			return false;
 		}
+		if (e instanceof Player) {
+			return ((Player) e).getGameMode() != GameMode.SPECTATOR && !isProtectedByParty(shooter, e);
+		}
+		return true;
+	}
+
+	/**
+	 * Whether both players are in the same party and it doesn't allow friendly fire.
+	 */
+	private static boolean isProtectedByParty(Player shooter, Entity target) {
+		if (!QAMain.getIntegrations().hasParties() || QAMain.getConfiguration().compat.friendlyFire)
+			return false;
+		try {
+			PartiesAPI api = Parties.getApi();
+			PartyPlayer pp1 = api.getPartyPlayer(shooter.getUniqueId());
+			PartyPlayer pp2 = api.getPartyPlayer(target.getUniqueId());
+			if (pp1.getPartyId() != null && pp1.getPartyId().equals(pp2.getPartyId())) {
+				Party party = api.getParty(pp1.getPartyId());
+				return party != null && party.isFriendlyFireProtected();
+			}
+		} catch (RuntimeException | LinkageError e) {
+			ErrorReporter.report("checking Parties friendly fire", e);
+		}
+		return false;
+	}
+
+	/**
+	 * Whether the shooter can see the entity. Before 1.18 only players can be hidden.
+	 */
+	private static boolean canSee(Player shooter, Entity entity) {
+		if (Compat.CAN_SEE_ENTITY)
+			return shooter.canSee(entity);
+		return !(entity instanceof Player) || shooter.canSee((Player) entity);
 	}
 
 	public static void basicShoot(boolean offhand, Gun g, Player player, double acc) {
@@ -518,7 +235,7 @@ public class GunUtil {
 		boolean regularshoot = true;
 
 		if (g.getChargingHandler() != null) {
-			QAMain.DEBUG("Charging shoot debug: " + g.getName() + " = " + (g.getChargingHandler() == null ? "null"
+			QAMain.DEBUG(() -> "Charging shoot debug: " + g.getName() + " = " + (g.getChargingHandler() == null ? "null"
 					: g.getChargingHandler().getName()));
 			regularshoot = g.getChargingHandler().shoot(g, player, firstGunInstance);
 		}
@@ -565,7 +282,7 @@ public class GunUtil {
 					if (QAMain.getConfiguration().weapons.durability && g.getDamage(temp) <= 0) {
 						player.playSound(player.getLocation(), WeaponSounds.METALHIT.getSoundName(), 1, 1);
 						QAMain.getPlayerState().getRapidFireTasks().remove(player.getUniqueId());
-						QAMain.DEBUG("Canceld due to weapon durability = " + g.getDamage(temp));
+						QAMain.DEBUG(() -> "Canceld due to weapon durability = " + g.getDamage(temp));
 						cancel();
 						return;
 					}
@@ -589,7 +306,7 @@ public class GunUtil {
 					if (g.getChargingHandler() != null && (!g.getChargingHandler().isCharging(player)
 							&& (g.getReloadingingHandler() == null || !g.getReloadingingHandler().isReloading(player)))) {
 						regularshoot = g.getChargingHandler().shoot(g, player, temp);
-						QAMain.DEBUG(
+						QAMain.DEBUG(() ->
 								"Charging (rapidfire) shoot debug: " + g.getName() + " = " + (g.getChargingHandler() == null
 										? "null"
 										: g.getChargingHandler().getName()));
@@ -599,7 +316,6 @@ public class GunUtil {
 						playShoot(g, player);
 						if (QAMain.getConfiguration().weapons.enableRecoil)
 							addRecoil(player, g);
-						// TODO: recoil
 					}
 
 
@@ -659,7 +375,7 @@ public class GunUtil {
 		}
 
 		QAMain.DEBUG("Ammo amount: " + amount);
-		QAMain.DEBUG("Slot: " + slot);
+		QAMain.DEBUG(() -> "Slot: " + slot);
 		if (slot == -1) {
 			if (Compat.OFFHAND && QualityArmory.isIronSights(player.getItemInHand())) {
 				player.getInventory().setItemInOffHand(firstGunInstance);
@@ -672,7 +388,7 @@ public class GunUtil {
 			player.getInventory().setItem(slot, firstGunInstance);
 		}
 		Gun.updateAmmo(g, player, amount);
-		QAMain.DEBUG("New ammo: " + Gun.getAmount(player));
+		QAMain.DEBUG(() -> "New ammo: " + Gun.getAmount(player));
 
 		refreshIronsightsLore(player, g, amount);
 	}
@@ -689,29 +405,6 @@ public class GunUtil {
 			Gun.updateAmmoLore(g, player.getInventory().getItemInOffHand(), amount);
 		} catch (RuntimeException e) {
 			ErrorReporter.report("updating the lore of the aimed gun", e);
-		}
-	}
-
-	/**
-	 * Whether the shooter can see the entity. Before 1.18 only players can be hidden.
-	 */
-	private static boolean canSee(Player shooter, Entity entity) {
-		if (Compat.CAN_SEE_ENTITY)
-			return shooter.canSee(entity);
-		return !(entity instanceof Player) || shooter.canSee((Player) entity);
-	}
-
-	/**
-	 * Plays the headshot or hit notification sound. 1.8 can't play sounds by name, so it also plays the
-	 * vanilla lava pop sound, as before.
-	 */
-	private static void playNotificationSound(Player player, String sound) {
-		if (Compat.PLAYER_SOUND_BY_NAME) {
-			player.playSound(player.getLocation(), sound, 2, 1);
-			if (!Compat.MODERN_SOUNDS)
-				player.playSound(player.getLocation(), Sound.valueOf("LAVA_POP"), 6, 1);
-		} else {
-			player.playSound(player.getLocation(), Sound.valueOf("LAVA_POP"), 1, 1);
 		}
 	}
 

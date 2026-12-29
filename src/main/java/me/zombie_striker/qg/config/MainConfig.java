@@ -483,7 +483,7 @@ public class MainConfig extends BaseConfiguration {
         @Config(oldPath = "Enable_Creation_Of_Default_Files")
         public boolean enableCreationOfDefaultFiles = true;
 
-        @Comment("Downloads new versions automatically")
+        @Comment("Downloads new versions automatically. They are installed on the next restart. New major versions have to be installed manually")
         @Config(oldPath = "AUTO-UPDATE")
         public boolean autoUpdate = true;
 

@@ -1,7 +1,6 @@
 package me.zombie_striker.qg.npcs;
 
 import me.zombie_striker.customitemmanager.CustomItemManager;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -31,7 +30,7 @@ public class Gunner {
 		// public void run() {
 		Gun g = me.zombie_striker.qg.api.QualityArmory.getGunByName(gun);
 		if (g == null) {
-			Bukkit.broadcastMessage("gun is null");
+			QAMain.DEBUG(() -> "Could not find the gun of the gunner: " + gun);
 		} else {
 			((Player) gunner.gunner.getEntity()).setItemInHand(CustomItemManager.getItemType("gun").getItem(g.getItemData().getMat(),g.getItemData().getData(),g.getItemData().getVariant()));
 		}

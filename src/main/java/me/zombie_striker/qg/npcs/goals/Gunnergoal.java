@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.util.Vector;
 
+import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.utils.GunUtil;
 import me.zombie_striker.qg.handlers.BoundingBoxUtil;
@@ -146,7 +147,7 @@ public class Gunnergoal implements Goal {
 				GunUtil.shootHandler(g, (Player) npc.getEntity());
 				GunUtil.playShoot(g, (Player) npc.getEntity());
 				if (target == null) {
-					Bukkit.broadcastMessage("Shooting no target");
+					QAMain.DEBUG("Gunner is shooting without a target");
 				}
 				// Bukkit.broadcastMessage("run1");
 				// new FoliaRunnable() {

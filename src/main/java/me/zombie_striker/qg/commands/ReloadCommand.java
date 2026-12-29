@@ -4,9 +4,11 @@ import me.zombie_striker.qg.QAMain;
 import org.bukkit.command.CommandSender;
 
 final class ReloadCommand extends SubCommand {
+    private final QAMain plugin;
 
-    ReloadCommand() {
+    ReloadCommand(QAMain plugin) {
         super("reload");
+        this.plugin = plugin;
     }
 
     @Override
@@ -17,7 +19,7 @@ final class ReloadCommand extends SubCommand {
     @Override
     public boolean execute(CommandSender sender, String[] args) {
         if (!hasPermission(sender, "qualityarmory.reload")) return true;
-        QAMain.getInstance().reloadVals();
+        plugin.reloadVals();
         sendPrefixed(sender, QAMain.getMessages().general.reloaded);
         return true;
     }

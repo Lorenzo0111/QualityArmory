@@ -145,7 +145,7 @@ public class GunRepairHandler {
 		player.setItemOnCursor(newCursor);
 
 		XSound.BLOCK_ANVIL_USE.play(player, 0.7f, 1);
-		QAMain.DEBUG("Repaired " + gun.getName() + " from " + durability + " to " + newDurability + " using " + used + " item(s)");
+		QAMain.DEBUG(() -> "Repaired " + gun.getName() + " from " + durability + " to " + newDurability + " using " + used + " item(s)");
 		return true;
 	}
 
@@ -195,6 +195,6 @@ public class GunRepairHandler {
 			player.setItemInHand(updated);
 		}
 		e.setAmount(e.getAmount() - xpUsed);
-		QAMain.DEBUG("Mending repaired " + gun.getName() + " by " + repaired + " using " + xpUsed + " xp");
+		QAMain.DEBUG(() -> "Mending repaired " + gun.getName() + " by " + repaired + " using " + xpUsed + " xp");
 	}
 }

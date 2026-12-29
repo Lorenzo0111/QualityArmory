@@ -11,9 +11,11 @@ import org.bukkit.inventory.meta.SkullMeta;
 import java.util.Collections;
 
 final class CreateNewAmmoCommand extends SubCommand {
+    private final QAMain plugin;
 
-    CreateNewAmmoCommand() {
+    CreateNewAmmoCommand(QAMain plugin) {
         super("createNewAmmo");
+        this.plugin = plugin;
     }
 
     @Override
@@ -31,7 +33,7 @@ final class CreateNewAmmoCommand extends SubCommand {
             sendPrefixed(sender, QAMain.getMessages().commands.holdAmmoTemplateRequired);
             return true;
         }
-        GunYMLCreator.createSkullAmmo(true, QAMain.getInstance().getDataFolder(), false, "custom_" + args[1], args[1],
+        GunYMLCreator.createSkullAmmo(true, plugin.getDataFolder(), false, "custom_" + args[1], args[1],
                 args[1], Collections.singletonList("Custom_item"), itemInHand.getType(),
                 itemInHand.getDurability(),
                 (itemInHand.getType() == MultiVersionLookup.getSkull()

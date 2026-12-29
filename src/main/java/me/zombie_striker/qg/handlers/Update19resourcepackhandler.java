@@ -9,6 +9,11 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
 public class Update19resourcepackhandler implements Listener {
+    private final QAMain plugin;
+
+    public Update19resourcepackhandler(QAMain plugin) {
+        this.plugin = plugin;
+    }
 
     @EventHandler
     public void onResourcePackStatus(PlayerResourcePackStatusEvent event) {
@@ -25,7 +30,7 @@ public class Update19resourcepackhandler implements Listener {
         if (event.getStatus() == PlayerResourcePackStatusEvent.Status.DECLINED) {
             if (QAMain.getConfiguration().resourcepack.kickIfDenied) {
                 final Player player = event.getPlayer();
-                FoliaRunnable.runEntityTask(QAMain.getInstance(), player, () -> player.kickPlayer(QAMain.getMessages().resourcepack.kickMessage));
+                FoliaRunnable.runEntityTask(plugin, player, () -> player.kickPlayer(QAMain.getMessages().resourcepack.kickMessage));
             }
 
             // Add to the list, so it doesn't keep spamming the title
