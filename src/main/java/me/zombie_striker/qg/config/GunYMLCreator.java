@@ -2,12 +2,14 @@ package me.zombie_striker.qg.config;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.bukkit.Material;
 
 import me.zombie_striker.customitemmanager.MaterialStorage;
 import me.zombie_striker.qg.ammo.Ammo;
+import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
@@ -154,6 +156,28 @@ public class GunYMLCreator {
 			h.save();
 		return h;
 
+	}
+
+	/**
+	 * Creates a default attachment that is mounted on a slot of a gun, instead of replacing the gun.
+	 *
+	 * @param type one of the types of {@link me.zombie_striker.qg.attachments.AttachmentTypes}
+	 */
+	public static GunAttachmentYML createDefaultGunAttachment(File dataFolder, String name, String displayname, String lore,
+			MaterialStorage ms, AttachmentSlot slot, String type, int cost, List<String> craftingRequirements) {
+		GunAttachmentYML h = new GunAttachmentYML(new File(dataFolder, "attachments/default_" + name + ".yml"));
+
+		h.set(false, "name", name);
+		h.set(false, "display-name", displayname);
+		h.set(false, "lore", Collections.singletonList(lore));
+		h.set(false, "material", ms.getMat().name());
+		h.set(false, "id", ms.getData());
+		h.set(false, "slot", slot.getName());
+		h.set(false, "type", type);
+		h.set(false, "price", cost);
+		h.set(false, "allow-in-shop", true);
+		h.set(false, "crafting-requirements", craftingRequirements);
+		return h;
 	}
 
 	public static ArmorYML createDefaultArmor(File dataFolder, boolean invalid, String name, String displayname,

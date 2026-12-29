@@ -409,7 +409,6 @@ public class QAMain extends JavaPlugin {
 
         if (this.mainConfig.features.enableCreationOfDefaultFiles) {
             CustomItemManager.getItemType("gun").initItems(getDataFolder());
-            DefaultFiles.create(this);
         }
         ((AbstractCustomGunItem) CustomItemManager.getItemType("gun")).initIronsights(getDataFolder());
 
