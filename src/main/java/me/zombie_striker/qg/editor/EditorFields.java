@@ -6,6 +6,7 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.armor.ArmorObject;
 import me.zombie_striker.qg.armor.ArmorSlot;
+import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.ballistics.Ballistics;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
@@ -38,7 +39,7 @@ final class EditorFields {
                     toggle("allow-crafting", XMaterial.CRAFTING_TABLE, CustomBaseObject::isEnableCrafting),
                     whole("durability", XMaterial.ANVIL, 10, 1, gun(Gun::getDurability)),
                     toggle("primary-weapon", XMaterial.IRON_SWORD, gun(Gun::isPrimaryWeapon)),
-                    new ListField("attachment-slots", XMaterial.SPYGLASS, ',', gun(Gun::getAttachmentSlots)),
+                    new ListField("attachment-slots", XMaterial.SPYGLASS, ',', gun(EditorFields::attachmentSlots)),
                     text("killed-by-message", XMaterial.SKELETON_SKULL)),
             new EditorTab("Shooting", XMaterial.TARGET,
                     decimal("damage", XMaterial.IRON_SWORD, 0.5, 0, gun(Gun::getDamage)),
@@ -170,6 +171,11 @@ final class EditorFields {
 
     private static Function<CustomBaseObject, Object> none() {
         return item -> null;
+    }
+
+    /** Without the slots that every gun has, as removing them does nothing. */
+    private static List<AttachmentSlot> attachmentSlots(Gun gun) {
+        return gun.getAttachmentSlots().stream().filter(slot -> !slot.isCosmetic()).collect(Collectors.toList());
     }
 
     private static List<String> gunTypes() {

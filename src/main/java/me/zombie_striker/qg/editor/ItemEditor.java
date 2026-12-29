@@ -83,6 +83,9 @@ public final class ItemEditor implements Listener {
         ChatInput.cancel(player);
         ItemDraft draft = DRAFTS.remove(player.getUniqueId());
         if (draft == null) return;
+        // Test guns can also be on the ground, in chests or in other inventories
+        for (Gun gun : QAMain.getItemRegistry().getGuns().values())
+            gun.forgetAssembled(loadout -> isOf(loadout, draft));
         updateTestGuns(player, draft, null);
         draft.close();
     }
@@ -110,7 +113,7 @@ public final class ItemEditor implements Listener {
         for (int i = 0; i < contents.length; i++) {
             if (contents[i] == null || !QualityArmory.isGun(contents[i])) continue;
             GunLoadout loadout = GunLoadout.read(contents[i]);
-            if (loadout.get(KEY) == null || !loadout.get(KEY).startsWith(draft.getId())) continue;
+            if (!isOf(loadout, draft)) continue;
             ItemStack updated = contents[i].clone();
             GunItems.setLoadout(updated, loadout.with(KEY, current == null ? null : value(current)));
             player.getInventory().setItem(i, updated);
@@ -119,6 +122,14 @@ public final class ItemEditor implements Listener {
 
     private static String value(ItemDraft draft) {
         return draft.getId() + "." + draft.getRevision();
+    }
+
+    /**
+     * @return Whether it is the loadout of a test gun of the draft, with any of its revisions.
+     */
+    private static boolean isOf(GunLoadout loadout, ItemDraft draft) {
+        String value = loadout.get(KEY);
+        return value != null && value.startsWith(draft.getId() + ".");
     }
 
     private static boolean isTesting(String value, ItemDraft draft) {

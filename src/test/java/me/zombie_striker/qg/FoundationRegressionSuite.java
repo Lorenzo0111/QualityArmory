@@ -3,6 +3,8 @@ package me.zombie_striker.qg;
 import me.zombie_striker.customitemmanager.MaterialStorageTest;
 import me.zombie_striker.qg.boundingbox.SlimeBoundingBoxTest;
 import me.zombie_striker.qg.config.MiscYMLTest;
+import me.zombie_striker.qg.editor.ListFieldTest;
+import me.zombie_striker.qg.guns.AssembledGunTest;
 import me.zombie_striker.qg.handlers.GunDamageHandlerTest;
 import me.zombie_striker.qg.registration.RegistrationManagerTest;
 import me.zombie_striker.qg.state.PlayerStateManagerTest;
@@ -27,6 +29,8 @@ public final class FoundationRegressionSuite {
         MiscYMLTest.run();
         LocalUtilsTest.run();
         GunDamageHandlerTest.run();
+        ListFieldTest.run();
+        AssembledGunTest.run();
     }
 
     public static void check(boolean condition, String description) {

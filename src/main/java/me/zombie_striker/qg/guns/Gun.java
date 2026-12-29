@@ -48,6 +48,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class Gun extends CustomBaseObject implements Comparable<Gun> {
 
@@ -456,6 +457,13 @@ public class Gun extends CustomBaseObject implements Comparable<Gun> {
         if (assembled.size() >= MAX_ASSEMBLED) assembled.clear();
         Gun raced = assembled.putIfAbsent(loadout, gun);
         return raced != null ? raced : gun;
+    }
+
+    /**
+     * Assembles the guns with these loadouts again the next time they are used, because their parts changed.
+     */
+    public void forgetAssembled(Predicate<GunLoadout> loadouts) {
+        baseType.assembled.keySet().removeIf(loadouts);
     }
 
     /**

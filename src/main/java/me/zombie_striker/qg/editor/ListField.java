@@ -28,12 +28,22 @@ final class ListField extends EditorField {
         if (click.isRightClick()) {
             Object value = get(draft);
             if (!(value instanceof Collection) || ((Collection<?>) value).isEmpty()) return;
-            List<Object> values = new ArrayList<>((Collection<?>) value);
-            values.remove(values.size() - 1);
-            draft.set(getPath(), values);
+            draft.set(getPath(), withoutLast((Collection<?>) value));
             return;
         }
         input.run();
+    }
+
+    /**
+     * @param values from the file, or the ones the gun uses, which can be anything that is written as its name.
+     * @return The values that go in the file. It can only have texts, not objects of the plugin.
+     */
+    static List<String> withoutLast(Collection<?> values) {
+        List<String> names = new ArrayList<>();
+        for (Object value : values)
+            names.add(String.valueOf(value));
+        names.remove(names.size() - 1);
+        return names;
     }
 
     @Override
