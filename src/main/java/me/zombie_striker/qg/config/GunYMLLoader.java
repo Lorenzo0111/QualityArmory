@@ -77,38 +77,47 @@ public class GunYMLLoader {
 		if (!folder.exists()) return;
 		int items = 0;
 		for (File f : itemFiles(folder)) {
-			AmmoDefinition def = load(main, f, AmmoDefinition::new, "Ammo");
-			if (def == null || def.invalid) continue;
-			if (QAMain.getConfiguration().features.verboseItemLogging)
-				main.getLogger().info("-Loading AmmoType: " + def.name);
-
-			String skullOwner = def.skullOwner;
-			String customSkin = def.skullOwnerCustomUrl != null && !def.skullOwnerCustomUrl.equals(Ammo.NO_SKIN_STRING)
-					? def.skullOwnerCustomUrl : null;
-
-			MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant, skullOwner, customSkin);
-			ItemStack[] ingredients = Crafting.parseItemIngredients(def.craftingRequirements);
-			String displayname = LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString()));
-			List<String> lore = colorizedLore(def);
-			double price = def.price != null ? def.price : 100;
-			int maxStack = def.maxItemStack != null ? def.maxItemStack : 0;
-
-			Ammo ammo = new Ammo(def.name, displayname, lore, ms, maxStack, false, 1, price, ingredients, def.piercingSeverity);
-			ammo.setEnableShop(def.allowInShop && price > 0);
-			ammo.setCustomLore(lore);
-			ammo.setBallistics(def.ballistics::over);
-			ammo.setArmorPiercing(def.armorPiercing);
-			QAMain.getItemRegistry().getAmmo().put(ms, ammo);
+			Ammo ammo = readAmmo(f);
+			if (ammo == null) continue;
+			QAMain.getItemRegistry().getAmmo().put(ammo.getItemData(), ammo);
 			items++;
-
-			if (skullOwner != null)
-				ammo.setSkullOwner(skullOwner);
-			if (customSkin != null)
-				ammo.setCustomSkin(customSkin);
-			if (def.craftingReturnAmount != null)
-				ammo.setCraftingReturn(def.craftingReturnAmount);
 		}
 		logLoaded(main, items, "Ammo types.");
+	}
+
+	/**
+	 * @return The ammo of a file, which is not registered. Null if the file is invalid.
+	 */
+	public static Ammo readAmmo(File f) {
+		QAMain main = QAMain.getInstance();
+		AmmoDefinition def = load(main, f, AmmoDefinition::new, "Ammo");
+		if (def == null || def.invalid) return null;
+		if (QAMain.getConfiguration().features.verboseItemLogging)
+			main.getLogger().info("-Loading AmmoType: " + def.name);
+		String skullOwner = def.skullOwner;
+		String customSkin = def.skullOwnerCustomUrl != null && !def.skullOwnerCustomUrl.equals(Ammo.NO_SKIN_STRING)
+				? def.skullOwnerCustomUrl : null;
+
+		MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant, skullOwner, customSkin);
+		ItemStack[] ingredients = Crafting.parseItemIngredients(def.craftingRequirements);
+		String displayname = LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString()));
+		List<String> lore = colorizedLore(def);
+		double price = def.price != null ? def.price : 100;
+		int maxStack = def.maxItemStack != null ? def.maxItemStack : 0;
+
+		Ammo ammo = new Ammo(def.name, displayname, lore, ms, maxStack, false, 1, price, ingredients, def.piercingSeverity);
+		ammo.setEnableShop(def.allowInShop && price > 0);
+		ammo.setCustomLore(lore);
+		ammo.setBallistics(def.ballistics::over);
+		ammo.setArmorPiercing(def.armorPiercing);
+
+		if (skullOwner != null)
+			ammo.setSkullOwner(skullOwner);
+		if (customSkin != null)
+			ammo.setCustomSkin(customSkin);
+		if (def.craftingReturnAmount != null)
+			ammo.setCraftingReturn(def.craftingReturnAmount);
+		return ammo;
 	}
 
 	private static ArmorObject createArmor(ArmorDefinition def, MaterialStorage ms, String displayName, ItemStack[] ingredients, int price) {
@@ -144,32 +153,37 @@ public class GunYMLLoader {
 		if (!folder.exists()) return;
 		int items = 0;
 		for (File f : itemFiles(folder)) {
-			ArmorDefinition def = load(main, f, ArmorDefinition::new, "Armor");
-			if (def == null || def.invalid) continue;
-			if (QAMain.getConfiguration().features.verboseItemLogging)
-				main.getLogger().info("-Loading Armor: " + def.name);
-
-			MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant);
-			ItemStack[] ingredients = Crafting.parseItemIngredients(def.craftingRequirements);
-			String displayname = LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString()));
-			int price = def.price != null ? def.price.intValue() : 100;
-
-			if (def.slot != null) {
-				ArmorObject armor = createArmor(def, ms, displayname, ingredients, price);
-				if (armor == null) continue;
-				QAMain.getItemRegistry().getArmor().put(ms, armor);
-				items++;
-			} else if (WeaponType.getByName(def.miscType) == WeaponType.HELMET) {
-				Helmet helmet = new Helmet(def.name, displayname, colorizedLore(def), ingredients, ms, price, def.allowInShop && price > 0);
-				helmet.setHeightMax(def.maxProtectionHeight);
-				helmet.setHeightMin(def.minProtectionHeight);
-				helmet.setProtection(def.protection);
-				helmet.setNegateHeadshots(def.stopsHeadshots);
-				QAMain.getItemRegistry().getArmor().put(ms, helmet);
-				items++;
-			}
+			ArmorObject armor = readArmor(f);
+			if (armor == null) continue;
+			QAMain.getItemRegistry().getArmor().put(armor.getItemData(), armor);
+			items++;
 		}
 		logLoaded(main, items, "Armor types.");
+	}
+
+	/**
+	 * @return The armor of a file, which is not registered. Null if the file is invalid.
+	 */
+	public static ArmorObject readArmor(File f) {
+		QAMain main = QAMain.getInstance();
+		ArmorDefinition def = load(main, f, ArmorDefinition::new, "Armor");
+		if (def == null || def.invalid) return null;
+		if (QAMain.getConfiguration().features.verboseItemLogging)
+			main.getLogger().info("-Loading Armor: " + def.name);
+
+		MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant);
+		ItemStack[] ingredients = Crafting.parseItemIngredients(def.craftingRequirements);
+		String displayname = LocalUtils.colorize(def.displayNameOr(ChatColor.WHITE.toString()));
+		int price = def.price != null ? def.price.intValue() : 100;
+
+		if (def.slot != null) return createArmor(def, ms, displayname, ingredients, price);
+		if (WeaponType.getByName(def.miscType) != WeaponType.HELMET) return null;
+		Helmet helmet = new Helmet(def.name, displayname, colorizedLore(def), ingredients, ms, price, def.allowInShop && price > 0);
+		helmet.setHeightMax(def.maxProtectionHeight);
+		helmet.setHeightMin(def.minProtectionHeight);
+		helmet.setProtection(def.protection);
+		helmet.setNegateHeadshots(def.stopsHeadshots);
+		return helmet;
 	}
 
 	public static void loadMisc(QAMain main) {
@@ -231,13 +245,23 @@ public class GunYMLLoader {
 
 	public static void loadGuns(QAMain main, File f) {
 		if (!f.getName().contains("yml")) return;
+		Gun gun = readGun(f);
+		if (gun != null)
+			QAMain.getItemRegistry().getGuns().put(gun.getItemData(), gun);
+	}
+
+	/**
+	 * @return The gun of a file, which is not registered. Null if the file is invalid.
+	 */
+	public static Gun readGun(File f) {
+		QAMain main = QAMain.getInstance();
 		GunDefinition def = load(main, f, GunDefinition::new, "Gun");
-		if (def == null || def.invalid) return;
+		if (def == null || def.invalid) return null;
 		if (QAMain.getConfiguration().features.verboseItemLogging)
 			main.getLogger().info("-Loading Gun: " + def.name);
 
 		WeaponType type = parseWeaponType(main, def);
-		if (type == null || !type.isGun()) return;
+		if (type == null || !type.isGun()) return null;
 
 		MaterialStorage ms = MaterialStorage.getMS(material(def), def.id, def.variant);
 		Gun g = new Gun(def.name, ms);
@@ -245,8 +269,8 @@ public class GunYMLLoader {
 		g.setCustomLore(colorizedLore(def));
 		g.setIngredients(Crafting.parseItemIngredients(def.craftingRequirements));
 		g.setWeaponType(type);
-		QAMain.getItemRegistry().getGuns().put(ms, g);
 		applyGunSettings(g, def);
+		return g;
 	}
 
 	public static void loadAttachments(QAMain main) {

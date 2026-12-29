@@ -2,6 +2,7 @@ package me.zombie_striker.qg.commands;
 
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.config.MessagesConfig;
+import me.zombie_striker.qg.editor.ItemEditor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -117,6 +118,8 @@ public final class CommandRegistry implements TabExecutor {
         sender.sendMessage(help.sendResourcepack);
         if (sender.hasPermission("qualityarmory.reload"))
             sender.sendMessage(help.reload);
+        if (sender.hasPermission(ItemEditor.PERMISSION))
+            sender.sendMessage(help.editor);
         if (sender.hasPermission("qualityarmory.createnewitem"))
             sender.sendMessage(help.createNewAmmo);
     }

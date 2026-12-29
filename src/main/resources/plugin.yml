@@ -20,6 +20,7 @@ permissions:
       qualityarmory.create: true
       qualityarmory.createnewitem: true
       qualityarmory.reload: true
+      qualityarmory.editor: true
       qualityarmory.nametag.color: true
       qualityarmory.getopengunslot: true
       qualityarmory.getmaterialsused: true
