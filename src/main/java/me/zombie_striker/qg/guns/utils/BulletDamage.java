@@ -84,9 +84,13 @@ final class BulletDamage {
 				Bukkit.getPluginManager().callEvent(headshotevent);
 				headshot = !headshotevent.isCancelled();
 			}
+			Runnable wearArmor = null;
 			if (hitTarget instanceof Player) {
 				Player player = (Player) hitTarget;
-				damageMAX = applyArmor(player, armor.absorb(damageMAX));
+				ArmorProtection worn = armor;
+				double unprotected = damageMAX;
+				wearArmor = () -> worn.wear(unprotected);
+				damageMAX = applyArmor(player, armor.reduce(damageMAX));
 
 				if (!bulletProtection) {
 					BulletWoundHandler.bulletHit((Player) hitTarget,
@@ -104,7 +108,7 @@ final class BulletDamage {
 			}
 			if (hitTarget instanceof Damageable) {
 				GunDamageHandler.damage((Damageable) hitTarget, damageMAX,
-						(QAMain.getConfiguration().features.anticheatFix || p.hasMetadata("NPC")) ? null : p, true);
+						(QAMain.getConfiguration().features.anticheatFix || p.hasMetadata("NPC")) ? null : p, true, wearArmor);
 			}
 
 

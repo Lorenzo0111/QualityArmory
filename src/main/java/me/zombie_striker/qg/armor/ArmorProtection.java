@@ -11,12 +11,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
 /**
- * What the armor of a player does against one bullet. Nothing is changed until {@link #absorb} is called, so the
+ * What the armor of a player does against one bullet. Nothing is changed until {@link #wear} is called, so the
  * hit can still be cancelled.
  */
 public final class ArmorProtection {
     /** Armor that isn't in the way. */
-    private static final ArmorProtection NONE = new ArmorProtection(null, null, null, 0);
+    private static final ArmorProtection NONE = new ArmorProtection(null, null, 0);
     /** The damage that goes through helmets without an armor class. */
     private static final double HELMET_DAMAGE = 0.1;
     /** Part of the protection left when the plates are broken: only the fabric. */
@@ -25,13 +25,11 @@ public final class ArmorProtection {
 
     private final Player player;
     private final ArmorObject armor;
-    private final ItemStack item;
     private final double reduction;
 
-    private ArmorProtection(Player player, ArmorObject armor, ItemStack item, double reduction) {
+    private ArmorProtection(Player player, ArmorObject armor, double reduction) {
         this.player = player;
         this.armor = armor;
-        this.item = item;
         this.reduction = reduction;
     }
 
@@ -47,10 +45,10 @@ public final class ArmorProtection {
             if (armor == null || armor.getSlot() != slot) continue;
             if (armor.getArmorClass() <= 0) {
                 if (BulletProtectionUtil.stoppedBullet(player, hit, direction.clone()))
-                    return new ArmorProtection(player, armor, item, 1 - HELMET_DAMAGE);
+                    return new ArmorProtection(player, armor, 1 - HELMET_DAMAGE);
             } else if (armor.covers(zone)) {
                 double reduction = getReduction(armor, item, ammo);
-                if (reduction > 0) return new ArmorProtection(player, armor, item, reduction);
+                if (reduction > 0) return new ArmorProtection(player, armor, reduction);
             }
         }
         return NONE;
@@ -72,23 +70,37 @@ public final class ArmorProtection {
     }
 
     /**
-     * @return The damage left, after wearing the plates with the rest.
+     * @return The damage that goes through the armor.
      */
-    public double absorb(double damage) {
-        if (armor == null) return damage;
-        double absorbed = damage * reduction;
-        int plates = armor.getPlates() > 0 ? ArmorPlates.get(item, armor) : 0;
-        if (plates > 0) {
-            int left = Math.max(0, plates - (int) Math.max(1, Math.round(absorbed)));
-            // The item can be a copy, depending on the version
-            ItemStack worn = item.clone();
-            ArmorPlates.set(worn, armor, left);
-            armor.getSlot().set(player, worn);
-            playSound(left > 0 ? WeaponSounds.ARMOR_HIT : WeaponSounds.ARMOR_BREAK);
-            if (left == 0)
-                player.sendMessage(QAMain.getMessages().general.prefix + " " + QAMain.getMessages().armor.platesBroken);
-        }
-        return damage - absorbed;
+    public double reduce(double damage) {
+        return damage - getAbsorbed(damage);
+    }
+
+    /**
+     * Wears the plates. Only call it when the player is really hurt: other plugins can still cancel the damage.
+     *
+     * @param damage the damage before {@link #reduce}.
+     */
+    public void wear(double damage) {
+        if (armor == null || armor.getPlates() <= 0) return;
+        // Read again, as the armor can have changed since the bullet hit
+        ItemStack current = armor.getSlot().get(player);
+        if (current == null || QualityArmory.getArmor(current) != armor) return;
+        int plates = ArmorPlates.get(current, armor);
+        if (plates <= 0) return;
+
+        int left = Math.max(0, plates - (int) Math.max(1, Math.round(getAbsorbed(damage))));
+        // The item can be a copy, depending on the version
+        ItemStack worn = current.clone();
+        ArmorPlates.set(worn, armor, left);
+        armor.getSlot().set(player, worn);
+        playSound(left > 0 ? WeaponSounds.ARMOR_HIT : WeaponSounds.ARMOR_BREAK);
+        if (left == 0)
+            player.sendMessage(QAMain.getMessages().general.prefix + " " + QAMain.getMessages().armor.platesBroken);
+    }
+
+    private double getAbsorbed(double damage) {
+        return armor == null ? 0 : damage * reduction;
     }
 
     private void playSound(WeaponSounds sound) {

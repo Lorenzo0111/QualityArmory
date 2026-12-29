@@ -116,10 +116,15 @@ public class EntityGunUtil {
 
 		if (headshot)
 			damage *= g.getHeadshotMultiplier();
-		if (armor != null)
-			damage = armor.absorb(damage);
+		Runnable wearArmor = null;
+		if (armor != null) {
+			ArmorProtection worn = armor;
+			double unprotected = damage;
+			wearArmor = () -> worn.wear(unprotected);
+			damage = armor.reduce(damage);
+		}
 		if (hitTarget instanceof LivingEntity)
 			((LivingEntity) hitTarget).setNoDamageTicks(0);
-		GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true);
+		GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true, wearArmor);
 	}
 }
