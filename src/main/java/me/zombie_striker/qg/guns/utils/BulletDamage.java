@@ -9,6 +9,7 @@ import me.zombie_striker.qg.armor.ArmorProtection;
 import me.zombie_striker.qg.armor.BulletProtectionUtil;
 import me.zombie_striker.qg.armor.HitZone;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.parts.GunPart;
 import me.zombie_striker.qg.handlers.BulletWoundHandler;
 import me.zombie_striker.qg.handlers.GunDamageHandler;
 import me.zombie_striker.qg.utils.Compat;
@@ -109,6 +110,7 @@ final class BulletDamage {
 			if (hitTarget instanceof Damageable) {
 				GunDamageHandler.damage((Damageable) hitTarget, damageMAX,
 						(QAMain.getConfiguration().features.anticheatFix || p.hasMetadata("NPC")) ? null : p, true, wearArmor);
+				notifyKill(g, p, hitTarget);
 			}
 
 
@@ -123,7 +125,9 @@ final class BulletDamage {
 				Bukkit.getPluginManager().callEvent(passengerShoot);
 
 				if (!passengerShoot.isCancelled()) {
-					GunDamageHandler.damage((Damageable) hitTarget.getPassenger(), damageMAX, p, true);
+					Entity passenger = hitTarget.getPassenger();
+					GunDamageHandler.damage((Damageable) passenger, damageMAX, p, true);
+					notifyKill(g, p, passenger);
 				}
 			}
 		} else {
@@ -135,6 +139,12 @@ final class BulletDamage {
 				QAMain.DEBUG(() -> "Damaging entity CANCELED " + hitTarget.getType() + ".");
 			}
 		}
+	}
+
+	private static void notifyKill(Gun gun, Player shooter, Entity target) {
+		if (!(target instanceof LivingEntity) || !target.isDead()) return;
+		for (GunPart part : gun.getParts())
+			part.onKill(shooter, gun, target);
 	}
 
 	/**

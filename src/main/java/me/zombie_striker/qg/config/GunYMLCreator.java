@@ -15,6 +15,7 @@ import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
+import me.zombie_striker.qg.items.Rarity;
 
 public class GunYMLCreator {
 
@@ -167,7 +168,21 @@ public class GunYMLCreator {
 	 */
 	public static GunAttachmentYML createDefaultGunAttachment(File dataFolder, String name, String displayname, String lore,
 			MaterialStorage ms, AttachmentSlot slot, String type, int cost, List<String> craftingRequirements) {
-		GunAttachmentYML h = new GunAttachmentYML(new File(dataFolder, "attachments/default_" + name + ".yml"));
+		return createGunAttachment(dataFolder, "default_" + name, name, displayname, lore, ms, slot, type, cost, craftingRequirements);
+	}
+
+	/**
+	 * Creates a default skin. The resourcepack shows {@code gun/skins/<name>/<gun>} (1.21.4+).
+	 */
+	public static GunAttachmentYML createDefaultSkin(File dataFolder, String name, String displayname, String lore,
+			MaterialStorage ms, Rarity rarity, int cost, List<String> craftingRequirements) {
+		return createGunAttachment(dataFolder, "default_skin_" + name, name + "skin", displayname, lore, ms,
+				AttachmentSlot.SKIN, "skin", cost, craftingRequirements).setModel(name).setRarity(rarity);
+	}
+
+	private static GunAttachmentYML createGunAttachment(File dataFolder, String filename, String name, String displayname,
+			String lore, MaterialStorage ms, AttachmentSlot slot, String type, int cost, List<String> craftingRequirements) {
+		GunAttachmentYML h = new GunAttachmentYML(new File(dataFolder, "attachments/" + filename + ".yml"));
 
 		h.set(false, "name", name);
 		h.set(false, "display-name", displayname);

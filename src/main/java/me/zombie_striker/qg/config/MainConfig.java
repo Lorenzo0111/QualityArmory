@@ -568,6 +568,10 @@ public class MainConfig extends BaseConfiguration {
         @Config
         public boolean openWithRightClick = true;
 
+        @Comment("Name guns by clicking them with a renamed name tag. qualityarmory.nametag.color allows color codes")
+        @Config
+        public boolean nameTags = true;
+
         @Comment("Require qualityarmory.attachments to change the attachments of a gun")
         @Config
         public boolean requirePermission = false;

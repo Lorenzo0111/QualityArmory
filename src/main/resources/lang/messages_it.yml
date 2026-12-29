@@ -136,6 +136,14 @@ attachments:
   click-to-attach: '&eClicca per montare'
   stats-title: '&6&lStatistiche'
   nothing-to-attach: '&7Nessun accessorio per quest''arma nell''inventario'
+  slot-skin: 'Skin'
+  slot-counter: 'Contatore uccisioni'
+  kills: '&6☠ &7Uccisioni: &f%kills%'
+  named: '&a✔ &7Ora la tua arma si chiama &f%name%'
+  name-removed: '&7L''arma ha di nuovo il suo nome.'
+  name-tag: '&7Targhetta: &8nessuna'
+  name-tag-lore: '&8Rinomina una targhetta nell''incudine, poi cliccaci la tua arma'
+  click-to-name: '&eClicca per usare la tua targhetta'
 fire-modes:
   semi: '&eSingolo'
   burst: '&6Raffica'
@@ -155,6 +163,14 @@ armor:
   plates-broken: '&cLe piastre della tua armatura si sono rotte!'
   plates-replaced: '&a✔ &7Piastre nuove in &f%armor%'
   nothing-to-repair: '&7Le tue piastre sono a posto.'
+rarities:
+  lore: '&7Rarità: '
+  common: '&fComune'
+  uncommon: '&aNon comune'
+  rare: '&9Raro'
+  epic: '&5Epico'
+  legendary: '&6Leggendario'
+  mythic: '&dMitico'
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE

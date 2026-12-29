@@ -20,6 +20,9 @@ public class GunAttachmentDefinition extends ItemDefinition {
     /** The model the resourcepack shows on the gun. Null uses the name. */
     @Config
     public String model;
+    /** common, uncommon, rare, epic, legendary or mythic. Colors the name. */
+    @Config
+    public String rarity;
     /** Changes by stat, such as {@code recoil: "-20%"}. See {@link me.zombie_striker.qg.guns.parts.StatModifier}. */
     @Config
     public Map<String, Object> modifiers;

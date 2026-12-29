@@ -32,6 +32,10 @@ public final class AttachmentSlot {
     public static final AttachmentSlot MAGAZINE = register("magazine", messages -> messages.slotMagazine);
     public static final AttachmentSlot LASER = register("laser", messages -> messages.slotLaser);
 
+    /** Slots for the look of the gun, which every gun has. */
+    public static final AttachmentSlot SKIN = registerCosmetic("skin", messages -> messages.slotSkin);
+    public static final AttachmentSlot COUNTER = registerCosmetic("counter", messages -> messages.slotCounter);
+
     static {
         setDefaults(WeaponType.PISTOL, SIGHT, BARREL, MAGAZINE, LASER);
         setDefaults(WeaponType.SMG, SIGHT, BARREL, UNDERBARREL, MAGAZINE, LASER);
@@ -45,6 +49,7 @@ public final class AttachmentSlot {
     private final String name;
     private final int index;
     private final Function<MessagesConfig.Attachments, String> displayName;
+    private boolean cosmetic;
 
     private AttachmentSlot(String name, int index, Function<MessagesConfig.Attachments, String> displayName) {
         this.name = name;
@@ -66,6 +71,25 @@ public final class AttachmentSlot {
             return attachment != null && attachment.getSlot() == slot && attachment.fits(gun) ? attachment : null;
         });
         return slot;
+    }
+
+    /**
+     * Adds a slot that every gun has, for things that don't change how it shoots.
+     */
+    public static AttachmentSlot registerCosmetic(String name, Function<MessagesConfig.Attachments, String> displayName) {
+        AttachmentSlot slot = register(name, displayName);
+        slot.cosmetic = true;
+        return slot;
+    }
+
+    /**
+     * @return The slots, followed by those that every gun has.
+     */
+    public static Set<AttachmentSlot> withCosmetics(Collection<AttachmentSlot> slots) {
+        Set<AttachmentSlot> all = new LinkedHashSet<>(slots);
+        for (AttachmentSlot slot : SLOTS.values())
+            if (slot.cosmetic) all.add(slot);
+        return Collections.unmodifiableSet(all);
     }
 
     /**
@@ -115,6 +139,13 @@ public final class AttachmentSlot {
      */
     public int getIndex() {
         return index;
+    }
+
+    /**
+     * @return Whether every gun has this slot, because it doesn't change how they shoot.
+     */
+    public boolean isCosmetic() {
+        return cosmetic;
     }
 
     public String getDisplayName() {

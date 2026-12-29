@@ -2,10 +2,12 @@ package me.zombie_striker.qg.config;
 
 import me.zombie_striker.qg.guns.parts.Stat;
 import me.zombie_striker.qg.guns.utils.WeaponType;
+import me.zombie_striker.qg.items.Rarity;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The file of an attachment that is mounted on a slot of a gun. {@link AttachmentYML} is for the ones that replace it.
@@ -36,6 +38,19 @@ public class GunAttachmentYML extends ArmoryYML {
 	 */
 	public GunAttachmentYML setOption(String name, Object value) {
 		set(false, "options." + name, value);
+		return this;
+	}
+
+	public GunAttachmentYML setRarity(Rarity rarity) {
+		set(false, "rarity", rarity.name().toLowerCase(Locale.ROOT));
+		return this;
+	}
+
+	/**
+	 * Sets the model the resourcepack shows on the gun. Without this it is the name.
+	 */
+	public GunAttachmentYML setModel(String model) {
+		set(false, "model", model);
 		return this;
 	}
 

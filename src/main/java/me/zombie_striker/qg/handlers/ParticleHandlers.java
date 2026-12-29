@@ -13,6 +13,8 @@ import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import ru.beykerykt.minecraft.lightapi.common.LightAPI;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class ParticleHandlers {
 
 	public static boolean is13 = true;
@@ -157,6 +159,16 @@ public class ParticleHandlers {
 		} catch (RuntimeException e) {
 			ErrorReporter.report("spawning dust particles", e);
 		}
+	}
+
+	/**
+	 * Throws colored dust in every direction.
+	 */
+	public static void spawnBurst(Location center, Color color) {
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		for (int i = 0; i < 30; i++)
+			spawnParticle(color.getRed() / 255.0, color.getGreen() / 255.0, color.getBlue() / 255.0, 1.4f,
+					center.clone().add(random.nextGaussian() * 0.35, random.nextGaussian() * 0.45, random.nextGaussian() * 0.35));
 	}
 
 	public static void spawnMuzzleSmoke(Player shooter, Location loc) {
