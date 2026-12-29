@@ -17,9 +17,11 @@ import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.armor.ArmorObject;
+import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.config.GunYMLCreator;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.chargers.ChargingManager;
+import me.zombie_striker.qg.guns.parts.Stat;
 import me.zombie_striker.qg.guns.projectiles.ProjectileManager;
 import me.zombie_striker.qg.guns.reloaders.ReloadingManager;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
@@ -763,7 +765,124 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				.setKilledByMessage("%player% was \"killed\" by %killer% using a %name%")
 				.setLore("&3No sway. Perfect for detecting bounding boxes.").setReloadingHandler(ReloadingManager.SLIDE_RELOAD).setIsSecondaryWeapon(true).setDelayShoot(0).setRecoil(0).setFullyAutomatic(12).setSway(0).setSwayMultiplier(0).setHeadShotMultiplier(12).setVariant(12).setMaterial(Material.CROSSBOW).done();
 
+		initGunAttachments(dataFolder);
+	}
 
+	/**
+	 * The attachments mounted on the slots of a gun. Their models only exist in the resourcepacks for 1.14 and later.
+	 */
+	private void initGunAttachments(File dataFolder) {
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "reddot", "&fRed Dot Sight", "&7Fast and clear at close range",
+						m(88), AttachmentSlot.SIGHT, "scope", 400, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.REDSTONE, 0, 4),
+								getIngString(Material.GLASS_PANE, 0, 1)))
+				.setModifier(Stat.ZOOM, "=1").setModifier(Stat.SWAY, "-15%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "holographic", "&fHolographic Sight", "&7A wide window with a bright reticle",
+						m(89), AttachmentSlot.SIGHT, "scope", 600, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 5), getIngString(Material.REDSTONE, 0, 6),
+								getIngString(Material.GLASS_PANE, 0, 2)))
+				.setModifier(Stat.ZOOM, "=2").setModifier(Stat.SWAY, "-20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "acog", "&fACOG 4x Scope", "&7For fights across the street",
+						m(90), AttachmentSlot.SIGHT, "scope", 1200, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.REDSTONE, 0, 4),
+								getIngString(Material.GLASS, 0, 4)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SMG, WeaponType.SNIPER, WeaponType.BIG_GUN, WeaponType.SHOTGUN, WeaponType.LAZER)
+				.setModifier(Stat.ZOOM, "=4").setModifier(Stat.SWAY, "-30%").setModifier(Stat.HIP_SWAY, "+15%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "sniperscope", "&f8x Sniper Scope", "&7See them before they see you",
+						m(91), AttachmentSlot.SIGHT, "scope", 2000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 12), getIngString(Material.GLASS, 0, 8),
+								getIngString(Material.DIAMOND, 0, 1)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SNIPER)
+				.setModifier(Stat.ZOOM, "=8").setModifier(Stat.SWAY, "-45%").setModifier(Stat.HIP_SWAY, "+40%").setModifier(Stat.RANGE, "+20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "nightscope", "&aNight Vision Scope", "&7The dark is on your side",
+						m(92), AttachmentSlot.SIGHT, "scope", 3000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 10), getIngString(Material.GLASS, 0, 4),
+								getIngString(Material.GLOWSTONE_DUST, 0, 16), getIngString(Material.DIAMOND, 0, 1)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SMG, WeaponType.SNIPER, WeaponType.BIG_GUN)
+				.setModifier(Stat.ZOOM, "=4").setModifier(Stat.SWAY, "-25%").setModifier(Stat.HIP_SWAY, "+15%")
+				.setOption("night-vision", true).done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "suppressor", "&fSuppressor", "&7Quiet, without smoke or flash",
+						m(93), AttachmentSlot.BARREL, "suppressor", 1200, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.WHITE_WOOL, 0, 4)))
+				.setModifier(Stat.VOLUME, "-75%").setModifier(Stat.DAMAGE, "-10%").setModifier(Stat.RANGE, "-10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "compensator", "&fCompensator", "&7Keeps the muzzle down",
+						m(94), AttachmentSlot.BARREL, "stats", 900, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.REDSTONE, 0, 2)))
+				.setModifier(Stat.RECOIL, "-35%").setModifier(Stat.VOLUME, "+20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "heavybarrel", "&fHeavy Barrel", "&7More steel, more reach",
+						m(95), AttachmentSlot.BARREL, "stats", 1500, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 16), getIngString(Material.OBSIDIAN, 0, 1)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SNIPER, WeaponType.SHOTGUN, WeaponType.BIG_GUN)
+				.setModifier(Stat.DAMAGE, "+15%").setModifier(Stat.RANGE, "+25%").setModifier(Stat.SWAY, "-10%").setModifier(Stat.HIP_SWAY, "+20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "verticalgrip", "&fVertical Grip", "&7Steady automatic fire",
+						m(96), AttachmentSlot.UNDERBARREL, "stats", 700, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.LEATHER, 0, 2)))
+				.setModifier(Stat.RECOIL, "-25%").setModifier(Stat.SWAY, "-10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "angledgrip", "&fAngled Grip", "&7Made for moving quickly",
+						m(97), AttachmentSlot.UNDERBARREL, "stats", 700, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.LEATHER, 0, 3)))
+				.setModifier(Stat.RELOAD_TIME, "-15%").setModifier(Stat.HIP_SWAY, "-20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "bipod", "&fBipod", "&7Rock solid, but clumsy from the hip",
+						m(98), AttachmentSlot.UNDERBARREL, "stats", 900, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.STICK, 0, 2)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SNIPER, WeaponType.BIG_GUN)
+				.setModifier(Stat.SWAY, "-35%").setModifier(Stat.RECOIL, "-40%").setModifier(Stat.HIP_SWAY, "+30%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "extendedmag", "&fExtended Magazine", "&7A few more rounds when they matter",
+						m(99), AttachmentSlot.MAGAZINE, "stats", 800, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 6), getIngString(Material.REDSTONE, 0, 2)))
+				.setModifier(Stat.MAGAZINE, "+40%").setModifier(Stat.RELOAD_TIME, "+10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "drummag", "&fDrum Magazine", "&7Twice the bullets, twice the weight",
+						m(100), AttachmentSlot.MAGAZINE, "stats", 2000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 14), getIngString(Material.REDSTONE, 0, 4)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SMG, WeaponType.SHOTGUN, WeaponType.BIG_GUN)
+				.setModifier(Stat.MAGAZINE, "x2").setModifier(Stat.RELOAD_TIME, "+45%").setModifier(Stat.SWAY, "+10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "fastmag", "&fFast Magazine", "&7Back in the fight in no time",
+						m(101), AttachmentSlot.MAGAZINE, "stats", 900, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 5), getIngString(Material.STRING, 0, 4)))
+				.setModifier(Stat.RELOAD_TIME, "-35%").setModifier(Stat.MAGAZINE, "-10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "redlaser", "&cRed Laser", "&7Points exactly where it hurts",
+						m(102), AttachmentSlot.LASER, "laser", 800, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.REDSTONE, 0, 8),
+								getIngString(Material.GLASS_PANE, 0, 1)))
+				.setModifier(Stat.HIP_SWAY, "-35%")
+				.setOption("color", "#ff2020").setOption("range", 40.0).done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "greenlaser", "&aGreen Laser", "&7Brighter, for longer distances",
+						m(103), AttachmentSlot.LASER, "laser", 1200, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.EMERALD, 0, 1),
+								getIngString(Material.GLASS_PANE, 0, 1)))
+				.setModifier(Stat.HIP_SWAY, "-40%")
+				.setOption("color", "#30ff40").setOption("range", 70.0).done();
 	}
 
 	public String getIngString(Material m, int durability, int amount) {

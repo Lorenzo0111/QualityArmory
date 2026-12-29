@@ -1,3 +1,10 @@
+3.0.0
+  - Added modular attachments: sights, barrels, grips, magazines and lasers that change the stats of any gun
+    - Click a gun with an attachment, right click it in the inventory or use /qa gunsmith to customize it
+    - Attachments are files with a slot in the attachments folder. Addons can register slots (AttachmentSlot), types (AttachmentTypes) and any other gun part (GunLoadout)
+  - Fixed attachments that replace a gun losing the range, reload time, sounds and other values of their base gun
+  - Fixed errors when shooting guns with muzzle smoke on 1.21.9+
+
 2.2.2
   - Fix guns getting stuck in the offhand
   - Fix guns firing when right-clicking doors, trapdoors, buttons and levers

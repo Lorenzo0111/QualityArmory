@@ -113,6 +113,21 @@ public class GunUtil {
 		return maxDistance;
 	}
 
+	/**
+	 * @return How far the first block or entity the player is pointing at is, or the maximum distance if there is none.
+	 * Unlike bullets, this also stops at entities that can't be shot, but never at the ones the player can't see.
+	 */
+	@SuppressWarnings("deprecation")
+	public static double getVisibleTargetDistance(Player player, Location start, Vector direction, double maxDistance, double step) {
+		double distance = getTargetedSolidMaxDistance(direction.clone().multiply(step), start, maxDistance);
+		BulletTracer tracer = new BulletTracer(player, start, e -> e != player.getVehicle() && e != player.getPassenger()
+				&& !e.isDead() && canSee(player, e)
+				&& !(e instanceof Player && ((Player) e).getGameMode() == GameMode.SPECTATOR));
+		tracer.findNearby(Collections.singletonList(direction), distance);
+		List<BulletHit> hits = tracer.trace(direction, distance, step);
+		return hits.isEmpty() ? distance : Math.min(hits.get(0).distance, distance);
+	}
+
 	public static void shootInstantVector(Gun g, Player p, double sway, double damage, int shots, int range) {
 		double bulletStep = Math.max(QAMain.getConfiguration().weapons.detection.bulletStep, MIN_POSITIVE_STEP);
 		Location start = p.getEyeLocation().add(p.getVelocity());

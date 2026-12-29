@@ -37,6 +37,9 @@ public class MessagesConfig extends BaseConfiguration {
     public Bleeding bleeding = new Bleeding();
     public AmmoBag ammoBag = new AmmoBag();
 
+    public Stats stats = new Stats();
+    public Attachments attachments = new Attachments();
+
     private boolean dirty = false;
 
     @Section
@@ -120,6 +123,8 @@ public class MessagesConfig extends BaseConfiguration {
         public String sendResourcepack = "&6/QA sendResourcepack: &7Sends the resourcepack prompt. Enables the resourcepack prompt. Enabled by default";
         @Config
         public String reload = "&6/QA reload: &7Reloads all values in QA.";
+        @Config
+        public String gunsmith = "&6/QA gunsmith: &7Changes the attachments of the gun in your hand";
         @Config
         public String createNewAmmo = "&6/QA createNewAmmo <name>: &7Creates a new ammo type using the item in your hand as a template";
     }
@@ -214,6 +219,8 @@ public class MessagesConfig extends BaseConfiguration {
             public String reloadRightClick = "&8[RMB] to reload";
             @Config(oldPath = "Lore-Helmet-RMB")
             public String equipHelmet = "&8[RMB] to equip helmet.";
+            @Config
+            public String customize = "&8[RMB in the inventory] to customize";
         }
     }
 
@@ -275,6 +282,94 @@ public class MessagesConfig extends BaseConfiguration {
         public String ammo = "&aAmmo: ";
         @Config(oldPath = "AmmoBag.type")
         public String type = "&aAmmo Type: ";
+    }
+
+    @Section
+    @Comment("Names of the gun stats shown in item lores")
+    public static class Stats {
+        @Config
+        public String damage = "Damage";
+        @Config
+        public String headshot = "Headshot damage";
+        @Config
+        public String range = "Range";
+        @Config
+        public String recoil = "Recoil";
+        @Config
+        public String sway = "Spread";
+        @Config
+        public String hipSway = "Hip fire spread";
+        @Config
+        public String magazine = "Magazine";
+        @Config
+        public String reloadTime = "Reload time";
+        @Config
+        public String fireRate = "Fire rate";
+        @Config
+        public String shotDelay = "Shot delay";
+        @Config
+        public String pellets = "Bullets per shot";
+        @Config
+        public String zoom = "Zoom";
+        @Config
+        public String volume = "Noise";
+        @Config
+        public String durability = "Durability";
+        @Config
+        public String weight = "Weight";
+        @Config
+        public String knockback = "Knockback";
+        @Config
+        public String explosionRadius = "Explosion radius";
+    }
+
+    @Section
+    public static class Attachments {
+        @Config
+        public String slotSight = "Sight";
+        @Config
+        public String slotBarrel = "Barrel";
+        @Config
+        public String slotUnderbarrel = "Underbarrel";
+        @Config
+        public String slotMagazine = "Magazine";
+        @Config
+        public String slotLaser = "Laser";
+        @Config
+        public String slot = "&7Slot: &f";
+        @Config
+        public String nightVision = "&aNight vision &7while aiming";
+        @Config
+        public String howToAttach = "&8Click a gun in your inventory with this to attach it";
+        @Comment("Placeholders: %attachment%, %gun%")
+        @Config
+        public String attached = "&a✔ &f%attachment% &7attached to &f%gun%";
+        @Comment("Placeholders: %attachment%, %gun%")
+        @Config
+        public String detached = "&7Removed &f%attachment% &7from &f%gun%";
+        @Comment("Placeholders: %attachment%, %gun%")
+        @Config
+        public String doesNotFit = "&c%attachment% &cdoes not fit on &f%gun%";
+        @Config
+        public String noSlots = "&cThis gun can't be customized.";
+        @Config
+        public String reloading = "&cWait until the gun is reloaded.";
+        @Config
+        public String menuTitle = "&8Gunsmith";
+        @Comment("Placeholders: %slot%")
+        @Config
+        public String emptySlot = "&7%slot%: &8empty";
+        @Comment("Placeholders: %count%")
+        @Config
+        public String emptySlotLore = "&8%count% in your inventory fit here";
+        @Config
+        public String clickToDetach = "&eClick to remove";
+        @Config
+        public String clickToAttach = "&eClick to attach";
+        @Config
+        public String statsTitle = "&6&lStats";
+        @Config
+        public String nothingToAttach = "&7No attachments for this gun in your inventory";
     }
 
     public MessagesConfig(String language) {

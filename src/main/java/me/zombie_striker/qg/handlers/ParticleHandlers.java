@@ -16,6 +16,9 @@ import ru.beykerykt.minecraft.lightapi.common.LightAPI;
 public class ParticleHandlers {
 
 	public static boolean is13 = true;
+	/** The effect particle needs a color on 1.21.9+, where plain smoke looks closer to what it was. */
+	private static final Particle MUZZLE_SMOKE = !Compat.PARTICLES ? null
+			: XParticle.EFFECT.get().getDataType() == Void.class ? XParticle.EFFECT.get() : XParticle.SMOKE.get();
 
 	public static void initValues() {
 		is13 = QAMain.isVersionHigherThan(1, 13);
@@ -125,11 +128,18 @@ public class ParticleHandlers {
 	}
 
 	public static void spawnParticle(double r, double g, double b, Location loc) {
+		spawnParticle(r, g, b, 1, loc);
+	}
+
+	/**
+	 * @param size how big the particle is on 1.13+, where 1 is the size of redstone dust.
+	 */
+	public static void spawnParticle(double r, double g, double b, float size, Location loc) {
 		if (!Compat.PARTICLES) return;
 		try {
 			if (is13) {
 				Particle.DustOptions dust = new Particle.DustOptions(
-						Color.fromRGB((int) (r * 255), (int) (g * 255), (int) (b * 255)), 1);
+						Color.fromRGB((int) (r * 255), (int) (g * 255), (int) (b * 255)), size);
 				if (QAMain.getConfiguration().features.forceParticleRendering) {
 					loc.getWorld().spawnParticle(XParticle.DUST.get(), loc.getX(), loc.getY(), loc.getZ(), 0, 0, 0, 0, 1, dust, true);
 					return;
@@ -159,6 +169,6 @@ public class ParticleHandlers {
 		Location l = loc.clone().add(Math.sin(theta), 0, Math.cos(theta));
 
 		for (int i = 0; i < 2; i++)
-			spawn(XParticle.EFFECT.get(), l, 0, null);
+			spawn(MUZZLE_SMOKE, l, 0, null);
 	}
 }

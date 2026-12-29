@@ -34,6 +34,7 @@ help:
   send-resourcepack: '&6/QA sendResourcepack: &7Sends the resourcepack prompt. Enables the resourcepack prompt. Enabled by default'
   reload: '&6/QA reload: &7Reloads all values in QA.'
   create-new-ammo: '&6/QA createNewAmmo <name>: &7Creates a new ammo type using the item in your hand as a template'
+  gunsmith: '&6/QA gunsmith: &7Changes the attachments of the gun in your hand'
 shop:
   purchase-confirm: '&aYou have purchased %item% for $%cost%!'
   no-money: You do not have enough money to buy this.
@@ -71,6 +72,7 @@ lore:
     reload-drop: '&8[DropItem] to reload'
     reload-right-click: '&8[RMB] to reload'
     equip-helmet: '&8[RMB] to equip helmet.'
+    customize: '&8[RMB in the inventory] to customize'
 weapon:
   reloading: '[Reloading...]'
   ammo-count: '[%total%]'
@@ -92,6 +94,45 @@ bleeding:
 ammo-bag:
   ammo: '&aAmmo: '
   type: '&aAmmo Type: '
+stats:
+  damage: 'Damage'
+  headshot: 'Headshot damage'
+  range: 'Range'
+  recoil: 'Recoil'
+  sway: 'Spread'
+  hip-sway: 'Hip fire spread'
+  magazine: 'Magazine'
+  reload-time: 'Reload time'
+  fire-rate: 'Fire rate'
+  shot-delay: 'Shot delay'
+  pellets: 'Bullets per shot'
+  zoom: 'Zoom'
+  volume: 'Noise'
+  durability: 'Durability'
+  weight: 'Weight'
+  knockback: 'Knockback'
+  explosion-radius: 'Explosion radius'
+attachments:
+  slot-sight: 'Sight'
+  slot-barrel: 'Barrel'
+  slot-underbarrel: 'Underbarrel'
+  slot-magazine: 'Magazine'
+  slot-laser: 'Laser'
+  slot: '&7Slot: &f'
+  night-vision: '&aNight vision &7while aiming'
+  how-to-attach: '&8Click a gun in your inventory with this to attach it'
+  attached: '&a✔ &f%attachment% &7attached to &f%gun%'
+  detached: '&7Removed &f%attachment% &7from &f%gun%'
+  does-not-fit: '&c%attachment% &cdoes not fit on &f%gun%'
+  no-slots: '&cThis gun can''t be customized.'
+  reloading: '&cWait until the gun is reloaded.'
+  menu-title: '&8Gunsmith'
+  empty-slot: '&7%slot%: &8empty'
+  empty-slot-lore: '&8%count% in your inventory fit here'
+  click-to-detach: '&eClick to remove'
+  click-to-attach: '&eClick to attach'
+  stats-title: '&6&lStats'
+  nothing-to-attach: '&7No attachments for this gun in your inventory'
 materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE
