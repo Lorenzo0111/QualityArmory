@@ -113,6 +113,8 @@ stats:
   weight: 'Peso'
   knockback: 'Contraccolpo'
   explosion-radius: 'Raggio esplosione'
+  bullet-speed: 'Velocità proiettile'
+  penetration: 'Penetrazione'
 attachments:
   slot-sight: 'Mirino'
   slot-barrel: 'Canna'

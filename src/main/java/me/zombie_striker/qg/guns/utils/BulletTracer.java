@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -65,6 +67,15 @@ final class BulletTracer {
 	 * @return The entities in the path of a bullet, closest first.
 	 */
 	List<BulletHit> trace(Vector direction, double maxDistance, double stepLength) {
+		return trace(direction, maxDistance, stepLength, false);
+	}
+
+	/**
+	 * @param open whether nothing blocks the end of the path. Entities that stand past it are then hit if their
+	 *             bounding box reaches the path: it can be shorter than the distance to their feet.
+	 * @return The entities in the path of a bullet, closest first.
+	 */
+	List<BulletHit> trace(Vector direction, double maxDistance, double stepLength, boolean open) {
 		List<BulletHit> hits = new ArrayList<>();
 		Vector step = direction.clone().multiply(stepLength);
 		for (Entity entity : nearby) {
@@ -73,22 +84,29 @@ final class BulletTracer {
 				continue;
 			Location location = entity.getLocation();
 			double entityDistance = location.distance(start);
-			if (entityDistance >= maxDistance)
+			boolean past = entityDistance >= maxDistance;
+			if (past && !open)
 				continue;
 
 			AbstractBoundingBox box = BoundingBoxManager.getBoundingBox(entity);
 			double checkDistance = box.maximumCheckingDistance(entity);
+			// The distance is measured to the feet, which matters when the path is short or starts next to the entity
+			double reach = checkDistance;
+			if (open && (past || entityDistance < checkDistance + MIN_CHECK_RADIUS))
+				reach += MIN_CHECK_RADIUS;
+			if (past && entityDistance - reach >= maxDistance)
+				continue;
 			if (!passesClose(direction, location.add(entity.getVelocity()), Math.max(checkDistance, MIN_CHECK_RADIUS)))
 				continue;
 
 			// Only check the part of the path that is close to the entity
-			double startDistance = Math.max(entityDistance - checkDistance, 0);
+			double startDistance = Math.max(entityDistance - reach, 0);
 			Location test = start.clone().add(direction.clone().multiply(startDistance));
 			for (double distance = startDistance; distance < entityDistance + checkDistance; distance += stepLength) {
 				test.add(step);
 				if (box.intersects(shooter, test, entity)) {
 					double hitDistance = test.distance(start);
-					if ((hitDistance <= maxDistance || reachesPath(entity, direction, maxDistance)) && canHit.test(entity))
+					if ((hitDistance <= maxDistance || !past && reachesPath(entity, direction, maxDistance)) && canHit.test(entity))
 						hits.add(new BulletHit(entity, box, test, hitDistance));
 					break;
 				}
@@ -96,6 +114,19 @@ final class BulletTracer {
 		}
 		hits.sort(Comparator.comparingDouble(hit -> hit.distance));
 		return hits;
+	}
+
+	/**
+	 * Finds the other players a bullet passes close to.
+	 */
+	void forEachPlayerNear(Vector direction, double distance, double radius, Consumer<Player> action) {
+		for (Entity entity : nearby) {
+			if (!(entity instanceof Player) || !start.getWorld().equals(entity.getWorld())) continue;
+			Vector toPlayer = ((Player) entity).getEyeLocation().toVector().subtract(start.toVector());
+			double along = toPlayer.dot(direction);
+			if (along >= 0 && along <= distance && toPlayer.lengthSquared() - along * along <= radius * radius)
+				action.accept((Player) entity);
+		}
 	}
 
 	/**

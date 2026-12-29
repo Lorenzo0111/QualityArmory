@@ -30,7 +30,12 @@ public enum Stat {
     DURABILITY(true, 1, Gun::getDurability, (gun, value) -> gun.setDuribility(round(value)), stats -> stats.durability),
     WEIGHT(false, 0, Gun::getSlownessPower, (gun, value) -> gun.setSlownessPower(round(value)), stats -> stats.weight),
     KNOCKBACK(false, 0, Gun::getKnockbackPower, Gun::setKnockbackPower, stats -> stats.knockback),
-    EXPLOSION_RADIUS(true, 0, Gun::getExplosionRadius, Gun::setExplosionRadius, stats -> stats.explosionRadius);
+    EXPLOSION_RADIUS(true, 0, Gun::getExplosionRadius, Gun::setExplosionRadius, stats -> stats.explosionRadius),
+    /** In blocks per second. Guns that hit instantly have none, so percentages don't change them. */
+    BULLET_SPEED(true, 0, gun -> gun.getBallistics().getSpeed(),
+            (gun, value) -> gun.setBallistics(gun.getBallistics().withSpeed(value)), stats -> stats.bulletSpeed),
+    PENETRATION(true, 0, gun -> gun.getBallistics().getPenetration(),
+            (gun, value) -> gun.setBallistics(gun.getBallistics().withPenetration(value)), stats -> stats.penetration);
 
     private final boolean higherIsBetter;
     private final double min;
