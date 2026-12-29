@@ -1,11 +1,12 @@
 package me.zombie_striker.qg.handlers;
 
+import me.zombie_striker.qg.guns.utils.GunUtil;
 import me.zombie_striker.customitemmanager.CustomItemManager;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.guns.Gun;
-import me.zombie_striker.qg.guns.utils.GunUtil;
-import me.zombie_striker.qg.listener.QAListener;
+import me.zombie_striker.qg.guns.handling.GunHandling;
+import me.zombie_striker.qg.listener.WeaponReloadListener;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -24,7 +25,7 @@ public class Update19Events implements Listener {
 			return;
 		if (QualityArmory.isCustomItem(e.getResult())) {
 			ItemStack newi = e.getResult();
-			newi.setDurability((short) QualityArmory.findSafeSpot(e.getResult(), false,QAMain.overrideURL));
+			newi.setDurability((short) QualityArmory.findSafeSpot(e.getResult(), false,QAMain.getConfiguration().resourcepack.overrideDefault));
 			e.setResult(newi);
 		}
 		for (ItemStack is : e.getInventory().getContents()) {
@@ -37,7 +38,12 @@ public class Update19Events implements Listener {
 
 	@EventHandler
 	public void onItemHandSwap(PlayerSwapHandItemsEvent e) {
-		if (QAMain.reloadOnF || QAMain.reloadOnFOnly) {
+		if (e.getPlayer().isSneaking() && QAMain.getConfiguration().weapons.fireModes.switchWithSneakSwap
+				&& GunHandling.switchFireMode(e.getPlayer())) {
+			e.setCancelled(true);
+			return;
+		}
+		if (QAMain.getConfiguration().weapons.controls.reloadOnOffhandSwap || QAMain.getConfiguration().weapons.controls.reloadOnlyOnOffhandSwap) {
 			if (QualityArmory.isIronSights(e.getOffHandItem())) {
 				e.setCancelled(true);
 				IronsightsHandler.unAim(e.getPlayer());
@@ -66,7 +72,7 @@ public class Update19Events implements Listener {
 			}
 			if (g != null) {
 				e.setCancelled(true);
-				QAListener.reload(e.getPlayer(),g);
+				WeaponReloadListener.reload(e.getPlayer(),g);
 				GunUtil.stopRapidFire(e.getPlayer());
 			}
 
@@ -97,15 +103,12 @@ public class Update19Events implements Listener {
 	@EventHandler
 	public void onSwig(PlayerAnimationEvent e) {
 		if (e.getAnimationType() == PlayerAnimationType.ARM_SWING) {
-			try {
-				if (e.getPlayer().getItemInHand() != null
-						&& QualityArmory.isGun(e.getPlayer().getInventory().getItemInMainHand()))
-					e.setCancelled(true);
-				if (e.getPlayer().getInventory().getItemInOffHand() != null
-						&& QualityArmory.isGun(e.getPlayer().getInventory().getItemInOffHand()))
-					e.setCancelled(true);
-			} catch (Error | Exception re) {
-			}
+			if (e.getPlayer().getItemInHand() != null
+					&& QualityArmory.isGun(e.getPlayer().getInventory().getItemInMainHand()))
+				e.setCancelled(true);
+			if (e.getPlayer().getInventory().getItemInOffHand() != null
+					&& QualityArmory.isGun(e.getPlayer().getInventory().getItemInOffHand()))
+				e.setCancelled(true);
 		}
 	}
 }

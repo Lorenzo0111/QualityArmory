@@ -2,9 +2,9 @@ package me.zombie_striker.qg.guns.utils;
 
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.api.QualityArmory;
+import me.zombie_striker.qg.armor.ArmorProtection;
 import me.zombie_striker.qg.armor.BulletProtectionUtil;
-import me.zombie_striker.qg.boundingbox.AbstractBoundingBox;
-import me.zombie_striker.qg.boundingbox.BoundingBoxManager;
+import me.zombie_striker.qg.armor.HitZone;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.handlers.GunDamageHandler;
 import me.zombie_striker.qg.handlers.ParticleHandlers;
@@ -17,9 +17,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.Collections;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -64,57 +62,28 @@ public class EntityGunUtil {
 			normalizedDirection.add(new Vector(random.nextDouble(-sway, sway), random.nextDouble(-sway, sway),
 					random.nextDouble(-sway, sway))).normalize();
 		}
-		Vector step = normalizedDirection.clone().multiply(QAMain.bulletStep);
+		Vector step = normalizedDirection.clone().multiply(QAMain.getConfiguration().weapons.detection.bulletStep);
 
 		double maxDistance = GunUtil.getTargetedSolidMaxDistance(step, start, g.getMaxDistance());
 
-		List<GunUtil.BulletHit> hits = new ArrayList<>();
 		double hitDistance = maxDistance;
 
-		Location center = start.clone().add(normalizedDirection.clone().multiply(maxDistance / 2));
-		for (Entity e : start.getWorld().getNearbyEntities(center, maxDistance / 2, maxDistance / 2, maxDistance / 2)) {
-			if (!(e instanceof Damageable) || e == shooter || e == shooter.getVehicle() || e.getVehicle() == shooter)
-				continue;
-			if (QAMain.avoidTypes.contains(e.getType()) || GunUtil.shouldBulletPassThrough(e))
-				continue;
-			if (e instanceof Player && ((Player) e).getGameMode() == GameMode.SPECTATOR)
-				continue;
-
-			double entityDistance = e.getLocation().distance(start);
-			if (entityDistance >= maxDistance)
-				continue;
-
-			AbstractBoundingBox box = BoundingBoxManager.getBoundingBox(e);
-			double checkDistanceMax = box.maximumCheckingDistance(e);
-			double startDistance = Math.max(entityDistance - checkDistanceMax, 0);
-
-			// Only check the part of the bullet path that is close to the entity
-			Location test = start.clone().add(normalizedDirection.clone().multiply(startDistance));
-			for (double distance = startDistance; distance < entityDistance + checkDistanceMax; distance += step.length()) {
-				test.add(step);
-				if (box.intersects(shooter, test, e)) {
-					hits.add(new GunUtil.BulletHit(e, box, test, test.distance(start)));
-					break;
-				}
-			}
-		}
-
-		hits.sort(Comparator.comparingDouble(hit -> hit.distance));
-		for (GunUtil.BulletHit hit : hits) {
-			Entity hitTarget = hit.entity;
+		BulletTracer tracer = new BulletTracer(shooter, start, e -> canHit(shooter, e));
+		tracer.findNearby(Collections.singletonList(normalizedDirection), maxDistance);
+		for (BulletHit hit : tracer.trace(normalizedDirection, maxDistance, step.length())) {
 			// The hit point can be slightly past the block that stops the bullet
 			hitDistance = Math.min(hit.distance, maxDistance);
-			if (QualityArmory.allowGunsInRegion(hitTarget.getLocation(), shooter, hitTarget))
-				damageTarget(g, shooter, normalizedDirection, hitTarget, hit.box, hit.location);
+			if (QualityArmory.allowGunsInRegion(hit.entity.getLocation(), shooter, hit.entity))
+				damageTarget(g, shooter, normalizedDirection, hit);
 
-			if (!GunUtil.bulletContinuesThrough(hitTarget)) break;
+			if (!GunUtil.bulletContinuesThrough(hit.entity)) break;
 			hitDistance = maxDistance;
 		}
 
-		if (QAMain.enableBulletTrails) {
+		if (QAMain.getConfiguration().features.enableBulletTrails) {
 			Location trail = start.clone();
-			Vector stepSmoke = normalizedDirection.clone().multiply(QAMain.smokeSpacing);
-			for (double distance = 0; distance < hitDistance; distance += QAMain.smokeSpacing) {
+			Vector stepSmoke = normalizedDirection.clone().multiply(QAMain.getConfiguration().features.bulletTrailsSpacing);
+			for (double distance = 0; distance < hitDistance; distance += QAMain.getConfiguration().features.bulletTrailsSpacing) {
 				trail.add(stepSmoke);
 				if (trail.getBlock().getType() != Material.AIR && GunUtil.isSolid(trail.getBlock(), trail))
 					break;
@@ -123,19 +92,39 @@ public class EntityGunUtil {
 		}
 	}
 
-	private static void damageTarget(Gun g, LivingEntity shooter, Vector normalizedDirection, Entity hitTarget,
-			AbstractBoundingBox hitBox, Location bulletHitLoc) {
-		boolean headshot = hitBox.allowsHeadshots() && hitBox.intersectsHead(bulletHitLoc, hitTarget);
-		boolean bulletProtection = false;
+	private static boolean canHit(LivingEntity shooter, Entity e) {
+		if (e == shooter.getVehicle() || e.getVehicle() == shooter)
+			return false;
+		if (QAMain.getConfiguration().weapons.impenetrableEntities.contains(e.getType()) || GunUtil.shouldBulletPassThrough(e))
+			return false;
+		return !(e instanceof Player) || ((Player) e).getGameMode() != GameMode.SPECTATOR;
+	}
+
+	private static void damageTarget(Gun g, LivingEntity shooter, Vector normalizedDirection, BulletHit hit) {
+		Entity hitTarget = hit.entity;
+		Location bulletHitLoc = hit.location;
+		boolean headshot = hit.isHeadshot();
+		double damage = g.getDamage();
+		ArmorProtection armor = null;
 		if (hitTarget instanceof Player) {
-			bulletProtection = BulletProtectionUtil.stoppedBullet((Player) hitTarget, bulletHitLoc, normalizedDirection);
+			HitZone zone = HitZone.of((Player) hitTarget, bulletHitLoc, headshot);
+			armor = ArmorProtection.find((Player) hitTarget, zone, bulletHitLoc, normalizedDirection, g.getAmmoType());
+			damage *= zone.getDamageMultiplier();
 			if (headshot && BulletProtectionUtil.negatesHeadshot((Player) hitTarget))
 				headshot = false;
 		}
 
-		double damage = g.getDamage() * (bulletProtection ? 0.1 : 1) * (headshot ? g.getHeadshotMultiplier() : 1);
+		if (headshot)
+			damage *= g.getHeadshotMultiplier();
+		Runnable wearArmor = null;
+		if (armor != null) {
+			ArmorProtection worn = armor;
+			double unprotected = damage;
+			wearArmor = () -> worn.wear(unprotected);
+			damage = armor.reduce(damage);
+		}
 		if (hitTarget instanceof LivingEntity)
 			((LivingEntity) hitTarget).setNoDamageTicks(0);
-		GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true);
+		GunDamageHandler.damage((Damageable) hitTarget, damage, shooter, true, wearArmor);
 	}
 }

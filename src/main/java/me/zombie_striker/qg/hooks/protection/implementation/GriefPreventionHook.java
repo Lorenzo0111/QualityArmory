@@ -4,17 +4,14 @@ import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.ClaimPermission;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.zombie_striker.qg.QAMain;
+import me.zombie_striker.qg.config.MainConfig;
 import me.zombie_striker.qg.hooks.protection.ProtectionHook;
 import org.bukkit.Location;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 public class GriefPreventionHook implements ProtectionHook {
-    private static final String CONFIG_PATH = "hooks.GriefPrevention";
-
     private final GriefPrevention plugin;
 
     /**
@@ -34,15 +31,13 @@ public class GriefPreventionHook implements ProtectionHook {
 
     @Override
     public void reload() {
-        // "hooks.GriefPrevention: true" (legacy) keeps the defaults; a section overrides them.
-        ConfigurationSection section = QAMain.getInstance().getConfig().getConfigurationSection(CONFIG_PATH);
-        if (section == null) section = new MemoryConfiguration();
+        MainConfig.Compat.Hooks.GriefPrevention settings = QAMain.getConfiguration().compat.hooks.griefPrevention;
 
-        this.bypassTrust = parseTrust(section.getString("BypassTrust", "None"));
-        this.protectPlayers = section.getBoolean("ProtectPlayers", true);
-        this.protectEntities = section.getBoolean("ProtectEntities", true);
-        this.protectBlocks = section.getBoolean("ProtectBlocks", true);
-        this.protectExplosions = section.getBoolean("ProtectExplosions", true);
+        this.bypassTrust = parseTrust(settings.bypassTrust);
+        this.protectPlayers = settings.protectPlayers;
+        this.protectEntities = settings.protectEntities;
+        this.protectBlocks = settings.protectBlocks;
+        this.protectExplosions = settings.protectExplosions;
     }
 
     @Override
@@ -111,8 +106,8 @@ public class GriefPreventionHook implements ProtectionHook {
             case "edit":
                 return ClaimPermission.Edit;
             default:
-                QAMain.getInstance().getLogger().warning("Unknown " + CONFIG_PATH + ".BypassTrust value '" + value
-                        + "', expected one of None, Access, Container, Build, Manage, Owner. Using None.");
+                QAMain.getInstance().getLogger().warning("Unknown compat.hooks.griefprevention.bypass-trust value '" + value
+                        + "', expected one of none, access, container, build, manage, owner. Using none.");
                 return null;
         }
     }

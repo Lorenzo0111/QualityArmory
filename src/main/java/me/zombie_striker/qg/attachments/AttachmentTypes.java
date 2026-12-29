@@ -1,18 +1,38 @@
 package me.zombie_striker.qg.attachments;
 
-public enum AttachmentTypes {
+import me.zombie_striker.qg.attachments.types.LaserAttachment;
+import me.zombie_striker.qg.attachments.types.ScopeAttachment;
+import me.zombie_striker.qg.attachments.types.StatAttachment;
+import me.zombie_striker.qg.attachments.types.SuppressorAttachment;
+import me.zombie_striker.qg.cosmetics.KillCounter;
+import me.zombie_striker.qg.cosmetics.Skin;
+import me.zombie_striker.qg.registration.RegistrationManager;
 
-	SILENCER("Silencer"),EXTENDEDMAGS("Extended_Mags"),PAINT("Skin"),JOKE_ITEM("Joke");
-	String name;
-	private AttachmentTypes(String name) {
-	this.name= name;
-	}
-	
-	public AttachmentTypes getAttachByName(String name) {
-		for(AttachmentTypes a : AttachmentTypes.values()) {
-			if(a.name.equals(name))
-				return a;
-		}
-		return null;
-	}
+import java.util.Locale;
+
+/**
+ * The kinds of attachments that can be used as {@code type} in the attachment files.
+ */
+public final class AttachmentTypes {
+    private static final RegistrationManager<AttachmentFactory> REGISTRY = new RegistrationManager<>();
+
+    private AttachmentTypes() {
+    }
+
+    public static void add(String type, AttachmentFactory factory) {
+        REGISTRY.register(type.toLowerCase(Locale.ROOT), factory);
+    }
+
+    public static AttachmentFactory get(String type) {
+        return REGISTRY.get(type.toLowerCase(Locale.ROOT));
+    }
+
+    public static void registerDefaults() {
+        add("stats", StatAttachment::new);
+        add("scope", ScopeAttachment::new);
+        add("suppressor", SuppressorAttachment::new);
+        add("laser", LaserAttachment::new);
+        add("skin", Skin::new);
+        add("kill-counter", KillCounter::new);
+    }
 }

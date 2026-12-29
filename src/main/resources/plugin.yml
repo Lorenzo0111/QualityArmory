@@ -20,6 +20,8 @@ permissions:
       qualityarmory.create: true
       qualityarmory.createnewitem: true
       qualityarmory.reload: true
+      qualityarmory.editor: true
+      qualityarmory.nametag.color: true
       qualityarmory.getopengunslot: true
       qualityarmory.getmaterialsused: true
       qualityarmory.default: true
@@ -31,6 +33,7 @@ permissions:
       qualityarmory.shop: true
       qualityarmory.usegun: true
       qualityarmory.repair: true
+      qualityarmory.attachments: true
       qualityarmory.hitsound: true
 softdepend: [Vault, PlaceholderAPI, ChestShop, Parties, WorldGuard, ViaVersion, ViaRewind, LightAPI, Citizens, ProtocolLib, SunLight-Core, ItemBridge, Sentinel, Spartan, Towny, Residence, Matrix, QuickShop, Vulcan, CoreProtect, Mimic, GriefPrevention, Kingdoms, NBTAPI, MythicMobs]
 authors:

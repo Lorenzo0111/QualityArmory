@@ -24,6 +24,8 @@ public class GunDamageHandler implements Listener {
 
 	// Nesting depth of the weapon damage calls. Per thread, as Folia ticks regions on different threads
 	private static final ThreadLocal<int[]> depth = ThreadLocal.withInitial(() -> new int[1]);
+	/** What to do if the damage being dealt isn't cancelled, or null. Per thread, like the depth. */
+	private static final ThreadLocal<PendingHit> pendingHit = new ThreadLocal<>();
 	private static boolean projectileDamageSupported = true;
 
 	/**
@@ -54,13 +56,27 @@ public class GunDamageHandler implements Listener {
 	 * @param bullet if the damage is dealt by a bullet.
 	 */
 	public static void damage(Damageable target, double damage, Entity source, boolean bullet) {
+		damage(target, damage, source, bullet, null);
+	}
+
+	/**
+	 * Damages an entity with a weapon.
+	 *
+	 * @param source the entity that used the weapon, or null if there is none.
+	 * @param bullet if the damage is dealt by a bullet.
+	 * @param onHit  runs right before the entity loses health, unless a plugin cancels the damage. Null for nothing.
+	 */
+	public static void damage(Damageable target, double damage, Entity source, boolean bullet, Runnable onHit) {
+		// Damage can cause more damage, such as thorns or a plugin that reacts to it
+		PendingHit outer = pendingHit.get();
+		pendingHit.set(onHit == null ? null : new PendingHit(target, onHit));
 		begin();
 		try {
 			if (source == null) {
 				target.damage(damage);
 				return;
 			}
-			if (bullet && QAMain.projectileDamageType && projectileDamageSupported) {
+			if (bullet && QAMain.getConfiguration().combat.useProjectileDamageType && projectileDamageSupported) {
 				try {
 					ProjectileDamage.damage(target, damage, source);
 					return;
@@ -72,20 +88,36 @@ public class GunDamageHandler implements Listener {
 			target.damage(damage, source);
 		} finally {
 			end();
+			if (outer == null)
+				pendingHit.remove();
+			else
+				pendingHit.set(outer);
 		}
+	}
+
+	/**
+	 * Last, when no plugin can cancel the damage anymore.
+	 */
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onDamageDealt(EntityDamageEvent e) {
+		PendingHit hit = pendingHit.get();
+		// Some plugins protect players by removing the damage instead of cancelling it
+		if (hit == null || e.isCancelled() || e.getDamage() <= 0 || !hit.target.equals(e.getEntity())) return;
+		pendingHit.remove();
+		hit.onHit.run();
 	}
 
 	@SuppressWarnings("deprecation")
 	@EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
 	public void onWeaponDamage(EntityDamageEvent e) {
-		if (!isWeaponDamage() || QAMain.armorEffectiveness == 1.0)
+		if (!isWeaponDamage() || QAMain.getConfiguration().combat.armorEffectiveness == 1.0)
 			return;
 		try {
 			if (!e.isApplicable(DamageModifier.ARMOR))
 				return;
 			// The armor modifier is negative: it is the amount of damage the armor absorbs
 			double armor = e.getDamage(DamageModifier.ARMOR);
-			e.setDamage(DamageModifier.ARMOR, armor * QAMain.armorEffectiveness);
+			e.setDamage(DamageModifier.ARMOR, armor * QAMain.getConfiguration().combat.armorEffectiveness);
 			if (e.getFinalDamage() < 0)
 				e.setDamage(DamageModifier.ARMOR, e.getDamage(DamageModifier.ARMOR) - e.getFinalDamage());
 		} catch (Error | Exception ignored) {
@@ -94,12 +126,12 @@ public class GunDamageHandler implements Listener {
 
 	@EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
 	public void onArmorDamage(PlayerItemDamageEvent e) {
-		if (!isWeaponDamage() || QAMain.armorDurabilityDamageMultiplier == 1.0)
+		if (!isWeaponDamage() || QAMain.getConfiguration().combat.armorDurabilityDamageMultiplier == 1.0)
 			return;
 		if (!isWearing(e.getPlayer(), e.getItem()))
 			return;
 
-		double damage = e.getDamage() * QAMain.armorDurabilityDamageMultiplier;
+		double damage = e.getDamage() * QAMain.getConfiguration().combat.armorDurabilityDamageMultiplier;
 		int rounded = (int) Math.floor(damage);
 		// Randomly round the remainder, so multipliers below 1 still work for small amounts
 		if (ThreadLocalRandom.current().nextDouble() < damage - rounded)
@@ -118,6 +150,16 @@ public class GunDamageHandler implements Listener {
 				return true;
 		}
 		return false;
+	}
+
+	private static final class PendingHit {
+		private final Entity target;
+		private final Runnable onHit;
+
+		private PendingHit(Entity target, Runnable onHit) {
+			this.target = target;
+			this.onHit = onHit;
+		}
 	}
 
 	// Kept in a separate class so the damage source classes are only loaded when they exist.

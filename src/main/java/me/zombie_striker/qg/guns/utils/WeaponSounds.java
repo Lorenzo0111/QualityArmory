@@ -30,6 +30,14 @@ public enum WeaponSounds {
 	GUN_MAUSER("bulletmauser"),GUN_AK47("bulletak47"),RELOAD_FN("reloadfn"),RELOAD_M16("reloadm16"),RELOAD_SHOTGUN("reloadshotgun"),GUN_SHOTGUN("bulletshotgun"),
 	RELOAD_SHELL("reloadshell"),
 
+	/** A bullet that passes close to a player. */
+	BULLET_WHIZZ("bulletwhizz"),
+	BULLET_RICOCHET("bulletricochet"),
+	OVERHEAT("overheat"),
+	ARMOR_HIT("armorhit"),
+	ARMOR_BREAK("armorbreak"),
+	ARMOR_REPAIR("armorrepair"),
+
 	DEFAULT("hurt");
 
 	private String soundname;

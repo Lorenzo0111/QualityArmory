@@ -1,5 +1,7 @@
 package me.zombie_striker.qg.guns.reloaders;
 
+import me.zombie_striker.qg.registration.RegistrationManager;
+
 import java.util.HashMap;
 
 public class ReloadingManager {
@@ -10,14 +12,15 @@ public class ReloadingManager {
 	public static final String SLIDE_RELOAD = ("SlideReload");
 	public static final String M1GARAND_RELOAD=("M1GarandReload");
 
-	public static final HashMap<String, ReloadingHandler> handlers = new HashMap<>();
-	
+	private static final RegistrationManager<ReloadingHandler> REGISTRY = new RegistrationManager<>();
+	/** The registered handlers by name. Use {@link #add} to register one. */
+	public static final HashMap<String, ReloadingHandler> handlers = REGISTRY.getItems();
 
 	public static void add(ReloadingHandler c) {
-		handlers.put(c.getName(), c);
+		REGISTRY.register(c.getName(), c);
 	}
 
 	public static ReloadingHandler getHandler(String name) {
-		return handlers.get(name);
+		return REGISTRY.get(name);
 	}
 }

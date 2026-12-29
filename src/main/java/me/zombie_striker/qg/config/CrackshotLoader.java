@@ -55,7 +55,7 @@ public class CrackshotLoader {
 				yml.setChargingHandler(g.getChargingHandler());
 			yml.verifyAllTagsExist();
 			yml.save();
-			QAMain.DEBUG("-Creating CrackShot guns: " + g.getName());
+			QAMain.DEBUG(() -> "-Creating CrackShot guns: " + g.getName());
 		}
 	}
 
@@ -66,7 +66,7 @@ public class CrackshotLoader {
 			String internalname = name.toLowerCase();
 			// Make sure all weapon names are lowercase
 			if (me.zombie_striker.qg.api.QualityArmory.getGunByName(internalname) != null) {
-				QAMain.DEBUG("CrackShot gun " + name + " already has a QA Counterpart.");
+				QAMain.DEBUG(() -> "CrackShot gun " + name + " already has a QA Counterpart.");
 				continue;
 			}
 
@@ -96,7 +96,8 @@ public class CrackshotLoader {
 				} else {
 					data = highestData;
 				}
-			} catch (Error | Exception e45) {
+			} catch (RuntimeException e45) {
+				// Not a numeric id, or a modern server where materials have no ids: use the material name
 				Material configMaterial = Material.matchMaterial(type);
 				if (configMaterial != null) {
 					materialtype = configMaterial;
@@ -244,8 +245,8 @@ public class CrackshotLoader {
 
 			g.setReloadingTimeInSeconds(reloadDelayInTicks / 20);
 			guns4.add(g);
-			QAMain.gunRegister.put(ms, g);
-			QAMain.DEBUG("-Registering Crackshot Gun: " + internalname);
+			QAMain.getItemRegistry().getGuns().put(ms, g);
+			QAMain.DEBUG(() -> "-Registering Crackshot Gun: " + internalname);
 		}
 		return guns4;
 	}

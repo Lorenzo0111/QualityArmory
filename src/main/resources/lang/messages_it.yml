@@ -1,59 +1,219 @@
 # Translation created by Lorenzo0111
-
-Prefix: "&8[&2QualityArmory&8]&r"
-NoPermAnvilMessage: ' &a Non hai il permesso di usare il banco di lavoro. Usa Shift+Click
-  per accedere all''incudine.'
-NoPerm: '&c Non hai il permesso di eseguire questa azione.'
-ShopName: 'Pagina Negozio Armi:'
-CraftingBenchName: 'Pagina Banco Lavoro:'
-Missing_Ingredients: Non hai tutti i materiali per fabbricare questo.
-NoResourcepackMessage1: ' &c&l Installando la TexturePack...'
-NoResourcepackMessage2: ' &f Accetta la ResourcePack per vedere gli oggetti'
-Lore_Ammo: '&aMunizione'
-lore_bullets: '&aProiettile'
-Lore_Damage: '&aDanno'
-Lore_Durib: Durabilità
-Lore_ingredients: Ingredienti
-Lore_Variants: '&7Varianti:'
-Lore_Price: '&6Prezzo: '
-Lore_DamagePerSecond: '&2Danno Al Secondo'
-Lore_Crafts: Crafts
-Lore_Returns: Ritorna
-Reloading_Message: '[Ricarico...]'
-State_AmmoCount: '[%total%]'
-State_OutOfAmmo: '[Senza Munizioni]'
-HotbarMessage: '%name% = %amount%/%max% %state%'
-Kick_message_if_player_denied_request: "&c Sei stato cacciato perché non hai\
-  \ accettato la resourcepack. \n&f Se vuoi rientrare nel server, modifica il server\
-  \ impostando \"Risorse del Server\" a \"Sì\" o \"Su Conferma\"'"
-Lore-LMB-Single: §8[LMB] per usare la modalità Fuoco Singolo
-Lore-LMB-FullAuto: §8[Sneak]+[LMB] per usare la modalità Fuoco Automatico
-Lore-RMB-Reload: §8[RMB] per ricaricare
-Lore-Ironsights-RMB: §8[RMB] per usare il mirino
-Lore-Ironsights-Sneak: §8[Sneak] per usare il mirino
-Lore-Reload-Dropitem: §8[DropItem] per ricaricare
-Lore-Reload-RMB: §8[RMB] per ricaricare
-Lore-Helmet-RMB: §8[RMB] per indossare l elmetto
-Shop_Confirm: '&aHai comprato %item% per €%cost%!'
-Resourcepack_InCaseOfCrash: Se la ResourcePack fa crashare il tuo client, rifiuta la richiesta
-  ed usa /qa getResourcepack per scaricarla.
-Resourcepack_Download: Scarica questa resourcepack ed abilitala per vedere gli oggetti
-  personalizzati (Può richiedere qualche secondo per caricare)
-Resourcepack_NowBypass: Eseguendo questo comando sei stato aggiunto alla whitelist
-  per la resourcepack. Ora non vedrai più la richiesta.
-Resourcepack_NowOptIn: Eseguendo questo comando sei stato rimosso dalla whitelist
-  della la resourcepack. Ora vedrai le richieste di download.
-Medkit-FullyHealed: '&fHai già tutta la vita, non è necessario usarlo ora.'
-Medkit-Healing: Curando
-Medkit-Bleeding: 'Livello Perdita di Sangue:'
-Medkit-HEALING_HEARTS_AMOUNT: 1.0
-Medkit-HEALING_WEAPPING_DELAY_IN_SECONDS: 6.0
-Medkit-Lore_RMB: '&f[RMB] per curarti!'
-Bleeding:
-  Losingconsciousness: '&cSTAI PERDENDO MOLTO SANGUE!'
-  StartBleeding: '&cSTAI SANGUINANDO! TROVA UN MEDIKIT PER CURARTI!'
-  ProtectedByKevlar: '&aIl tuo vestito di Kevlar ti ha protetto da quel proiettile!'
-EntityType:
+version: 1
+general:
+  prefix: '&8[&2QualityArmory&8]&r'
+  no-permission: '&c Non hai il permesso di eseguire questa azione.'
+  reloaded: ' Armi e configurazioni sono state ricaricate.'
+  player-not-found: ' Questo giocatore non esiste.'
+  player-not-online: '&c Questo giocatore non è online'
+  console-requires-player: ' Dalla console bisogna indicare un giocatore. /QA give <item> <player> [amount]'
+  player-only: ' Questo comando può essere usato solo dai giocatori.'
+  item-load-error: '&cErrore nel caricamento dell''oggetto'
+commands:
+  hold-gun-required: '&c Devi avere un''arma in mano per farlo.'
+  hold-ammo-template-required: ' Devi avere in mano l''oggetto da usare come munizione.'
+  ammo-created: ' È stato creato un nuovo tipo di munizione.'
+  ammo-created-reload-hint: ' Usa /qa reload per far comparire il nuovo tipo di munizione.'
+  item-name-required: ' Il nome dell''oggetto è obbligatorio'
+  valid-items: ' Oggetti validi: '
+  item-not-found: ' Impossibile trovare l''oggetto "%item%"'
+  location-required: ' È necessaria una posizione valida'
+  dropping-item: ' Rilascio di %item% in quella posizione'
+  drop-failed: ' Impossibile rilasciare %item% in quella posizione'
+  giving-item-self: ' %item% aggiunto al tuo inventario'
+  giving-item-other: ' %item% aggiunto all''inventario di %player%'
+  resourcepack-override: ' Il requisito della resourcepack verrà ignorato.'
+  version: '&f Questo server usa la versione &a%version%&f di QualityArmory'
+  changelog-header: '--==Novità==--'
+  debug-toggled: ' Debug della console impostato su %state%'
+help:
+  header: ' Comandi:'
+  give: '&6/QA give <Item> [player] [amount]:&7 Ti dà l''oggetto indicato (armi, munizioni, altro)'
+  craft: '&6/QA craft [Item]:&7 Apre il menu di fabbricazione.'
+  shop: '&6/QA shop: &7Apre il menu del negozio'
+  get-resourcepack: '&6/QA getResourcepack: &7Invia il link della resourcepack. Disattiva le richieste di download finché non viene usato /qa sendResourcepack'
+  send-resourcepack: '&6/QA sendResourcepack: &7Invia la richiesta di download della resourcepack e riattiva le richieste. Attivo di default'
+  reload: '&6/QA reload: &7Ricarica tutti i valori di QA.'
+  create-new-ammo: '&6/QA createNewAmmo <name>: &7Crea un nuovo tipo di munizione usando come modello l''oggetto che hai in mano'
+  gunsmith: '&6/QA gunsmith: &7Cambia gli accessori dell''arma che hai in mano'
+  editor: '&6/QA editor: &7Crea e modifica armi, munizioni e armature in un menu'
+shop:
+  purchase-confirm: '&aHai comprato %item% per €%cost%!'
+  no-money: 'Non hai abbastanza soldi per comprarlo.'
+  no-economy: 'ECONOMIA NON ATTIVA. SEGNALALO AL PROPRIETARIO!'
+crafting:
+  missing-ingredients: Non hai tutti i materiali per fabbricare questo.
+  no-anvil-permission: ' &a Non hai il permesso di usare il banco di lavoro. Usa Shift+Click per accedere all''incudine.'
+resourcepack:
+  downloading: ' &c&l Installando la TexturePack...'
+  accept-prompt: ' &f Accetta la ResourcePack per vedere gli oggetti'
+  kick-message: "&c Sei stato cacciato perché non hai accettato la resourcepack. \n&f Se vuoi rientrare nel server, modifica il server impostando \"Risorse del Server\" a \"Sì\" o \"Su Conferma\""
+  crash-help: Se la ResourcePack fa crashare il tuo client, rifiuta la richiesta ed usa /qa getResourcepack per scaricarla.
+  download: Scarica questa resourcepack ed abilitala per vedere gli oggetti personalizzati (Può richiedere qualche secondo per caricare)
+  now-bypassing: Eseguendo questo comando sei stato aggiunto alla whitelist per la resourcepack. Ora non vedrai più la richiesta.
+  now-opted-in: Eseguendo questo comando sei stato rimosso dalla whitelist della la resourcepack. Ora vedrai le richieste di download.
+lore:
+  ammo: '&aMunizione'
+  bullets: '&aProiettile'
+  damage: '&aDanno'
+  durability: Durabilità
+  ingredients: Ingredienti
+  variant: '&7Varianti:'
+  variant-legacy: '&7Varient:'
+  price: '&6Prezzo: '
+  dps: '&2Danno Al Secondo'
+  crafts: Crafts
+  returns: Ritorna
+  legacy-weapon: '&7Arma per la 1.8'
+  controls:
+    single-fire: '&8[LMB] per usare la modalità Fuoco Singolo'
+    full-auto: '&8[Sneak]+[LMB] per usare la modalità Fuoco Automatico'
+    reload: '&8[RMB] per ricaricare'
+    ironsights-right-click: '&8[RMB] per usare il mirino'
+    ironsights-sneak: '&8[Sneak] per usare il mirino'
+    reload-drop: '&8[DropItem] per ricaricare'
+    reload-right-click: '&8[RMB] per ricaricare'
+    equip-helmet: '&8[RMB] per indossare l elmetto'
+    customize: '&8[RMB nell''inventario] per personalizzare'
+weapon:
+  reloading: '[Ricarico...]'
+  ammo-count: '[%total%]'
+  out-of-ammo: '[Senza Munizioni]'
+  hotbar-format: '%name% = %amount%/%max% %state%'
+  death-message: '%player% è stato ucciso da %killer% con %name%'
+grenade:
+  pull-pin: ' Prima togli la sicura...'
+  already-pulled: 'Hai già tolto la sicura!'
+medkit:
+  fully-healed: '&fHai già tutta la vita, non è necessario usarlo ora.'
+  fully-healed-other: '&f%player% ha già tutta la vita, non è necessario usarlo ora.'
+  healing: Curando
+  healing-progress: '%percent%%!'
+  bleeding-rate: 'Livello Perdita di Sangue:'
+bleeding:
+  start: '&cSTAI SANGUINANDO! TROVA UN MEDIKIT PER CURARTI!'
+  protected-by-kevlar: '&aIl tuo vestito di Kevlar ti ha protetto da quel proiettile!'
+ammo-bag:
+  ammo: '&aMunizioni: '
+  type: '&aTipo di munizioni: '
+stats:
+  damage: 'Danno'
+  headshot: 'Danno alla testa'
+  range: 'Gittata'
+  recoil: 'Rinculo'
+  sway: 'Dispersione'
+  hip-sway: 'Dispersione senza mira'
+  magazine: 'Caricatore'
+  reload-time: 'Tempo di ricarica'
+  fire-rate: 'Cadenza'
+  shot-delay: 'Ritardo tra i colpi'
+  pellets: 'Proiettili per colpo'
+  zoom: 'Zoom'
+  volume: 'Rumore'
+  durability: 'Durabilità'
+  weight: 'Peso'
+  knockback: 'Contraccolpo'
+  explosion-radius: 'Raggio esplosione'
+  bullet-speed: 'Velocità proiettile'
+  penetration: 'Penetrazione'
+attachments:
+  slot-sight: 'Mirino'
+  slot-barrel: 'Canna'
+  slot-underbarrel: 'Sottocanna'
+  slot-magazine: 'Caricatore'
+  slot-laser: 'Laser'
+  slot: '&7Posizione: &f'
+  night-vision: '&aVisione notturna &7mentre miri'
+  how-to-attach: '&8Clicca un''arma nell''inventario con questo per montarlo'
+  attached: '&a✔ &f%attachment% &7montato su &f%gun%'
+  detached: '&7Rimosso &f%attachment% &7da &f%gun%'
+  does-not-fit: '&c%attachment% &cnon è compatibile con &f%gun%'
+  no-slots: '&cQuesta arma non può essere personalizzata.'
+  reloading: '&cAspetta che l''arma sia ricaricata.'
+  menu-title: '&8Armaiolo'
+  empty-slot: '&7%slot%: &8vuoto'
+  empty-slot-lore: '&8%count% nel tuo inventario sono compatibili'
+  click-to-detach: '&eClicca per rimuovere'
+  click-to-attach: '&eClicca per montare'
+  stats-title: '&6&lStatistiche'
+  nothing-to-attach: '&7Nessun accessorio per quest''arma nell''inventario'
+  slot-skin: 'Skin'
+  slot-counter: 'Contatore uccisioni'
+  kills: '&6☠ &7Uccisioni: &f%kills%'
+  named: '&a✔ &7Ora la tua arma si chiama &f%name%'
+  name-removed: '&7L''arma ha di nuovo il suo nome.'
+  name-tag: '&7Targhetta: &8nessuna'
+  name-tag-lore: '&8Rinomina una targhetta nell''incudine, poi cliccaci la tua arma'
+  click-to-name: '&eClicca per usare la tua targhetta'
+fire-modes:
+  semi: '&eSingolo'
+  burst: '&6Raffica'
+  auto: '&cAutomatico'
+  safe: '&aSicura'
+  lore: 'Modalità'
+  safety-on: '&aLa sicura è inserita'
+  switch-mode: '&eClicca per cambiare &8o [Sneak]+[F]'
+  jammed: '&c&lINCEPPATA &7Clicca per sbloccare'
+  clearing-jam: '&7Sblocco...'
+  jam-cleared: '&aPronta'
+  overheated: '&c&lSURRISCALDATA'
+armor:
+  armor-class: '&7Classe di protezione: &f'
+  plates: '&7Piastre: '
+  equip: '&8[RMB] per indossare'
+  plates-broken: '&cLe piastre della tua armatura si sono rotte!'
+  plates-replaced: '&a✔ &7Piastre nuove in &f%armor%'
+  nothing-to-repair: '&7Le tue piastre sono a posto.'
+rarities:
+  lore: '&7Rarità: '
+  common: '&fComune'
+  uncommon: '&aNon comune'
+  rare: '&9Raro'
+  epic: '&5Epico'
+  legendary: '&6Leggendario'
+  mythic: '&dMitico'
+editor:
+  title: '&8Editor degli oggetti'
+  guns: '&cArmi'
+  ammo: '&6Munizioni'
+  armor: '&bArmature'
+  click-to-edit: '&eClic sinistro per modificare'
+  click-to-copy: '&eClic destro per creare una copia'
+  ask-name: '&7Scrivi il nome della copia di &f%item%&7, per esempio &fla_mia_arma'
+  ask-value: '&7Scrivi il nuovo valore di &f%setting%'
+  chat-cancel: '&8Scrivi cancel per tornare indietro'
+  invalid-name: '&cQuel nome è già usato, o contiene altro oltre a lettere, numeri e _'
+  invalid-value: '&cQuel valore qui non è valido.'
+  not-editable: '&cQuesto oggetto non viene da un file di QualityArmory.'
+  not-saved: '&cNon è stato possibile salvare il file. I dettagli sono nella console.'
+  saved: '&a✔ &f%item% &7salvato'
+  on: '&aSì'
+  off: '&cNo'
+  default-value: '&8predefinito'
+  before: '&8Prima: &7'
+  hint-number: '&8[Click] +%step%  [RMB] -%step%  [Shift] %big%  [Q] scrivilo'
+  hint-toggle: '&8[Click] per cambiare'
+  hint-choice: '&8[Click] prossimo  [RMB] precedente  [Q] scrivilo'
+  hint-text: '&8[Click] per scriverlo in chat'
+  hint-list: '&8[Click] per scriverlo, con %separator% tra i valori  [RMB] toglie l''ultimo'
+  hint-reset: '&8[Ctrl]+[Q] usa il predefinito'
+  back: '&cIndietro'
+  back-lore: '&7Le modifiche non salvate vengono perse'
+  undo: '&eAnnulla'
+  save: '&aSalva'
+  save-lore: '&7Aggiorna l''oggetto per tutti'
+  test-gun: '&eArma di prova'
+  test-gun-description: '&7Solo quest''arma ha le tue modifiche, mentre le fai'
+  test-gun-given: '&7Spara, poi usa &f/qa editor &7per continuare.'
+  test-gun-lore: '&d✎ Arma di prova'
+  range: '&ePoligono di tiro'
+  range-lore: '&7Mette i bersagli dove guardi, o li toglie'
+  range-placed: '&7Bersagli pronti. Mostrano il danno e non muoiono mai.'
+  range-removed: '&7Bersagli tolti.'
+  target: '&7%distance% m'
+  target-hit: '&f%damage% &8| &6%dps% DPS'
+  target-headshot: '&c☠ %damage% &8| &6%dps% DPS'
+materials:
   IRON_INGOT: IRON_INGOT
   REDSTONE: REDSTONE
   OAK_PLANKS: OAK_PLANKS

@@ -1,5 +1,6 @@
 package me.zombie_striker.qg.npcs.goals;
 
+import me.zombie_striker.qg.utils.ErrorReporter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -10,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.util.Vector;
 
+import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.guns.Gun;
 import me.zombie_striker.qg.guns.utils.GunUtil;
 import me.zombie_striker.qg.handlers.BoundingBoxUtil;
@@ -65,7 +67,8 @@ public class Gunnergoal implements Goal {
 			if (btemp == null || btemp.getType() == Material.AIR) {
 				return true;
 			}
-		} catch (Error | Exception e4) {
+		} catch (RuntimeException e4) {
+			ErrorReporter.report("checking the line of sight of a gunner NPC", e4);
 		}
 		Location test = ((Player) npc.getEntity()).getEyeLocation().clone();
 		int stepi = 4;
@@ -144,7 +147,7 @@ public class Gunnergoal implements Goal {
 				GunUtil.shootHandler(g, (Player) npc.getEntity());
 				GunUtil.playShoot(g, (Player) npc.getEntity());
 				if (target == null) {
-					Bukkit.broadcastMessage("Shooting no target");
+					QAMain.DEBUG("Gunner is shooting without a target");
 				}
 				// Bukkit.broadcastMessage("run1");
 				// new FoliaRunnable() {

@@ -1,25 +1,36 @@
 package me.zombie_striker.customitemmanager.qa.versions.V1_14;
 
+import me.zombie_striker.qg.items.ItemState;
+import me.zombie_striker.qg.items.Rarity;
+import me.zombie_striker.qg.utils.ErrorReporter;
+import me.zombie_striker.qg.utils.Compat;
 import com.cryptomorin.xseries.XAttribute;
 import com.cryptomorin.xseries.profiles.builder.XSkull;
 import com.cryptomorin.xseries.profiles.objects.ProfileInputType;
 import com.cryptomorin.xseries.profiles.objects.Profileable;
-import me.zombie_striker.customitemmanager.*;
+import me.zombie_striker.customitemmanager.CustomBaseObject;
+import me.zombie_striker.customitemmanager.CustomItemManager;
+import me.zombie_striker.customitemmanager.MaterialStorage;
+import me.zombie_striker.customitemmanager.OLD_ItemFact;
 import me.zombie_striker.customitemmanager.pack.MultiVersionPackProvider;
 import me.zombie_striker.customitemmanager.qa.AbstractCustomGunItem;
 import me.zombie_striker.qg.QAMain;
 import me.zombie_striker.qg.ammo.Ammo;
 import me.zombie_striker.qg.api.QualityArmory;
 import me.zombie_striker.qg.armor.ArmorObject;
+import me.zombie_striker.qg.armor.ArmorSlot;
+import me.zombie_striker.qg.armor.HitZone;
+import me.zombie_striker.qg.attachments.AttachmentSlot;
 import me.zombie_striker.qg.config.GunYMLCreator;
 import me.zombie_striker.qg.guns.Gun;
+import me.zombie_striker.qg.guns.chargers.ChargingManager;
+import me.zombie_striker.qg.guns.parts.Stat;
 import me.zombie_striker.qg.guns.projectiles.ProjectileManager;
+import me.zombie_striker.qg.guns.reloaders.ReloadingManager;
 import me.zombie_striker.qg.guns.utils.WeaponSounds;
 import me.zombie_striker.qg.guns.utils.WeaponType;
 import me.zombie_striker.qg.handlers.IronsightsHandler;
 import me.zombie_striker.qg.handlers.MultiVersionLookup;
-import me.zombie_striker.qg.guns.chargers.ChargingManager;
-import me.zombie_striker.qg.guns.reloaders.ReloadingManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -105,28 +116,23 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				im.addAttributeModifier(XAttribute.ATTACK_SPEED.get(), modifier);
 			}
 
-			if (QAMain.ITEM_enableUnbreakable) {
-				try {
-					im.setUnbreakable(true);
-				} catch (Error | Exception e34) {
-				}
-			}
-			try {
-				if (QAMain.ITEM_enableUnbreakable) {
-					im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_UNBREAKABLE);
-				}
-				im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
-				im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_DESTROYS);
-			} catch (Error e) {
-
-			}
+			boolean enableUnbreakable = QAMain.getConfiguration().items.enableUnbreaking;
+			if (enableUnbreakable && Compat.UNBREAKABLE_META)
+				im.setUnbreakable(true);
+			if (enableUnbreakable)
+				im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_UNBREAKABLE);
+			im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+			im.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_DESTROYS);
 			if (ms.getData() >= 0)
 				im.setCustomModelData(ms.getData());
 
+			if (base instanceof ArmorObject)
+				((ArmorObject) base).applyTo(im);
 			is.setItemMeta(im);
+			ItemState.setVariant(is, ms.getVariant());
 		} else {
 			QAMain.getInstance().getLogger()
-					.warning(QAMain.prefix + " ItemMeta is null for " + base.getName() + ". I have");
+					.warning(QAMain.getMessages().general.prefix + " ItemMeta is null for " + base.getName() + ". I have");
 		}
 		is.setAmount(1);
 		return is;
@@ -148,7 +154,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 			try {
 				ironconfig.save(ironsights);
 			} catch (IOException e) {
-				e.printStackTrace();
+				ErrorReporter.report("saving " + ironsights.getName(), e);
 			}
 		}
 		IronsightsHandler.ironsightsMaterial = Material.matchMaterial(ironconfig.getString("material"));
@@ -201,17 +207,17 @@ public class CustomGunItem extends AbstractCustomGunItem {
 		GunYMLCreator.createAmmo(false, dataFolder, false, "9mm", "&f9mm", Material.PHANTOM_MEMBRANE, 1, stringsAmmo, 2, 0.7, 50,
 				10).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "556", "&f5.56 NATO", Material.PHANTOM_MEMBRANE, 2, stringsAmmo, 4, 1, 50,
-				5).done();
+				5).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "762", "&f7.62x39mm", Material.PHANTOM_MEMBRANE, 3, stringsAmmo, 5, 1.2,
-				50, 5).done();
+				50, 5).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "shell", "&fBuckshot", Material.PHANTOM_MEMBRANE, 4, stringsAmmo, 10, 0.5,
 				8, 4).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "rocket", "&fRocket", Material.PHANTOM_MEMBRANE, 5, stringsAmmoRPG, 100,
 				1000, 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "musketball", "&fMusket Ball", Material.PHANTOM_MEMBRANE, 6,
-				stringsAmmoMusket, 1, 0.7, 32, 8).done();
+				stringsAmmoMusket, 1, 0.7, 32, 8).set(false, "armor-piercing", 1).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "50bmg", "&f.50BMG", Material.PHANTOM_MEMBRANE, 7, stringsAmmo, 10, 3, 30,
-				1).done();
+				1).set(false, "armor-piercing", 3).done();
 		GunYMLCreator.createAmmo(false, dataFolder, false, "40mm", "&f40x46mm", Material.PHANTOM_MEMBRANE, 8, stringsAmmo, 30, 10,
 				10, 1).done();
 		GunYMLCreator
@@ -234,7 +240,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				stringsMini, 3000, 100, 1).done();
 
 		GunYMLCreator.createAmmo(true, dataFolder, false, "fusion_cell",
-				"Fusion Cell", Material.PHANTOM_MEMBRANE, 10, strings10mm, 60, 0.2, 30).done();
+				"Fusion Cell", Material.PHANTOM_MEMBRANE, 10, strings10mm, 60, 0.2, 30).set(false, "armor-piercing", 4).done();
 
 
 		GunYMLCreator.createNewDefaultGun(dataFolder, "p30", "P30", 1, stringsPistol, WeaponType.PISTOL,
@@ -242,7 +248,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "pkp", "PKP", 2, stringsMetalRif, WeaponType.RIFLE,
 						WeaponSounds.GUN_BIG, true, "762", 3, 100, 12000)
-				.setFullyAutomatic(3).setBulletsPerShot(1).setRecoil(2).setMaterial(Material.CROSSBOW).done();
+				.setFullyAutomatic(3).setBulletsPerShot(1).setRecoil(2).setMaterial(Material.CROSSBOW).setOverheating(70, 6).done();
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "mp5k", "MP5K", 3, stringsMetalRif, WeaponType.SMG,
 						WeaponSounds.GUN_SMALL_AUTO, false, "9mm", 2, 32, 2500)
@@ -432,7 +438,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						WeaponType.LAZER, WeaponSounds.LAZERSHOOT, false, "fusion_cell", 4, 20, 2000)
 				.setAutomatic(true).setParticle(1, 0, 0, Material.REDSTONE_BLOCK).setDistance(150).setSwayMultiplier(3).setSway(0.2)
 				.setRecoil(0).setMaterial(Material.CROSSBOW)
-				.setKilledByMessage("%player% was pew-pew'd by %killer% using a %name%").done();
+				.setKilledByMessage("%player% was pew-pew'd by %killer% using a %name%").setOverheating(16, 4).done();
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "fatman", "Fatman", 33, stringsFatman, WeaponType.RPG,
 						WeaponSounds.WARHEAD_LAUNCH, false, "mininuke", 500, 1, 6000)
@@ -448,7 +454,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						2000).setMaterial(Material.CROSSBOW)
 				.setAutomatic(true).setParticle(0.5, 0.9, 0.9, Material.LAPIS_BLOCK).setDistance(150).setSwayMultiplier(3)
 				.setSway(0.2).setRecoil(0)
-				.setKilledByMessage("%player% was pew-pew'd by %killer% using an %name%").done();
+				.setKilledByMessage("%player% was pew-pew'd by %killer% using an %name%").setOverheating(16, 4).done();
 
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "musket", "\"Brown Bess\" Musket", 36, stringsMetalRif,
@@ -569,7 +575,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 						WeaponType.BIG_GUN, WeaponSounds.GUN_BIG, true, "556", 2, 200, 15000)
 				.setFullyAutomatic(5).setBulletsPerShot(1).setChargingHandler(ChargingManager.REQUIREAIM).setMaterial(Material.CROSSBOW)
 				.setSway(0.5).setSwayMultiplier(2.4).setUseOffhand(false).setParticle(0.9, 0.9, 0.9, Material.STONE)
-				.setKilledByMessage("%player% was BRRRRRRRR'd by %killer% using a big %name%").done();
+				.setKilledByMessage("%player% was BRRRRRRRR'd by %killer% using a big %name%").setOverheating(100, 6).done();
 		GunYMLCreator// TODO: MINIGUN RECOIL
 				.createNewDefaultGun(dataFolder, "mk19", "Mk-19", 57, stringsMetalRif, WeaponType.BIG_GUN,
 						WeaponSounds.WARHEAD_LAUNCH, true, "40mm", 50, 50, 20000)
@@ -577,7 +583,7 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				.setCustomProjectileVelocity(4).setCustomProjectileExplosionRadius(5)
 				.setUseOffhand(false).setChargingHandler(ChargingManager.REQUIREAIM).setSway(0.5).setSwayMultiplier(2.4).setMaterial(Material.CROSSBOW)
 				.setParticle(0.001, 0.001, 0.001, Material.COAL_BLOCK).setRecoil(7)
-				.setKilledByMessage("%player% was blown up by %killer% using a %name%").done();
+				.setKilledByMessage("%player% was blown up by %killer% using a %name%").setOverheating(15, 8).done();
 		GunYMLCreator
 				.createNewDefaultGun(dataFolder, "asval", "AS-Val", 58, stringsMetalRif, WeaponType.RIFLE,
 						WeaponSounds.SILENCEDSHOT, true, "762", 3, 30, 7000).setMaterial(Material.CROSSBOW)
@@ -764,7 +770,231 @@ public class CustomGunItem extends AbstractCustomGunItem {
 				.setKilledByMessage("%player% was \"killed\" by %killer% using a %name%")
 				.setLore("&3No sway. Perfect for detecting bounding boxes.").setReloadingHandler(ReloadingManager.SLIDE_RELOAD).setIsSecondaryWeapon(true).setDelayShoot(0).setRecoil(0).setFullyAutomatic(12).setSway(0).setSwayMultiplier(0).setHeadShotMultiplier(12).setVariant(12).setMaterial(Material.CROSSBOW).done();
 
+		initGunAttachments(dataFolder);
+		initBodyArmor(dataFolder);
+		initCosmetics(dataFolder);
+	}
 
+	/**
+	 * The attachments mounted on the slots of a gun. Their models only exist in the resourcepacks for 1.14 and later.
+	 */
+	private void initGunAttachments(File dataFolder) {
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "reddot", "&fRed Dot Sight", "&7Fast and clear at close range",
+						m(88), AttachmentSlot.SIGHT, "scope", 400, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.REDSTONE, 0, 4),
+								getIngString(Material.GLASS_PANE, 0, 1)))
+				.setModifier(Stat.ZOOM, "=1").setModifier(Stat.SWAY, "-15%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "holographic", "&fHolographic Sight", "&7A wide window with a bright reticle",
+						m(89), AttachmentSlot.SIGHT, "scope", 600, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 5), getIngString(Material.REDSTONE, 0, 6),
+								getIngString(Material.GLASS_PANE, 0, 2)))
+				.setModifier(Stat.ZOOM, "=2").setModifier(Stat.SWAY, "-20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "acog", "&fACOG 4x Scope", "&7For fights across the street",
+						m(90), AttachmentSlot.SIGHT, "scope", 1200, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.REDSTONE, 0, 4),
+								getIngString(Material.GLASS, 0, 4)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SMG, WeaponType.SNIPER, WeaponType.BIG_GUN, WeaponType.SHOTGUN, WeaponType.LAZER)
+				.setModifier(Stat.ZOOM, "=4").setModifier(Stat.SWAY, "-30%").setModifier(Stat.HIP_SWAY, "+15%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "sniperscope", "&f8x Sniper Scope", "&7See them before they see you",
+						m(91), AttachmentSlot.SIGHT, "scope", 2000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 12), getIngString(Material.GLASS, 0, 8),
+								getIngString(Material.DIAMOND, 0, 1)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SNIPER)
+				.setModifier(Stat.ZOOM, "=8").setModifier(Stat.SWAY, "-45%").setModifier(Stat.HIP_SWAY, "+40%").setModifier(Stat.RANGE, "+20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "nightscope", "&aNight Vision Scope", "&7The dark is on your side",
+						m(92), AttachmentSlot.SIGHT, "scope", 3000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 10), getIngString(Material.GLASS, 0, 4),
+								getIngString(Material.GLOWSTONE_DUST, 0, 16), getIngString(Material.DIAMOND, 0, 1)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SMG, WeaponType.SNIPER, WeaponType.BIG_GUN)
+				.setModifier(Stat.ZOOM, "=4").setModifier(Stat.SWAY, "-25%").setModifier(Stat.HIP_SWAY, "+15%")
+				.setOption("night-vision", true).done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "suppressor", "&fSuppressor", "&7Quiet, without smoke or flash",
+						m(93), AttachmentSlot.BARREL, "suppressor", 1200, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.WHITE_WOOL, 0, 4)))
+				.setModifier(Stat.VOLUME, "-75%").setModifier(Stat.DAMAGE, "-10%").setModifier(Stat.RANGE, "-10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "compensator", "&fCompensator", "&7Keeps the muzzle down",
+						m(94), AttachmentSlot.BARREL, "stats", 900, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.REDSTONE, 0, 2)))
+				.setModifier(Stat.RECOIL, "-35%").setModifier(Stat.VOLUME, "+20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "heavybarrel", "&fHeavy Barrel", "&7More steel, more reach",
+						m(95), AttachmentSlot.BARREL, "stats", 1500, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 16), getIngString(Material.OBSIDIAN, 0, 1)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SNIPER, WeaponType.SHOTGUN, WeaponType.BIG_GUN)
+				.setModifier(Stat.DAMAGE, "+15%").setModifier(Stat.RANGE, "+25%").setModifier(Stat.SWAY, "-10%").setModifier(Stat.HIP_SWAY, "+20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "verticalgrip", "&fVertical Grip", "&7Steady automatic fire",
+						m(96), AttachmentSlot.UNDERBARREL, "stats", 700, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.LEATHER, 0, 2)))
+				.setModifier(Stat.RECOIL, "-25%").setModifier(Stat.SWAY, "-10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "angledgrip", "&fAngled Grip", "&7Made for moving quickly",
+						m(97), AttachmentSlot.UNDERBARREL, "stats", 700, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.LEATHER, 0, 3)))
+				.setModifier(Stat.RELOAD_TIME, "-15%").setModifier(Stat.HIP_SWAY, "-20%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "bipod", "&fBipod", "&7Rock solid, but clumsy from the hip",
+						m(98), AttachmentSlot.UNDERBARREL, "stats", 900, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 8), getIngString(Material.STICK, 0, 2)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SNIPER, WeaponType.BIG_GUN)
+				.setModifier(Stat.SWAY, "-35%").setModifier(Stat.RECOIL, "-40%").setModifier(Stat.HIP_SWAY, "+30%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "extendedmag", "&fExtended Magazine", "&7A few more rounds when they matter",
+						m(99), AttachmentSlot.MAGAZINE, "stats", 800, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 6), getIngString(Material.REDSTONE, 0, 2)))
+				.setModifier(Stat.MAGAZINE, "+40%").setModifier(Stat.RELOAD_TIME, "+10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "drummag", "&fDrum Magazine", "&7Twice the bullets, twice the weight",
+						m(100), AttachmentSlot.MAGAZINE, "stats", 2000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 14), getIngString(Material.REDSTONE, 0, 4)))
+				.setWeaponTypes(WeaponType.RIFLE, WeaponType.SMG, WeaponType.SHOTGUN, WeaponType.BIG_GUN)
+				.setModifier(Stat.MAGAZINE, "x2").setModifier(Stat.RELOAD_TIME, "+45%").setModifier(Stat.SWAY, "+10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "fastmag", "&fFast Magazine", "&7Back in the fight in no time",
+						m(101), AttachmentSlot.MAGAZINE, "stats", 900, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 5), getIngString(Material.STRING, 0, 4)))
+				.setModifier(Stat.RELOAD_TIME, "-35%").setModifier(Stat.MAGAZINE, "-10%").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "redlaser", "&cRed Laser", "&7Points exactly where it hurts",
+						m(102), AttachmentSlot.LASER, "laser", 800, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.REDSTONE, 0, 8),
+								getIngString(Material.GLASS_PANE, 0, 1)))
+				.setModifier(Stat.HIP_SWAY, "-35%")
+				.setOption("color", "#ff2020").setOption("range", 40.0).done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "greenlaser", "&aGreen Laser", "&7Brighter, for longer distances",
+						m(103), AttachmentSlot.LASER, "laser", 1200, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.EMERALD, 0, 1),
+								getIngString(Material.GLASS_PANE, 0, 1)))
+				.setModifier(Stat.HIP_SWAY, "-40%")
+				.setOption("color", "#30ff40").setOption("range", 70.0).done();
+	}
+
+	/**
+	 * Armor with a class and plates, and the item that replaces the plates.
+	 */
+	private void initBodyArmor(File dataFolder) {
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "kevlarvest", "Kevlar Vest", "&7Light, and stops pistol rounds",
+						Material.LEATHER_CHESTPLATE, 1, ArmorSlot.CHEST, 2, 80, 2, 1500, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 6), getIngString(Material.IRON_INGOT, 0, 6)))
+				.setColor("#4a4f57").setModel("qualityarmory:kevlarvest").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "tacticalvest", "Tactical Vest", "&7Ceramic plates and pockets for magazines",
+						Material.LEATHER_CHESTPLATE, 2, ArmorSlot.CHEST, 4, 120, 4, 3500, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 8), getIngString(Material.IRON_INGOT, 0, 16)))
+				.setSpeed(-0.04).setColor("#5b5f3e").setModel("qualityarmory:tacticalvest").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "juggernautvest", "Juggernaut Vest", "&7Covers the arms too, if you can carry it",
+						Material.LEATHER_CHESTPLATE, 3, ArmorSlot.CHEST, 6, 220, 7, 9000, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 8), getIngString(Material.IRON_BLOCK, 0, 6),
+								getIngString(Material.DIAMOND, 0, 2)))
+				.setCovers(HitZone.CHEST, HitZone.ARMS).setSpeed(-0.14).setColor("#2e3033").setModel("qualityarmory:juggernautvest").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "combatpants", "Combat Pants", "&7Reinforced knees",
+						Material.LEATHER_LEGGINGS, 1, ArmorSlot.LEGS, 2, 60, 2, 1000, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 5), getIngString(Material.IRON_INGOT, 0, 4)))
+				.setColor("#5b5f3e").setModel("qualityarmory:combatpants").done();
+
+		GunYMLCreator
+				.createDefaultBodyArmor(dataFolder, "platedleggings", "Plated Leggings", "&7For walking into trouble",
+						Material.LEATHER_LEGGINGS, 2, ArmorSlot.LEGS, 4, 110, 4, 3000, Arrays.asList(
+								getIngString(Material.LEATHER, 0, 6), getIngString(Material.IRON_INGOT, 0, 14)))
+				.setCovers(HitZone.LEGS, HitZone.FEET).setSpeed(-0.05).setColor("#2e3033").setModel("qualityarmory:platedleggings").done();
+
+		GunYMLCreator
+				.createDefaultMisc(dataFolder, "armorplate", "&fArmor Plate",
+						Arrays.asList("&7Replaces the plates of the armor you wear", "&8[RMB] to use"),
+						m(104), "ARMOR_PLATE", 400, Collections.singletonList(getIngString(Material.IRON_INGOT, 0, 8)))
+				.set(false, "max", 120).setMaxItemStack(4).done();
+	}
+
+	/**
+	 * Skins and the kill counter. The trail is the color of the bullets and the kill effect the one of the burst when
+	 * an enemy dies.
+	 */
+	private void initCosmetics(File dataFolder) {
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "gold", "Gold", "&7&oSubtlety is overrated", m(105), Rarity.LEGENDARY, 12000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.GOLD_INGOT, 0, 32)))
+				.setOption("trail", "#ffd700").setOption("kill-effect", "#ffd700").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "carbon", "Carbon", "&7&oLighter in your head only", m(106), Rarity.RARE, 4000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.COAL, 0, 32)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "crimson", "Crimson", "&7&oThe color it would end up with anyway", m(107), Rarity.EPIC, 7000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.REDSTONE, 0, 32)))
+				.setOption("trail", "#e0203a").setOption("kill-effect", "#e0203a").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "arctic", "Arctic", "&7&oFor snow, and for fridges", m(108), Rarity.UNCOMMON, 2000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.SNOW_BLOCK, 0, 8)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "woodland", "Woodland", "&7&oWhere did I leave my gun?", m(109), Rarity.COMMON, 1000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.OAK_LEAVES, 0, 16)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "desert", "Desert", "&7&oSand included", m(110), Rarity.COMMON, 1000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.SAND, 0, 16)))
+				.done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "toxic", "Toxic", "&7&oDo not lick", m(111), Rarity.EPIC, 7000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.SLIME_BALL, 0, 16)))
+				.setOption("trail", "#7dff2a").setOption("kill-effect", "#7dff2a").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "royal", "Royal Blue", "&7&oBy appointment to nobody", m(112), Rarity.RARE, 4000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.LAPIS_LAZULI, 0, 32)))
+				.setOption("trail", "#3f6bff").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "neon", "Neon Nights", "&7&oVisible from three servers away", m(113), Rarity.MYTHIC, 20000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.DIAMOND, 0, 4)))
+				.setOption("trail", "#ff2fd0").setOption("kill-effect", "#23e5ff").done();
+
+		GunYMLCreator
+				.createDefaultSkin(dataFolder, "blossom", "Blossom", "&7&oIt kills with kindness", m(114), Rarity.RARE, 4000, Arrays.asList(
+						getIngString(Material.PAPER, 0, 4), getIngString(Material.PINK_DYE, 0, 16)))
+				.setOption("trail", "#ff9ecb").setOption("kill-effect", "#ff9ecb").done();
+
+		GunYMLCreator
+				.createDefaultGunAttachment(dataFolder, "killcounter", "Kill Counter", "&7&oIt never forgets",
+						m(115), AttachmentSlot.COUNTER, "kill-counter", 6000, Arrays.asList(
+								getIngString(Material.IRON_INGOT, 0, 4), getIngString(Material.REDSTONE, 0, 16),
+								getIngString(Material.CLOCK, 0, 1)))
+				.setRarity(Rarity.EPIC).setOption("players-only", false).done();
 	}
 
 	public String getIngString(Material m, int durability, int amount) {
